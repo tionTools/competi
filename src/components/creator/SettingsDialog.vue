@@ -16,8 +16,8 @@ const open = defineModel<boolean>('open', { required: true })
 
 const creatorStore = useCreatorStore()
 
-async function save({ name, tableCount }: CompetitionSettings) {
-  await creatorStore.updateSettings({ name, tableCount })
+async function save({ name, startTime, tableCount }: CompetitionSettings) {
+  await creatorStore.updateSettings({ name, startTime, tableCount })
   open.value = false
 }
 </script>
@@ -27,11 +27,12 @@ async function save({ name, tableCount }: CompetitionSettings) {
     <DialogContent class="gap-6">
       <DialogHeader>
         <DialogTitle>Настройки</DialogTitle>
-        <DialogDescription>Новое название сразу увидят все участники.</DialogDescription>
+        <DialogDescription>Название и время начала сразу увидят все участники.</DialogDescription>
       </DialogHeader>
       <SettingsForm
         :initial="{
           name: competition.name,
+          startTime: competition.startTime,
           sport: competition.sport,
           tableCount: competition.tables.length,
         }"

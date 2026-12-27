@@ -99,6 +99,8 @@ export interface Game extends NewGame {
 export interface CompetitionSettings {
   /** Empty when not given. */
   name: string;
+  /** When it is planned to begin, as "18:30" on the clock there. Empty when not given; starts nothing. */
+  startTime: string;
   tableCount: number;
 }
 

@@ -12,4 +12,6 @@ export const participantLabel = ({ name, number }: Named) => name || `Участ
 
 export const competitionLabel = ({ name, number }: Named) => name || `Соревнование ${number}`
 
+export const startLabel = (time: string) => `Начало в ${time}`
+
 export const scoreLabel = (score: Score) => score.join(':')

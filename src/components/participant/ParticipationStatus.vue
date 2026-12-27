@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
 import GameSummary from '@/components/common/GameSummary.vue'
 import { gameLabels } from '@/components/common/gameFormats'
-import { competitionLabel, participantLabel } from '@/components/common/labels'
+import { competitionLabel, participantLabel, startLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -50,9 +50,10 @@ watch(
         :sport="participation.sport"
         class="pt-1.5"
       >
-        <template v-if="participation.competitionName" #default
-          >Соревнование № {{ participation.competition }}</template
-        >
+        <template v-if="participation.competitionName || participation.startTime" #default>
+          <p v-if="participation.competitionName">Соревнование № {{ participation.competition }}</p>
+          <p v-if="participation.startTime">{{ startLabel(participation.startTime) }}</p>
+        </template>
       </CompetitionHeader>
       <ParticipationMenu :participation="participation" />
     </div>

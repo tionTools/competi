@@ -3,13 +3,15 @@ import { useForm } from 'vee-validate'
 import { computed, ref, useTemplateRef } from 'vue'
 import ParticipantNameField from '@/components/common/ParticipantNameField.vue'
 import BackHeader from '@/components/common/BackHeader.vue'
-import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
+import WarningDisclosure from '@/components/common/WarningDisclosure.vue'
+import FormSections from '@/components/form/FormSections.vue'
 import { Button } from '@/components/ui/button'
 import { useNotice } from '@/composables/useNotice'
 import { focusFirstInvalid } from '@/lib/forms'
 import { useParticipantStore } from '@/stores/participant'
+import CompetitionTitle from './CompetitionTitle.vue'
 import NumberDialog from './NumberDialog.vue'
-import type { Sport } from '@/types/shared/competition'
+import type { FoundCompetition } from '@/types/shared/participation'
 
 const props = defineProps<{ competition: string }>()
 
@@ -18,11 +20,8 @@ const { showNotice } = useNotice()
 const form = useTemplateRef('form')
 const failure = ref('')
 const isEnteringNumber = ref(false)
-const competitionName = ref('')
-const quotedName = computed(() =>
-  competitionName.value ? `«${competitionName.value}»` : `№ ${props.competition}`,
-)
-const sport = ref<Sport>()
+const found = ref<FoundCompetition | null>(null)
+const quotedName = computed(() => (found.value?.name ? `«${found.value.name}»` : props.competition))
 type Refusal = 'closed' | 'full'
 const lookup = ref<'pending' | 'found' | 'not-found' | Refusal | 'failed'>('pending')
 
@@ -33,13 +32,13 @@ const { handleSubmit, isSubmitting } = useForm({
 const refusals = computed<Record<Refusal, { title: string; notice: string; text: string }>>(() => ({
   closed: {
     title: 'Приём участников закрыт',
-    notice: `В соревновании ${quotedName.value} уже нельзя участвовать.`,
-    text: `Приём участников в соревнование ${quotedName.value} закрыт.`,
+    notice: `В турнире ${quotedName.value} уже нельзя участвовать.`,
+    text: `Приём участников в турнир ${quotedName.value} закрыт.`,
   },
   full: {
     title: 'Мест больше нет',
-    notice: `В соревновании ${quotedName.value} уже набрано наибольшее число участников.`,
-    text: `В соревновании ${quotedName.value} больше нет мест.`,
+    notice: `В турнире ${quotedName.value} уже набрано наибольшее число участников.`,
+    text: `В турнире ${quotedName.value} больше нет мест.`,
   },
 }))
 const refusal = computed(() =>
@@ -54,12 +53,10 @@ function refuse(reason: Refusal) {
 async function load() {
   lookup.value = 'pending'
   try {
-    const found = await participantStore.find(props.competition)
-    competitionName.value = found?.name ?? ''
-    sport.value = found?.sport
-    if (found?.isJoinClosed) refuse('closed')
-    else if (found?.isFull) refuse('full')
-    else lookup.value = found ? 'found' : 'not-found'
+    found.value = await participantStore.find(props.competition)
+    if (found.value?.isJoinClosed) refuse('closed')
+    else if (found.value?.isFull) refuse('full')
+    else lookup.value = found.value ? 'found' : 'not-found'
   } catch {
     lookup.value = 'failed'
   }
@@ -90,33 +87,60 @@ load()
 </script>
 
 <template>
-  <div class="grid gap-8">
-    <BackHeader title="Принять участие">
-      <template v-if="sport" #default>
-        <CompetitionHeader :name="competitionName" :number="competition" :sport="sport">
-          <template v-if="competitionName" #default>Соревнование № {{ competition }}</template>
-        </CompetitionHeader>
+  <form ref="form" class="flex flex-1 flex-col" novalidate @submit="submit">
+    <FormSections is-page>
+      <template #header>
+        <BackHeader title="Вход в турнир">
+          <template v-if="found" #default>
+            <CompetitionTitle
+              :name="found.name"
+              :number="competition"
+              :sport="found.sport"
+              :start-time="found.startTime"
+            />
+          </template>
+        </BackHeader>
       </template>
-    </BackHeader>
-    <p v-if="lookup === 'pending'" role="status" class="text-muted-foreground">
-      Looking for the competition…
-    </p>
-    <div v-else-if="lookup === 'not-found' || refusal" class="grid gap-6">
-      <p v-if="refusal" class="wrap-anywhere">{{ refusal.text }}</p>
-      <p v-else role="alert">Соревнования с номером {{ competition }} нет.</p>
-      <Button type="button" size="lg" @click="isEnteringNumber = true">Ввести другой номер</Button>
-      <NumberDialog v-model:open="isEnteringNumber" @entered="retry" />
-    </div>
-    <div v-else-if="lookup === 'failed'" class="grid gap-6">
-      <p role="alert">No connection to the server.</p>
-      <Button type="button" size="lg" @click="load">Try again</Button>
-    </div>
-    <form v-else-if="sport" ref="form" class="grid gap-8" novalidate @submit="submit">
-      <ParticipantNameField label="Ваше имя" :sport="sport" autofill />
-      <div class="grid gap-2">
-        <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
-        <Button type="submit" size="lg" :disabled="isSubmitting">Участвовать</Button>
-      </div>
-    </form>
-  </div>
+
+      <p v-if="lookup === 'pending'" role="status" class="text-muted-foreground">
+        Looking for the competition…
+      </p>
+      <p v-else-if="refusal" class="wrap-anywhere">{{ refusal.text }}</p>
+      <p v-else-if="lookup === 'not-found'" role="alert">Турнира с кодом {{ competition }} нет.</p>
+      <p v-else-if="lookup === 'failed'" role="alert">No connection to the server.</p>
+      <ParticipantNameField
+        v-else-if="found"
+        label="Ваше имя в игре"
+        hint="Введите своё имя или нажмите на кубик, чтобы выбрать другое."
+        :sport="found.sport"
+        autofill
+      />
+
+      <template v-if="lookup === 'found'" #warning>
+        <WarningDisclosure title="Возвращайтесь в игру отсюда" is-open>
+          Для продолжения игры используйте это же устройство и браузер. Не очищайте данные сайта до
+          окончания турнира.
+        </WarningDisclosure>
+      </template>
+
+      <template #action>
+        <template v-if="lookup === 'found'">
+          <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
+          <Button type="submit" size="lg" :disabled="isSubmitting">Отправить заявку</Button>
+        </template>
+        <Button v-else-if="lookup === 'failed'" type="button" size="lg" @click="load">
+          Try again
+        </Button>
+        <Button
+          v-else-if="lookup !== 'pending'"
+          type="button"
+          size="lg"
+          @click="isEnteringNumber = true"
+        >
+          Ввести другой код
+        </Button>
+      </template>
+    </FormSections>
+  </form>
+  <NumberDialog v-model:open="isEnteringNumber" @entered="retry" />
 </template>

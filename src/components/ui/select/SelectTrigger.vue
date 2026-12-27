@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { SelectTriggerProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
-import { ChevronDown } from '@lucide/vue'
 import { reactiveOmit } from '@vueuse/core'
+import ChevronIcon from '@/components/icons/ChevronIcon.vue'
 import { cn } from '@/lib/utils'
 import { SelectIcon, SelectTrigger, useForwardProps } from 'reka-ui'
 
@@ -29,7 +29,7 @@ const forwardedProps = useForwardProps(delegatedProps)
   >
     <slot />
     <SelectIcon as-child>
-      <ChevronDown class="size-4 opacity-50" />
+      <ChevronIcon class="size-5 text-foreground" />
     </SelectIcon>
   </SelectTrigger>
 </template>

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Minus, Plus } from '@lucide/vue'
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, useId, useTemplateRef } from 'vue'
 import { generateName } from '@/sports/generateName'
+import FormSections from '@/components/form/FormSections.vue'
 import GeneratedTextField from '@/components/form/GeneratedTextField.vue'
+import TimeField from '@/components/form/TimeField.vue'
+import MinusIcon from '@/components/icons/MinusIcon.vue'
+import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -15,7 +18,7 @@ import {
 } from '@/components/ui/select'
 import { focusFirstInvalid } from '@/lib/forms'
 import type { NewCompetition } from '@/types/shared/competition'
-import { SPORT_ICONS, SPORT_LABELS, PLACE_LABELS } from '@/components/common/sports'
+import { SPORT_EMBLEMS, SPORT_LABELS, PLACE_LABELS } from '@/components/common/sports'
 import { UPCOMING_SPORTS } from '@/components/common/upcomingSports'
 
 // The server drops anything over these limits: back/src/sockets/features/creator.ts.
@@ -23,7 +26,7 @@ const MAX_NAME_LENGTH = 60
 const MAX_TABLES = 6
 
 const props = defineProps<{
-  /** Without it the form is for a new competition: it asks for the sport too. */
+  /** Without it the form is for a new competition: it asks for the sport too and takes the whole page. */
   initial?: NewCompetition
   save: (settings: NewCompetition) => Promise<void>
   submitLabel: string
@@ -38,6 +41,7 @@ const hasFailed = ref(false)
 const { handleSubmit, isSubmitting } = useForm<NewCompetition>({
   initialValues: {
     name: props.initial?.name ?? '',
+    startTime: props.initial?.startTime ?? '',
     tableCount: props.initial?.tableCount ?? 1,
     sport: props.initial?.sport ?? 'table-tennis',
   },
@@ -50,10 +54,10 @@ const generate = computed(() => {
   return (current: string) => generateName(chosen, 'competition', current)
 })
 
-const saveValues = handleSubmit(async ({ name, tableCount, sport }) => {
+const saveValues = handleSubmit(async ({ name, startTime, tableCount, sport }) => {
   hasFailed.value = false
   try {
-    await props.save({ name, tableCount, sport })
+    await props.save({ name, startTime, tableCount, sport })
   } catch {
     hasFailed.value = true
   }
@@ -66,83 +70,99 @@ async function submit(event: Event) {
 </script>
 
 <template>
-  <form ref="form" class="grid gap-8" novalidate @submit="submit">
-    <div v-if="!initial" class="grid gap-2">
-      <Label :for="gameId">Тип игры</Label>
-      <Select v-model="sport" :disabled="isSubmitting">
-        <SelectTrigger :id="gameId" class="w-full">
-          <SelectValue>
-            <component :is="SPORT_ICONS[sport]" />
-            {{ SPORT_LABELS[sport] }}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="(label, value) in SPORT_LABELS" :key="value" :value="value">
-            <component :is="SPORT_ICONS[value]" />
-            {{ label }}
-          </SelectItem>
-          <SelectItem
-            v-for="{ label, icon } in UPCOMING_SPORTS"
-            :key="label"
-            :value="label"
-            disabled
+  <form ref="form" class="flex flex-1 flex-col" novalidate @submit="submit">
+    <FormSections :is-page="!initial">
+      <template #header><slot name="header" /></template>
+      <div v-if="!initial" class="grid gap-2">
+        <Label :for="gameId" class="text-[1.0625rem]">Во что играем?</Label>
+        <Select v-model="sport" :disabled="isSubmitting">
+          <SelectTrigger
+            :id="gameId"
+            class="w-full border-[1.5px] bg-card px-4 text-[1.0625rem] shadow-none data-[size=default]:h-14"
           >
-            <component :is="icon" />
-            {{ label }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-
-    <GeneratedTextField
-      name="name"
-      label="Название"
-      :max-length="MAX_NAME_LENGTH"
-      :autofill="!initial"
-      :generate="generate"
-      generate-label="Придумать название"
-    />
-
-    <div role="group" :aria-labelledby="tablesLabelId" class="grid gap-2">
-      <span :id="tablesLabelId" class="text-sm leading-none font-medium"
-        >Количество {{ PLACE_LABELS[sport].count }}</span
-      >
-      <div class="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          :aria-label="`Меньше ${PLACE_LABELS[sport].count}`"
-          :disabled="isSubmitting || tableCount <= 1"
-          @click="tableCount--"
-        >
-          <Minus />
-        </Button>
-        <output class="w-12 text-center text-xl font-semibold tabular-nums">{{
-          tableCount
-        }}</output>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          :aria-label="`Больше ${PLACE_LABELS[sport].count}`"
-          :disabled="isSubmitting || tableCount >= MAX_TABLES"
-          @click="tableCount++"
-        >
-          <Plus />
-        </Button>
+            <SelectValue>
+              <component :is="SPORT_EMBLEMS[sport]" class="size-6 text-foreground" />
+              {{ SPORT_LABELS[sport] }}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="(label, value) in SPORT_LABELS" :key="value" :value="value">
+              <component :is="SPORT_EMBLEMS[value]" class="size-6 text-foreground" />
+              {{ label }}
+            </SelectItem>
+            <SelectItem
+              v-for="{ label, icon } in UPCOMING_SPORTS"
+              :key="label"
+              :value="label"
+              disabled
+            >
+              <component :is="icon" class="size-6" />
+              {{ label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
-    </div>
 
-    <slot />
+      <GeneratedTextField
+        name="name"
+        label="Название турнира"
+        :max-length="MAX_NAME_LENGTH"
+        :autofill="!initial"
+        :generate="generate"
+        generate-label="Придумать название"
+      />
 
-    <div class="grid gap-2">
-      <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
-        {{ failureMessage }} Check your connection and try again.
-      </p>
-      <Button type="submit" size="lg" :disabled="isSubmitting">
-        {{ submitLabel }}
-      </Button>
-    </div>
+      <div class="flex flex-wrap gap-x-4 gap-y-6">
+        <div role="group" :aria-labelledby="tablesLabelId" class="grid content-start gap-2">
+          <span :id="tablesLabelId" class="text-[1.0625rem] leading-none font-bold"
+            >Сколько {{ PLACE_LABELS[sport].count }}?</span
+          >
+          <div class="flex items-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              class="size-13"
+              :aria-label="`Меньше ${PLACE_LABELS[sport].count}`"
+              :disabled="isSubmitting || tableCount <= 1"
+              @click="tableCount--"
+            >
+              <MinusIcon class="size-5" />
+            </Button>
+            <output class="w-12 text-center text-2xl font-bold tabular-nums">{{
+              tableCount
+            }}</output>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              class="size-13"
+              :aria-label="`Больше ${PLACE_LABELS[sport].count}`"
+              :disabled="isSubmitting || tableCount >= MAX_TABLES"
+              @click="tableCount++"
+            >
+              <PlusIcon class="size-5" />
+            </Button>
+          </div>
+        </div>
+
+        <TimeField
+          name="startTime"
+          label="Время начала"
+          description="Участники увидят, когда приходить."
+          class="min-w-30 flex-1"
+        />
+      </div>
+
+      <template v-if="$slots.warning" #warning><slot name="warning" /></template>
+      <template #action>
+        <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
+          {{ failureMessage }} Check your connection and try again.
+        </p>
+        <Button type="submit" size="lg" :disabled="isSubmitting">
+          {{ submitLabel }}
+        </Button>
+      </template>
+    </FormSections>
   </form>
 </template>

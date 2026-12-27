@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Dices } from '@lucide/vue'
 import { useFieldValue, useIsSubmitting, useSetFieldValue } from 'vee-validate'
 import { onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import DiceIcon from '@/components/icons/DiceIcon.vue'
 import { Button } from '@/components/ui/button'
 import TextField from './TextField.vue'
 
@@ -15,6 +15,7 @@ const props = defineProps<{
   name: string
   label: string
   maxLength: number
+  hint?: string
   generate: (current: string) => Promise<string>
   generateLabel: string
   /** Start with a made-up value. */
@@ -57,16 +58,17 @@ watch(
 </script>
 
 <template>
-  <TextField :name="name" :label="label" :max-length="maxLength">
+  <TextField :name="name" :label="label" :max-length="maxLength" :hint="hint">
     <Button
       type="button"
       variant="outline"
       size="icon"
+      class="size-14 bg-accent"
       :aria-label="generateLabel"
       :disabled="isSubmitting"
       @click="regenerate"
     >
-      <Dices />
+      <DiceIcon class="size-7" />
     </Button>
     <slot />
   </TextField>

@@ -27,6 +27,8 @@ export interface ParticipantMatch extends MatchRef {
 export interface Participation {
   competition: string;
   competitionName: string;
+  /** "18:30", or empty when not given. */
+  startTime: string;
   sport: Sport;
   number: string;
   name: string;
@@ -57,6 +59,7 @@ export interface PushTarget {
 
 export interface FoundCompetition {
   name: string;
+  startTime: string;
   sport: Sport;
   isJoinClosed: boolean;
   isFull: boolean;
