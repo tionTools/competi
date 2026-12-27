@@ -48,20 +48,56 @@ export function unlockSounds() {
   if (context.state !== 'running') void context.resume()
 }
 
-/** Silent when the sounds aren't unlocked: played later, they would only confuse. */
-export function playSound(sound: Sound) {
-  if (context?.state !== 'running') return
-  const now = context.currentTime
+let stopCurrent: (() => void) | undefined
 
-  for (const [frequency, start, length] of MELODIES[sound]) {
+/** Stops whatever is playing. */
+export const stopSound = () => stopCurrent?.()
+
+/** Resolves when the sound is over or stopped. */
+function play(context: AudioContext, sound: Sound) {
+  stopSound()
+  const now = context.currentTime
+  const output = new GainNode(context)
+  output.connect(context.destination)
+
+  const oscillators = MELODIES[sound].map(([frequency, start, length]) => {
     const oscillator = new OscillatorNode(context, { type: 'triangle', frequency })
     const gain = new GainNode(context, { gain: 0 })
     const from = now + start
     gain.gain.setValueAtTime(0, from)
     gain.gain.linearRampToValueAtTime(VOLUME, from + FADE)
     gain.gain.exponentialRampToValueAtTime(0.001, from + length)
-    oscillator.connect(gain).connect(context.destination)
+    oscillator.connect(gain).connect(output)
     oscillator.start(from)
     oscillator.stop(from + length)
-  }
+    return oscillator
+  })
+
+  return new Promise<void>((resolve) => {
+    let left = oscillators.length
+    const stop = () => {
+      output.disconnect()
+      if (stopCurrent === stop) stopCurrent = undefined
+      resolve()
+    }
+    for (const oscillator of oscillators) {
+      oscillator.addEventListener('ended', () => {
+        left -= 1
+        if (left === 0) stop()
+      })
+    }
+    stopCurrent = stop
+  })
+}
+
+/** Silent when the sounds aren't unlocked: played later, they would only confuse. */
+export function playSound(sound: Sound) {
+  if (context?.state === 'running') void play(context, sound)
+}
+
+/** For listening on purpose: call it from a tap. Resolves when the sound is over or stopped. */
+export async function previewSound(sound: Sound) {
+  context ??= new AudioContext()
+  await context.resume()
+  await play(context, sound)
 }

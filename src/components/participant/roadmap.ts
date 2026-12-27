@@ -1,3 +1,4 @@
+import type { Sound } from '@/lib/sounds'
 import type { Participation } from '@/types/shared/participation'
 
 export type Step =
@@ -11,17 +12,20 @@ export type Step =
   | 'played'
   | 'finish'
 
-/** In the order they are gone through; from `waiting` to `score` again for every match. */
-export const STEPS: { id: Step; title: string; hasSound?: true }[] = [
-  { id: 'acceptance', title: 'Приём в соревнование', hasSound: true },
-  { id: 'game', title: 'Добавление в игру' },
-  { id: 'start', title: 'Начало игры' },
-  { id: 'waiting', title: 'Ожидание матча' },
-  { id: 'preparation', title: 'Подготовка к матчу', hasSound: true },
-  { id: 'match', title: 'Матч', hasSound: true },
-  { id: 'score', title: 'Подтверждение счёта' },
-  { id: 'played', title: 'Все матчи сыграны' },
-  { id: 'finish', title: 'Завершение соревнования', hasSound: true },
+/** The part of the path a step is in: `match` goes round again for every match. */
+type Part = 'entry' | 'match' | 'end'
+
+/** `sound` is the one that announces the step. */
+export const STEPS: { id: Step; part: Part; title: string; sound?: Sound }[] = [
+  { id: 'acceptance', part: 'entry', title: 'Заявка отправлена' },
+  { id: 'game', part: 'entry', title: 'Вас приняли', sound: 'confirmed' },
+  { id: 'start', part: 'entry', title: 'Вы в игре' },
+  { id: 'waiting', part: 'match', title: 'Ожидание матча' },
+  { id: 'preparation', part: 'match', title: 'Подготовка', sound: 'prepare' },
+  { id: 'match', part: 'match', title: 'Матч', sound: 'match' },
+  { id: 'score', part: 'match', title: 'Проверка счёта' },
+  { id: 'played', part: 'end', title: 'Все матчи сыграны' },
+  { id: 'finish', part: 'end', title: 'Турнир завершён', sound: 'finished' },
 ]
 
 /** One at a time: being played goes before about to be. */
@@ -40,6 +44,17 @@ export function currentStep(participation: Participation): Step {
   if (progress === 'playing') return 'waiting'
   if (games.length === 0) return 'game'
   return games.some(({ isStarted }) => !isStarted) ? 'start' : 'played'
+}
+
+/** Whether they were called to the table straight away. Before that nobody knows. */
+export function isUnprepared(participation: Participation) {
+  const current = currentMatch(participation)
+  if (!current || current.table === null) return false
+  const match = participation.games
+    .find(({ id }) => id === current.game)
+    ?.rounds.flatMap(({ matches }) => matches)
+    .find(({ id }) => id === current.match)
+  return match?.isPrepared === false
 }
 
 export function countMatches({ games, number }: Participation) {
