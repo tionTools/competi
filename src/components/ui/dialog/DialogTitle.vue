@@ -16,7 +16,7 @@ const forwardedProps = useForwardProps(delegatedProps)
   <DialogTitle
     data-slot="dialog-title"
     v-bind="forwardedProps"
-    :class="cn('text-lg leading-none font-semibold', props.class)"
+    :class="cn('heading px-5 text-[1.625rem] wrap-anywhere', props.class)"
   >
     <slot />
   </DialogTitle>

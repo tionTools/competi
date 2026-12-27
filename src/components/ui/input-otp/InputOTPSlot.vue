@@ -24,7 +24,10 @@ const slot = computed(() => context?.value.slots[props.index])
     :data-active="slot?.isActive"
     :class="
       cn(
-        'border-input relative flex h-16 w-14 items-center justify-center border-y border-r text-3xl font-semibold tabular-nums shadow-xs transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50 group-has-aria-invalid/input-otp:border-destructive data-[active=true]:group-has-aria-invalid/input-otp:ring-destructive/20',
+        'relative flex h-16 w-[min(3.5rem,15vw)] items-center justify-center rounded-sm border-[1.5px] border-input bg-card text-3xl font-bold tabular-nums',
+        'data-[active=true]:border-2 data-[active=true]:border-foreground data-[active=true]:ring-4 data-[active=true]:ring-primary',
+        // The whole number is wrong, not the digit under the cursor: all the slots look the same.
+        'group-has-aria-invalid/input-otp:border-2 group-has-aria-invalid/input-otp:border-destructive! group-has-aria-invalid/input-otp:bg-destructive/8 group-has-aria-invalid/input-otp:ring-0 group-has-[:focus-visible[aria-invalid]]/input-otp:ring-3 group-has-[:focus-visible[aria-invalid]]/input-otp:ring-destructive/30',
         props.class,
       )
     "
@@ -34,7 +37,7 @@ const slot = computed(() => context?.value.slots[props.index])
       v-if="slot?.hasFakeCaret"
       class="pointer-events-none absolute inset-0 flex items-center justify-center"
     >
-      <div class="animate-caret-blink bg-foreground h-8 w-px duration-1000" />
+      <div class="animate-caret-blink bg-foreground h-9 w-0.5 duration-1000" />
     </div>
   </div>
 </template>

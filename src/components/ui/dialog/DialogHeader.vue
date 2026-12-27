@@ -8,7 +8,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div data-slot="dialog-header" :class="cn('flex flex-col gap-2 text-center', props.class)">
+  <div data-slot="dialog-header" :class="cn('flex flex-col gap-2.5 text-center', props.class)">
     <slot />
   </div>
 </template>
