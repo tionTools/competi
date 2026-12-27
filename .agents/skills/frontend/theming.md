@@ -41,6 +41,12 @@ component's own z-index stays private.
   `sticky` sticks inside it, not to the window. Clip with `overflow-clip` instead, on a `relative`
   element.
 
+## On-screen keyboard
+
+`interactive-widget=resizes-content` in `index.html`: on Android the keyboard makes the page shorter instead of covering it, so
+a dialog stays centred in what is left and nothing scrolls. Check a dialog with an input at a height of about 430px. iPhones
+ignore the setting.
+
 ## Page container
 
 The app is a phone-width column, at most Tailwind's `--container-md` (28rem, 448px), centred on
