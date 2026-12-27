@@ -18,7 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     v-bind="forwardedProps"
     :class="
       cn(
-        'group/card focus-visible:ring-ring/50 data-[state=checked]:border-primary data-[state=checked]:inset-ring-primary flex min-h-11 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center text-sm font-medium transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:inset-ring',
+        'group/card focus-visible:ring-ring/50 data-[state=checked]:border-foreground data-[state=checked]:inset-ring-foreground flex min-h-11 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center text-sm font-medium transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:inset-ring',
         props.class,
       )
     "

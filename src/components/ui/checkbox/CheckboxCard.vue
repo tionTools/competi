@@ -20,7 +20,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-bind="forwarded"
     :class="
       cn(
-        'focus-visible:ring-ring/50 data-[state=checked]:border-primary data-[state=checked]:inset-ring-primary aria-invalid:border-destructive relative flex min-h-11 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center text-sm font-medium transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:inset-ring',
+        'focus-visible:ring-ring/50 data-[state=checked]:border-foreground data-[state=checked]:inset-ring-foreground aria-invalid:border-destructive relative flex min-h-11 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center text-sm font-medium transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:inset-ring',
         props.class,
       )
     "

@@ -5,7 +5,7 @@ const socketStore = useSocketStore()
 </script>
 
 <template>
-  <main class="relative isolate container min-h-svh py-8">
+  <main class="relative isolate container min-h-svh py-6">
     <p
       v-if="socketStore.isLost"
       role="status"

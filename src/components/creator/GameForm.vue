@@ -250,7 +250,7 @@ async function submit(event: Event) {
           v-for="(name, index) in steps"
           :key="name"
           class="h-2 rounded-full transition-all"
-          :class="index === stepIndex ? 'w-6 bg-primary' : 'w-2 bg-foreground/20'"
+          :class="index === stepIndex ? 'w-6 bg-foreground' : 'w-2 bg-foreground/20'"
         />
       </div>
       <div class="flex gap-2">

@@ -4,10 +4,14 @@
 
 - The palette is hand-written in `src/global.css`: one custom property per semantic token in
   `:root`, mapped to Tailwind colours in `@theme inline`.
-  The current values are shadcn-vue's neutral placeholders until the project's palette is set.
+  The values come from the design in `../design/` (`CLAUDE-DESIGN.md`, `brand.css`, `screens/*.png`): compare every
+  restyled screen with its picture at 390px. The design is applied screen by screen, so some are not restyled yet.
 - **Components use semantic tokens only** (`bg-primary`, `text-muted-foreground`, `border-border`),
   never raw palette classes (`bg-gray-300`) or literal colours. A new need is a new token.
-- Fonts are set in `@theme inline` (`--font-sans`, `--font-mono`) once chosen.
+- **Yellow (`primary`) is a fill, never text, a border or a mark on a light background**: use `foreground` there.
+- Fonts: Inter for everything, in 400 and 700 only (`font-medium` and `font-semibold` are 700 too); Jost for short
+  headings, through the `heading` utility plus a `text-*` size. Files are in `src/assets/fonts/`.
+- `font-size-adjust: from-font` is inherited as Inter's number, so an element with another font sets it again.
 - **There is no dark theme.** `:root` is `color-scheme: light`, and `@custom-variant dark` in
   `src/global.css` keys `dark:` on a `.dark` class nobody sets: without it Tailwind would apply
   `dark:` classes by the system setting. Never add that class.

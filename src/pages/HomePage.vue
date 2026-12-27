@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import logo from '@/assets/logo.svg'
+import NextIcon from '@/components/icons/NextIcon.vue'
 import NumberDialog from '@/components/participant/NumberDialog.vue'
 import { Button } from '@/components/ui/button'
 import { useParticipantStore } from '@/stores/participant'
@@ -17,22 +19,32 @@ function participate() {
 </script>
 
 <template>
-  <div class="grid gap-8">
-    <div class="grid gap-2">
-      <h1 class="text-2xl font-semibold">competi.tion</h1>
-      <p class="text-muted-foreground">Проводите соревнования с друзьями</p>
-    </div>
-    <div class="grid gap-4">
-      <Button type="button" size="lg" @click="participate">Принять участие</Button>
-      <p class="text-center text-muted-foreground">
-        Проводите сами?
-        <RouterLink
-          :to="{ name: 'creator' }"
-          class="inline-block py-2 text-foreground underline underline-offset-4"
-          >Создайте соревнование</RouterLink
-        >
-      </p>
-    </div>
+  <div class="grid">
+    <h1>
+      <img
+        :src="logo"
+        alt="competi.tion"
+        width="1498"
+        height="925"
+        fetchpriority="high"
+        class="-ml-px h-auto w-59"
+      />
+    </h1>
+    <p class="mt-4 max-w-80 text-lg/[1.39]">
+      Играйте с друзьями. Мы&nbsp;составим пары и&nbsp;посчитаем очки.
+    </p>
+    <Button type="button" size="lg" class="mt-7" @click="participate">
+      Войти по коду
+      <NextIcon data-icon="end" class="size-6" />
+    </Button>
+    <p class="mt-5 text-center text-muted-foreground">
+      Собираете друзей?
+      <RouterLink
+        :to="{ name: 'creator' }"
+        class="ml-1 inline-block py-2.5 font-bold text-foreground underline underline-offset-6"
+        >Создать турнир</RouterLink
+      >
+    </p>
     <NumberDialog v-model:open="isEnteringNumber" />
   </div>
 </template>

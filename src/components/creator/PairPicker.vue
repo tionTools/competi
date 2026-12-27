@@ -86,7 +86,7 @@ function split(index: number) {
         :key="participant.number"
         type="button"
         variant="outline"
-        class="min-w-0 justify-start font-normal aria-pressed:border-primary aria-pressed:inset-ring aria-pressed:inset-ring-primary"
+        class="min-w-0 justify-start font-normal aria-pressed:border-foreground aria-pressed:inset-ring aria-pressed:inset-ring-foreground"
         :disabled="disabled"
         :aria-pressed="participant.number === first?.number"
         :aria-invalid="!!errorId"

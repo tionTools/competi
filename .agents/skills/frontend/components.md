@@ -21,6 +21,8 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   `SportRulesProvider`; the points and places come from the server. A new sport also needs its entries in
   `sports/rules.ts`, `sports/generateName.ts` and `components/common/sports.ts` (icons, what a table is
   called: these load at once), and leaves `components/common/upcomingSports.ts`.
+- **`src/components/icons/`** — the design's own icons, from `../design/assets/`; Lucide only for what it lacks. In a
+  `lg` button an icon with `data-icon="end"` stands at the right edge and leaves the label centred.
 - **`src/components/form/`** — form fields wired to vee-validate, shared by the features.
 - **`src/components/<feature>/`** — pieces with app logic. They compose `ui`, never the reverse.
 - `src/composables/` — app composables; `useMedia` has the breakpoints.
