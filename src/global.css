@@ -56,6 +56,17 @@
   --ring: #08735d;
   --overlay: rgb(38 0 24 / 62%);
 
+  /* The participant's status card (StatusCard.vue): a glow is the circle behind the character. */
+  --primary-glow: #ffde53;
+  --foreground-glow: #61123f;
+  --celebration: #d9f6e7;
+  --celebration-glow: #b8ebd5;
+  --celebration-border: #97ccba;
+  --celebration-foreground: #095c49;
+  --alert: #ffebed;
+  --alert-glow: #ffd7dd;
+  --alert-foreground: #a31f44;
+
   /* Eight badge colours that differ only in hue: red, orange, yellow, green, teal, blue, violet, pink. */
   --badge-1: oklch(0.9 0.07 25);
   --badge-1-foreground: oklch(0.4 0.1 25);
@@ -106,6 +117,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
+  --color-primary-glow: var(--primary-glow);
+  --color-foreground-glow: var(--foreground-glow);
+  --color-celebration: var(--celebration);
+  --color-celebration-glow: var(--celebration-glow);
+  --color-celebration-border: var(--celebration-border);
+  --color-celebration-foreground: var(--celebration-foreground);
+  --color-alert: var(--alert);
+  --color-alert-glow: var(--alert-glow);
+  --color-alert-foreground: var(--alert-foreground);
   --color-badge-1: var(--badge-1);
   --color-badge-1-foreground: var(--badge-1-foreground);
   --color-badge-2: var(--badge-2);
@@ -158,6 +178,12 @@
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+
+/* A white edge for a dark drawing on a dark background. */
+@utility outline-drawing {
+  filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white)
+    drop-shadow(0 -2px 0 white);
 }
 
 @utility print-color-exact {

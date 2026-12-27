@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import ParticipantName from '@/components/common/ParticipantName.vue'
+import { participantName } from '@/components/common/labels'
+import { participantColor } from '@/components/common/participantColor'
 import ScoreDialog from '@/components/common/ScoreDialog.vue'
+import EditIcon from '@/components/icons/EditIcon.vue'
+import ScorecardIcon from '@/components/icons/ScorecardIcon.vue'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useSportRules } from '@/sports/rules'
 import { useParticipantStore } from '@/stores/participant'
@@ -14,19 +18,21 @@ const rules = useSportRules()
 const participantStore = useParticipantStore()
 const isScoring = ref(false)
 
-const teams = computed(() => {
-  const { own, opponents } = props.match
-  const isPair = own.length > 1
-  return [
-    ...(isPair ? [{ label: 'Ваша пара', members: own }] : []),
-    { label: isPair ? 'Соперники' : 'Соперник', members: opponents },
-  ]
-})
+/** With a score to confirm, who the opponent was no longer matters. */
+const isReported = computed(() => !!props.match.ownReport)
+const isDisputed = computed(() => isReported.value && !!props.match.opponentReport)
 
-const scoreAction = computed(() => {
-  const { ownReport, opponentReport } = props.match
-  if (!ownReport) return 'Ввести счёт'
-  return opponentReport ? 'Исправить счёт' : 'Изменить счёт'
+const people = computed(() => {
+  const { own, opponents } = props.match
+  const number = participantStore.participation?.number
+  const partners = own.filter((member) => member.number !== number)
+  return [
+    ...partners.map((member) => ({ member, role: 'Ваш напарник' })),
+    ...opponents.map((member, index) => ({
+      member,
+      role: index > 0 ? '' : opponents.length > 1 ? 'Соперники' : 'Ваш соперник',
+    })),
+  ]
 })
 
 const report = (score: Score) =>
@@ -34,35 +40,43 @@ const report = (score: Score) =>
 </script>
 
 <template>
-  <div v-for="{ label, members } in teams" :key="label" class="grid justify-items-center gap-1">
-    <h3>{{ label }}</h3>
-    <ParticipantName
-      v-for="participant in members"
-      :key="participant.number"
-      :participant="participant"
-      size="lg"
-      class="max-w-full font-semibold"
-    />
-  </div>
-  <p>{{ gameLabel }}, {{ rules.series[match.series]?.label.toLowerCase() }}</p>
+  <div class="grid gap-4 px-4 pb-4.5" :class="!isReported && 'bg-card pt-3.5'">
+    <div v-if="!isReported" class="grid gap-3">
+      <p class="text-muted-foreground">
+        {{ gameLabel }} · {{ rules.series[match.series]?.label.toLowerCase() }}
+      </p>
+      <div v-for="{ member, role } in people" :key="member.number" class="flex items-center gap-3">
+        <Badge :color="participantColor(member.number)" class="size-10.5 text-xl font-bold">
+          {{ member.number }}
+        </Badge>
+        <p class="min-w-0 text-[1.0625rem]/snug font-bold wrap-anywhere">
+          <span v-if="role" class="block text-base/snug font-normal text-muted-foreground">
+            {{ role }}
+          </span>
+          {{ participantName(member) }}
+        </p>
+      </div>
+    </div>
 
-  <template v-if="match.table !== null">
-    <Button
-      type="button"
-      size="lg"
-      class="text-lg"
-      :variant="match.ownReport && !match.opponentReport ? 'outline' : 'default'"
-      @click="isScoring = true"
-    >
-      {{ scoreAction }}
-    </Button>
-    <ScoreDialog
-      v-model:open="isScoring"
-      description="Сколько матчей выиграли вы и сколько соперник."
-      :series="match.series"
-      :members="[match.own, match.opponents]"
-      :score="match.ownReport"
-      :save="report"
-    />
-  </template>
+    <template v-if="match.table !== null">
+      <Button
+        type="button"
+        size="lg"
+        class="w-full"
+        :variant="isReported && !isDisputed ? 'outline' : 'default'"
+        @click="isScoring = true"
+      >
+        <component :is="isReported ? EditIcon : ScorecardIcon" class="size-6" />
+        {{ isReported ? 'Исправить счёт' : 'Ввести счёт' }}
+      </Button>
+      <ScoreDialog
+        v-model:open="isScoring"
+        description="Сколько матчей выиграли вы и сколько соперник."
+        :series="match.series"
+        :members="[match.own, match.opponents]"
+        :score="match.ownReport"
+        :save="report"
+      />
+    </template>
+  </div>
 </template>

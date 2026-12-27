@@ -18,7 +18,7 @@ export const useParticipantStore = defineStore('participant', () => {
     serializer: StorageSerializers.object,
   })
   const participation = ref<Participation | null>(null)
-  /** The last one. A new object each time, even when it asks the same. */
+  /** The last one, until dismissed. A new object each time, even when it asks the same. */
   const summons = shallowRef<Summons | null>(null)
   const ending = shallowRef<{ reason: Ending; competition?: string } | null>(null)
   const isRestoring = computed(() => !!credentials.value && !participation.value)
@@ -35,6 +35,11 @@ export const useParticipantStore = defineStore('participant', () => {
     ending.value = { reason, competition: credentials.value?.competition }
     credentials.value = null
     participation.value = null
+    summons.value = null
+  }
+
+  function dismissSummons() {
+    summons.value = null
   }
 
   function open() {
@@ -59,6 +64,7 @@ export const useParticipantStore = defineStore('participant', () => {
   function close() {
     socketStore.disconnect()
     participation.value = null
+    summons.value = null
   }
 
   /** Null when there is no such competition. Rejects when the server doesn't answer in time. */
@@ -118,6 +124,7 @@ export const useParticipantStore = defineStore('participant', () => {
     summons,
     ending,
     isRestoring,
+    dismissSummons,
     open,
     close,
     find,

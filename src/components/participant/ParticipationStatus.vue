@@ -29,6 +29,11 @@ watch(
   },
 )
 
+/** Of the game played last. */
+function openTable() {
+  tab.value = props.participation.games.filter(({ isStarted }) => isStarted).at(-1)?.id ?? MAIN_TAB
+}
+
 // Whoever is called to a table must find the match, however far they have scrolled.
 watch(
   () => props.participation,
@@ -42,7 +47,7 @@ watch(
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-8">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5">
     <div class="flex items-start justify-between gap-2">
       <CompetitionHeader
         :name="participation.competitionName"
@@ -60,7 +65,7 @@ watch(
 
     <NotificationAlert />
 
-    <CurrentStatus :participation="participation" :game-labels="labels" />
+    <CurrentStatus :participation="participation" :game-labels="labels" @open-table="openTable" />
 
     <Tabs v-model="tab" activation-mode="manual" class="gap-8">
       <TabsList>

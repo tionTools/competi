@@ -43,7 +43,8 @@ relative imports.
 - **Every confirmation is a `ConfirmDialog`** (`components/ui/confirm-dialog`), never inline or a native
   `confirm()`.
 - **Names may be empty**: show them only through `components/common/labels.ts`, never `.name` itself.
-- **What the user must not miss is a notice**: `showNotice()` from `composables/useNotice.ts`, an
+- **What a participant must not miss is their status card** (`participant/status.ts`, `StatusCard.vue`), with a sound from
+  `ParticipantLayout.vue`, never a dialog over it. For what has no such place there is a notice: `showNotice()` from `composables/useNotice.ts`, an
   alert dialog with one button. A toast is only for what may go unread.
 
 ## Adding a component

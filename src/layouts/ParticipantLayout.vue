@@ -2,19 +2,15 @@
 import { useEventListener } from '@vueuse/core'
 import { onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { participantLabel } from '@/components/common/labels'
-import { PLACE_LABELS } from '@/components/common/sports'
-import { summonsLabel } from '@/components/common/summons'
 import { useNotice } from '@/composables/useNotice'
 import { useScreenAwake } from '@/composables/useScreenAwake'
-import { playSound, unlockSounds } from '@/lib/sounds'
+import { playSound, unlockSounds, type Sound } from '@/lib/sounds'
 import { useParticipantStore } from '@/stores/participant'
-import type { ParticipantMatch } from '@/types/shared/participation'
 
 const participantStore = useParticipantStore()
 const route = useRoute()
 const router = useRouter()
-const { notice, showNotice, closeNotice } = useNotice()
+const { showNotice, closeNotice } = useNotice()
 
 participantStore.open()
 useScreenAwake(() => !!participantStore.participation)
@@ -25,13 +21,16 @@ onUnmounted(() => {
   participantStore.close()
 })
 
+/** What has happened is told by the status card at the top of the page. */
+function call(sound: Sound) {
+  window.scrollTo({ top: 0 })
+  playSound(sound)
+}
+
 watch(
   () => participantStore.participation?.isConfirmed,
   (isConfirmed, wasConfirmed) => {
-    if (isConfirmed && wasConfirmed === false) {
-      showNotice('Вы участвуете', 'Вас приняли в соревнование. Оно скоро начнётся.')
-      playSound('confirmed')
-    }
+    if (isConfirmed && wasConfirmed === false) call('confirmed')
   },
 )
 
@@ -40,41 +39,23 @@ watch(
   (current, previous) => {
     if (!current || !previous) return
     const before = new Map(previous.matches.map((match) => [`${match.game}-${match.match}`, match]))
-    const isNews = ({ game, match, table }: ParticipantMatch) => {
+    const news = current.matches.filter(({ game, match, table }) => {
       const known = before.get(`${game}-${match}`)
       return !known || (known.table === null && table !== null)
-    }
-    const place = PLACE_LABELS[current.sport].one
-    // Another number of the same table is no news, but the call on the screen must not mislead.
-    for (const { game, match, table } of current.matches) {
-      const known = before.get(`${game}-${match}`)
-      if (known?.table && table && notice.value.title === `${place} ${known.table}`) {
-        notice.value = { ...notice.value, title: `${place} ${table}` }
-        break
-      }
-    }
-    const news = current.matches.filter(isNews)
-    const match = news.find(({ table }) => table !== null) ?? news[0]
-    if (!match) return
+    })
+    if (news.length === 0) return
 
-    const opponents = match.opponents.map(participantLabel).join(' и ')
-    if (match.table === null) {
-      showNotice('Приготовьтесь', `Скоро ваш матч. Против вас: ${opponents}.`)
-      playSound('prepare')
-    } else {
-      showNotice(`${place} ${match.table}`, `Начинается ваш матч. Против вас: ${opponents}.`)
-      playSound('match')
-    }
+    const isCalled = news.some(({ table }) => table !== null)
+    // An older summons must not hide the table they are called to.
+    if (isCalled) participantStore.dismissSummons()
+    call(isCalled ? 'match' : 'prepare')
   },
 )
 
 watch(
   () => participantStore.summons,
   (summons) => {
-    const sport = participantStore.participation?.sport
-    if (!summons || !sport) return
-    showNotice(summonsLabel(summons, sport), 'Вас ждут.')
-    playSound('summon')
+    if (summons) call('summon')
   },
 )
 
@@ -89,13 +70,12 @@ watch(
     }
     const { reason } = ending
     if (reason === 'finished') {
-      showNotice('Соревнование завершено', 'Вернуться в него уже нельзя.')
+      showNotice('Турнир завершён', 'Спасибо за игру! До встречи на следующем турнире.')
       playSound('finished')
     }
     if (reason === 'removed') {
-      showNotice('Вы больше не участвуете', 'Вас удалили из соревнования.')
+      showNotice('Вы больше не участвуете', 'Вас удалили из турнира.')
     }
-    if (reason === 'left') closeNotice()
     router.replace({ name: 'home' })
   },
 )
