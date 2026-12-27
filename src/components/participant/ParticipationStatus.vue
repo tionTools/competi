@@ -1,18 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import CompetitionHeader from '@/components/participant/common/CompetitionHeader.vue'
-import GameSummary from '@/components/participant/common/GameSummary.vue'
+import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
+import GameSummary from '@/components/common/GameSummary.vue'
 import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
-import { Badge } from '@/components/participant/ui/badge'
-import {
-  Tabs,
-  TabsBadge,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/participant/ui/tabs'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Participation } from '@/types/shared/participation'
 import { changedGame } from './changedGame'
 import CurrentStatus from './CurrentStatus.vue'

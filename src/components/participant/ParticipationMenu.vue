@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Bell, BellOff, LogOut, Pencil } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import ActionsMenu, { type MenuAction } from '@/components/participant/common/ActionsMenu.vue'
-import ParticipantRenameDialog from '@/components/participant/common/ParticipantRenameDialog.vue'
-import { ConfirmDialog } from '@/components/participant/ui/confirm-dialog'
+import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
+import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog.vue'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
 import { useNotificationStore } from '@/stores/notifications'
 import { useParticipantStore } from '@/stores/participant'

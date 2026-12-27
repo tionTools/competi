@@ -1,8 +1,7 @@
 # front — competi.tion frontend
 
-Vue 3 + Pinia + vue-router + Tailwind 4. Two looks (`src/router/index.ts`):
-`CreatorLayout.vue` for the creator's page, `PublicLayout.vue` for the home page, joining, the participant's
-page and 404. They share no visual components: see `.agents/skills/frontend/components.md`.
+Vue 3 + Pinia + vue-router + Tailwind 4. Pages (`src/router/index.ts`) share one layout
+(`src/layouts/MainLayout.vue`).
 
 ## Commands
 

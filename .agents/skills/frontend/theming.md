@@ -12,10 +12,6 @@
   `src/global.css` keys `dark:` on a `.dark` class nobody sets: without it Tailwind would apply
   `dark:` classes by the system setting. Never add that class.
 
-- **Two palettes:** `:root` is the creator's page, `.public-look` everything else (`PublicLayout` puts the class on
-  `<html>`, so dialogs and toasts get it too). Restyling one side changes only its own block; a new token goes into
-  both. The badge colours are common.
-
 ## Stacking
 
 `z-index` only competes inside its stacking context, so the app is cut into fixed layers and a
@@ -23,7 +19,7 @@ component's own z-index stays private.
 
 | Layer, bottom → top | Where | Classes |
 | --- | --- | --- |
-| page content | `<main>` in `CreatorLayout.vue` and `PublicLayout.vue` | `relative isolate` |
+| page content | `<main>` in `src/layouts/MainLayout.vue` | `relative isolate` |
 | dialogs, alerts, popovers | reka-ui portals into `<body>` | `z-50` |
 | toasts | `Toaster` teleported into `<body>` | vue-sonner's own z-index |
 
