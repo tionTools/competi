@@ -12,6 +12,11 @@ const props = defineProps<{
   participants: Participant[]
 }>()
 
+defineSlots<{
+  /** How a participant is shown; the creator's look by default. */
+  member?: (props: { participant: Participant }) => unknown
+}>()
+
 const scores = computed(() => sideScores(props.game))
 const byNumber = computed(() => new Map(props.participants.map((p) => [p.number, p])))
 const members = (side: string[] = []) => side.flatMap((number) => byNumber.value.get(number) ?? [])
@@ -50,12 +55,11 @@ const members = (side: string[] = []) => side.flatMap((number) => byNumber.value
           </td>
           <th scope="row" class="px-3 py-2 text-left text-sm font-medium">
             <span class="grid gap-1">
-              <ParticipantName
-                v-for="participant in members(side)"
-                :key="participant.number"
-                :participant="participant"
-                size="sm"
-              />
+              <template v-for="participant in members(side)" :key="participant.number">
+                <slot name="member" :participant="participant">
+                  <ParticipantName :participant="participant" size="sm" />
+                </slot>
+              </template>
             </span>
           </th>
           <td

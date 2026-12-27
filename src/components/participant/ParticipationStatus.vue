@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import GameSummary from '@/components/common/GameSummary.vue'
 import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -10,6 +9,7 @@ import type { Participation } from '@/types/shared/participation'
 import { changedGame } from './changedGame'
 import CompetitionTitle from './CompetitionTitle.vue'
 import CurrentStatus from './CurrentStatus.vue'
+import GameOverview from './game/GameOverview.vue'
 import NotificationAlert from './NotificationAlert.vue'
 import ParticipationMenu from './ParticipationMenu.vue'
 import ParticipationRoadmap from './ParticipationRoadmap.vue'
@@ -87,13 +87,8 @@ watch(
         <ParticipationRoadmap :participation="participation" />
       </TabsContent>
 
-      <TabsContent
-        v-for="game in participation.games"
-        :key="game.id"
-        :value="game.id"
-        class="grid grid-cols-[minmax(0,1fr)] gap-8"
-      >
-        <GameSummary
+      <TabsContent v-for="game in participation.games" :key="game.id" :value="game.id">
+        <GameOverview
           :competition-name="
             competitionLabel({
               name: participation.competitionName,
@@ -103,6 +98,7 @@ watch(
           :game="game"
           :label="labels.get(game.id) ?? ''"
           :sport="participation.sport"
+          :own-number="participation.number"
           :participants="participation.participants"
         />
       </TabsContent>
