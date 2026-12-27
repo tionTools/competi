@@ -16,6 +16,8 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   features, such as `ParticipantName.vue`: a participant in any list, table or
   match is drawn only with it (status, name, number). It truncates to the parent's width, so give the
   parent `min-w-0`; its `size` is `sm`, `md` or `lg`.
+  On the participant's page a name is drawn with `participant/game/PlayerName.vue` instead:
+  participants never see statuses, only who has left.
 - **`src/sports/<sport>/`** — a sport's own names and rules, each loaded lazily. Sports repeat the same
   rules on purpose; don't merge them. Components get the rules with `useSportRules()`, inside
   `SportRulesProvider`; the points and places come from the server. A new sport also needs its entries in

@@ -10,7 +10,7 @@ const props = defineProps<{
   /** Everyone who shares the first place. */
   winners: Standing[]
   isPair: boolean
-  membersOf: (numbers: string[]) => Participant[]
+  membersOf: (side: number) => Participant[]
 }>()
 
 const hasWon = computed(() => props.winners.some(({ isOwn }) => isOwn))
@@ -53,7 +53,7 @@ const points = computed(() => {
     >
       <div class="grid min-w-0 gap-2">
         <PlayerName
-          v-for="player in membersOf(winner.numbers)"
+          v-for="player in membersOf(winner.side)"
           :key="player.number"
           :player="player"
         />

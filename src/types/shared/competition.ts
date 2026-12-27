@@ -66,6 +66,8 @@ export interface Match {
   reports: [Score | null, Score | null];
   /** Set when the match is over. */
   score: Score | null;
+  /** Nobody played: the score was given because someone in it had left. */
+  isForfeit: boolean;
 }
 
 export interface Round {
