@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import type { Participant, Score, Series } from '@/types/shared/competition'
 import ScoreForm from './ScoreForm.vue'
 
@@ -16,6 +10,10 @@ defineProps<{
   members: Participant[][]
   /** Chosen at first. */
   score: Score | null
+  /** The one to correct. */
+  saved: Score | null
+  /** The first side is whoever enters the score. */
+  isOwn?: boolean
   save: (score: Score) => Promise<void>
 }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -23,15 +21,14 @@ const open = defineModel<boolean>('open', { required: true })
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="gap-6">
-      <DialogHeader>
-        <DialogTitle>Счёт матча</DialogTitle>
-        <DialogDescription>{{ description }}</DialogDescription>
-      </DialogHeader>
+    <DialogContent class="max-w-[min(calc(100%-1.5rem),var(--container-md))] px-4 pt-5 pb-0">
       <ScoreForm
+        :description="description"
         :series="series"
         :members="members"
         :score="score"
+        :saved="saved"
+        :is-own="isOwn"
         :save="save"
         @saved="open = false"
       />

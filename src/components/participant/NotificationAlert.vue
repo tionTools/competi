@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Bell, LoaderCircle } from '@lucide/vue'
+import { LoaderCircle } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
 import WarningDisclosure from '@/components/common/WarningDisclosure.vue'
+import BellIcon from '@/components/icons/BellIcon.vue'
 import { Button } from '@/components/ui/button'
 import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
 import { useNotificationStore } from '@/stores/notifications'
@@ -19,14 +20,14 @@ useEventListener(document, 'visibilitychange', () => {
   <WarningDisclosure
     v-if="notificationStore.isOffered && notificationStore.isDenied"
     title="Уведомления запрещены"
-    :icon="Bell"
+    :icon="BellIcon"
   >
     Разрешите их для этого сайта в настройках браузера, чтобы телефон позвал вас на матч.
   </WarningDisclosure>
   <WarningDisclosure
     v-else-if="notificationStore.isOffered"
     title="Включите уведомления"
-    :icon="Bell"
+    :icon="BellIcon"
   >
     <p>
       Телефон позовёт вас на матч, даже если страница закрыта. После нажатия браузер попросит
@@ -40,7 +41,7 @@ useEventListener(document, 'visibilitychange', () => {
       @click="enable"
     >
       <LoaderCircle v-if="notificationStore.isSaving" class="animate-spin" />
-      <Bell v-else />
+      <BellIcon v-else />
       Включить уведомления
     </Button>
   </WarningDisclosure>

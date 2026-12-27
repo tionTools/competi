@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { participantName } from '@/components/common/labels'
+import { participantName, scoreLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import ScoreDialog from '@/components/common/ScoreDialog.vue'
 import EditIcon from '@/components/icons/EditIcon.vue'
@@ -33,6 +33,12 @@ const people = computed(() => {
       role: index > 0 ? '' : opponents.length > 1 ? 'Соперники' : 'Ваш соперник',
     })),
   ]
+})
+
+const scoreDescription = computed(() => {
+  const { ownReport, opponents } = props.match
+  if (ownReport) return `Сейчас сохранён счёт ${scoreLabel(ownReport)}`
+  return `Сначала ваш счёт, затем — ${opponents.length > 1 ? 'соперников' : 'соперника'}.`
 })
 
 const report = (score: Score) =>
@@ -71,10 +77,12 @@ const report = (score: Score) =>
       </Button>
       <ScoreDialog
         v-model:open="isScoring"
-        description="Сколько матчей выиграли вы и сколько соперник."
+        :description="scoreDescription"
         :series="match.series"
         :members="[match.own, match.opponents]"
         :score="match.ownReport"
+        :saved="match.ownReport"
+        is-own
         :save="report"
       />
     </template>

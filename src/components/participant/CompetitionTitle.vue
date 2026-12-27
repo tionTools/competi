@@ -19,12 +19,12 @@ defineProps<{ name: string; number: string; sport: Sport; startTime: string }>()
     <div class="grid min-w-0 gap-1.5 pt-1.5">
       <h1 class="heading text-[1.5625rem] wrap-anywhere">{{ name || 'Турнир' }}</h1>
       <div class="overflow-x-clip text-muted-foreground">
-        <div class="ml-[-15px] flex flex-wrap gap-y-1 *:border-l *:border-input/50 *:px-3.5">
+        <div class="ml-[-11px] flex flex-wrap gap-y-1 *:border-l *:border-input/50 *:px-2.5">
           <p>
             {{ startTime ? 'Код' : 'Код турнира' }}
             <strong class="text-foreground tabular-nums">{{ number }}</strong>
           </p>
-          <p v-if="startTime" class="flex items-center gap-2 pr-0!">
+          <p v-if="startTime" class="flex items-center gap-1.5 pr-0!">
             <ClockIcon class="size-4.5 shrink-0" />
             <span>
               Начало в <strong class="text-foreground tabular-nums">{{ startTime }}</strong>

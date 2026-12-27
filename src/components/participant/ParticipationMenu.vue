@@ -31,7 +31,7 @@ const actions = computed<MenuAction[]>(() => [
   { label: 'Изменить имя', icon: Pencil, run: () => (isRenaming.value = true) },
   ...notificationActions.value,
   {
-    label: 'Выйти из соревнования',
+    label: 'Выйти из турнира',
     icon: LogOut,
     isDestructive: true,
     run: () => (isLeaving.value = true),
@@ -40,7 +40,7 @@ const actions = computed<MenuAction[]>(() => [
 </script>
 
 <template>
-  <ActionsMenu label="Меню участника" :actions="actions" />
+  <ActionsMenu label="Меню участника" :actions="actions" is-round />
   <ParticipantRenameDialog
     v-model:open="isRenaming"
     :name="participation.name"
@@ -50,7 +50,7 @@ const actions = computed<MenuAction[]>(() => [
   />
   <ConfirmDialog
     v-model:open="isLeaving"
-    title="Выйти из соревнования?"
+    title="Выйти из турнира?"
     description="В несыгранных матчах победят соперники. Вернуться можно будет только как новый участник."
     confirm-label="Выйти"
     @confirm="participantStore.leave()"

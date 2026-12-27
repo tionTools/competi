@@ -58,7 +58,7 @@ const scored = computed(() =>
 
 const scoreDescription = computed(() => {
   const { score, reports: [first, second] = [] } = scored.value ?? {}
-  if (score) return 'Очки пересчитаются сразу.'
+  if (score) return `Сейчас сохранён счёт ${scoreLabel(score)}. Очки пересчитаются сразу.`
   if (first && second) {
     return `Участники указали разный счёт: слева ${scoreLabel(first)}, справа ${scoreLabel(second)}. Выберите верный.`
   }
@@ -128,6 +128,7 @@ function openScore(match: Match) {
     :series="game.series"
     :members="membersOf(scored)"
     :score="suggestedScore"
+    :saved="scored.score"
     :save="saveScore"
   />
 </template>
