@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import NumberDialog from '@/components/participant/NumberDialog.vue'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/participant/ui/button'
 import { useParticipantStore } from '@/stores/participant'
 
 const participantStore = useParticipantStore()

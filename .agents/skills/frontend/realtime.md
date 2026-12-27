@@ -8,7 +8,7 @@ Paths are under `src`.
   `AGENTS.md`). The frontend's own types are next to it, in `types/`.
 - Each feature has its own store in `stores/` that attaches its listeners to that socket and keeps
   its state on disconnect, so a phone that slept doesn't lose a half-filled form: the server sends the
-  fresh state after every connect, and `MainLayout` shows that the connection is lost. Events sent before a listener is attached are lost, so the store
+  fresh state after every connect, and `CreatorLayout` and `PublicLayout` show that the connection is lost. Events sent before a listener is attached are lost, so the store
   passes them to `connect` in `stores/socket.ts`, which attaches them first: don't mount its component behind `v-if="connected"`.
 - In a page or layout, connect in `setup`, not `onMounted`: children's `onMounted` runs before the parent's.
 - The socket can be `null`: emit through `socketStore.socket?.emit(...)`. An `emitWithAck`

@@ -5,7 +5,7 @@ interface Notice {
   description: string
 }
 
-// Shared by the whole app: App.vue draws the notice, so it survives a change of page.
+// Shared by the whole app: PublicLayout draws the notice, so it survives a change of page.
 const notice = ref<Notice>({ title: '', description: '' })
 const isNoticeOpen = ref(false)
 

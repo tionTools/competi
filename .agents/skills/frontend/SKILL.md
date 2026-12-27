@@ -27,7 +27,7 @@ Installed; use these and don't add an alternative.
 | accessible primitives (dialog, menu, …) | `reka-ui`, through shadcn-vue components |
 | component variants, class merging | `class-variance-authority`, `cn()` in `src/lib/utils.ts` |
 | icons | `@lucide/vue`, imported one by one, sized with Tailwind |
-| toasts | `vue-sonner`; the `Toaster` is in `src/App.vue` |
+| toasts | `vue-sonner`; each layout has its `Toaster` |
 | animation classes | `tw-animate-css` |
 | forms | `vee-validate` |
 | server | `socket.io-client`; there is no HTTP client |

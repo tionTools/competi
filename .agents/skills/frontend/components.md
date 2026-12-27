@@ -4,6 +4,22 @@ The base is shadcn-vue (style `new-york`,
 `components.json`) on top of reka-ui: sources are copied into `src/components/ui/` and restyled
 through tokens (theming.md).
 
+## Two looks
+
+The creator's page must keep its look while the other pages are redesigned, so each side has **its own copies**
+of everything visual; ESLint forbids importing across (`app/public-look`, `app/creator-look`).
+
+| | creator's page | home, joining, participant's page, 404 |
+| --- | --- | --- |
+| layout | `CreatorLayout.vue` | `PublicLayout.vue` |
+| kit | `components/ui/` | `components/participant/ui/` |
+| shared pieces, form fields | `components/common/*.vue`, `components/form/` | `components/participant/common/` |
+| colours | `:root` | `.public-look` |
+
+- Common to both: the `.ts` files, icons, `RulesScope.vue` and the printed `GameSheet.vue` in `components/common/`.
+- The copies may differ in looks. **A fix of behaviour goes into both.**
+- The shadcn-vue CLI adds to `components/ui/`: for a participant's component, move it to `components/participant/ui/`.
+
 ## Layers
 
 Dependencies point one way: pages → `components/<feature>` → `components/ui` → `lib`.

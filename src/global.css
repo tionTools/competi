@@ -51,6 +51,34 @@
   --badge-8-foreground: oklch(0.4 0.1 345);
 }
 
+/* The look of the home page, the joining and the participant's page: `PublicLayout` sets the class.
+   `:root` above is the look of the creator's page. */
+.public-look {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.65 0.18 150);
+  --done: oklch(0.55 0.2 255);
+  --warning: oklch(0.95 0.06 85);
+  --warning-foreground: oklch(0.42 0.1 70);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+
 @theme inline {
   /* Fonts go here once chosen: --font-sans, --font-mono. */
   --color-background: var(--background);

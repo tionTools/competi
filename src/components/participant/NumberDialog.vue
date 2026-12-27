@@ -7,9 +7,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
-import { Label } from '@/components/ui/label'
+} from '@/components/participant/ui/dialog'
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/participant/ui/input-otp'
+import { Label } from '@/components/participant/ui/label'
 
 const NUMBER_LENGTH = 4
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Bell, LoaderCircle } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
-import WarningDisclosure from '@/components/common/WarningDisclosure.vue'
-import { Button } from '@/components/ui/button'
+import WarningDisclosure from '@/components/participant/common/WarningDisclosure.vue'
+import { Button } from '@/components/participant/ui/button'
 import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
 import { useNotificationStore } from '@/stores/notifications'
 

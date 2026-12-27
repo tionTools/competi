@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 import { useSocketStore } from '@/stores/socket'
 
 const socketStore = useSocketStore()
@@ -15,4 +17,7 @@ const socketStore = useSocketStore()
     </p>
     <RouterView />
   </main>
+  <Teleport to="body">
+    <Toaster position="top-center" />
+  </Teleport>
 </template>

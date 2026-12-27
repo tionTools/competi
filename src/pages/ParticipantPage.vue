@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import { useRouter } from 'vue-router'
-import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
+import SportRulesProvider from '@/components/participant/common/SportRulesProvider.vue'
 import NameForm from '@/components/participant/NameForm.vue'
 import ParticipationStatus from '@/components/participant/ParticipationStatus.vue'
 import { useParticipantStore } from '@/stores/participant'

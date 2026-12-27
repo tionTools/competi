@@ -2,14 +2,17 @@
 import {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+} from '@/components/participant/ui/alert-dialog'
+import { buttonVariants } from '@/components/participant/ui/button'
 
-defineProps<{ title: string; description: string }>()
+defineProps<{ title: string; description: string; confirmLabel: string }>()
+defineEmits<{ confirm: [] }>()
 
 const open = defineModel<boolean>('open', { required: true })
 </script>
@@ -22,7 +25,13 @@ const open = defineModel<boolean>('open', { required: true })
         <AlertDialogDescription>{{ description }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogAction>Понятно</AlertDialogAction>
+        <AlertDialogCancel>Назад</AlertDialogCancel>
+        <AlertDialogAction
+          :class="buttonVariants({ variant: 'destructive' })"
+          @click="$emit('confirm')"
+        >
+          {{ confirmLabel }}
+        </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>

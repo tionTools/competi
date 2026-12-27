@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import ParticipantName from '@/components/common/ParticipantName.vue'
-import ScoreDialog from '@/components/common/ScoreDialog.vue'
-import { Button } from '@/components/ui/button'
+import ParticipantName from '@/components/participant/common/ParticipantName.vue'
+import ScoreDialog from '@/components/participant/common/ScoreDialog.vue'
+import { Button } from '@/components/participant/ui/button'
 import { useSportRules } from '@/sports/rules'
 import { useParticipantStore } from '@/stores/participant'
 import type { Score } from '@/types/shared/competition'
