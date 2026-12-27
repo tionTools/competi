@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Participation, Progress } from '@/types/shared/participation'
 import CurrentMatch from './CurrentMatch.vue'
+import NotificationSettings from './NotificationSettings.vue'
 import ParticipationMenu from './ParticipationMenu.vue'
 
 const MAIN_TAB = 'main'
@@ -100,6 +101,8 @@ const PROGRESS_LABELS: Record<Progress, { title: string; description: string }> 
             <p class="text-muted-foreground">Скоро вас примут в соревнование</p>
           </template>
         </div>
+
+        <NotificationSettings :is-enabled="participation.hasNotifications" />
       </TabsContent>
 
       <TabsContent

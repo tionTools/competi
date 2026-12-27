@@ -31,6 +31,7 @@ export interface Participation {
   number: string;
   name: string;
   isConfirmed: boolean;
+  hasNotifications: boolean;
   progress: Progress;
   /** Being played or about to be. */
   matches: ParticipantMatch[];
@@ -46,6 +47,12 @@ export interface ParticipantCredentials {
   competition: string;
   number: string;
   secret: string;
+}
+
+/** Where a browser's push service takes notifications for it. */
+export interface PushTarget {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
 }
 
 export interface FoundCompetition {

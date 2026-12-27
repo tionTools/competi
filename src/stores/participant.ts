@@ -88,6 +88,26 @@ export const useParticipantStore = defineStore('participant', () => {
     await socketStore.request().emitWithAck('participant:report-score', result)
   }
 
+  /** Null when the server can't send notifications. Rejects when it doesn't answer in time. */
+  function getPushKey() {
+    return socketStore.request().emitWithAck('push:key')
+  }
+
+  /** Rejects when the server doesn't answer in time. */
+  async function subscribe(subscription: PushSubscription) {
+    const { endpoint, keys } = subscription.toJSON()
+    if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error('The subscription has no keys')
+    await socketStore.request().emitWithAck('participant:subscribe', {
+      endpoint,
+      keys: { p256dh: keys.p256dh, auth: keys.auth },
+    })
+  }
+
+  /** Rejects when the server doesn't answer in time. */
+  async function unsubscribe() {
+    await socketStore.request().emitWithAck('participant:unsubscribe')
+  }
+
   function leave() {
     socketStore.socket?.emit('participant:leave')
   }
@@ -104,6 +124,9 @@ export const useParticipantStore = defineStore('participant', () => {
     join,
     rename,
     reportScore,
+    getPushKey,
+    subscribe,
+    unsubscribe,
     leave,
   }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Plus } from '@lucide/vue'
+import { BellRing, Check, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { participantLabel } from '@/components/common/labels'
 import ParticipantName from '@/components/common/ParticipantName.vue'
@@ -86,6 +86,12 @@ const groups = computed(() => [
             </div>
           </div>
           <template v-if="!participant.hasLeft">
+            <BellRing
+              v-if="participant.hasNotifications"
+              role="img"
+              aria-label="Уведомления включены"
+              class="size-4 shrink-0 text-muted-foreground"
+            />
             <Button
               v-if="!participant.isConfirmed"
               type="button"

@@ -6,6 +6,7 @@ import { participantLabel } from '@/components/common/labels'
 import { PLACE_LABELS } from '@/components/common/sports'
 import { summonsLabel } from '@/components/common/summons'
 import { useNotice } from '@/composables/useNotice'
+import { useScreenAwake } from '@/composables/useScreenAwake'
 import { playSound, unlockSounds } from '@/lib/sounds'
 import { useParticipantStore } from '@/stores/participant'
 import type { ParticipantMatch } from '@/types/shared/participation'
@@ -16,6 +17,7 @@ const router = useRouter()
 const { notice, showNotice, closeNotice } = useNotice()
 
 participantStore.open()
+useScreenAwake(() => !!participantStore.participation)
 useEventListener(window, ['click', 'keydown'], unlockSounds, { capture: true })
 onUnmounted(() => {
   // The notice about the ending stays: it is read on the home page.

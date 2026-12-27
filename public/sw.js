@@ -1,0 +1,34 @@
+const isWatching = async (path) => {
+  const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  return pages.some(
+    (page) => page.visibilityState === 'visible' && new URL(page.url).pathname === path,
+  )
+}
+
+self.addEventListener('install', () => self.skipWaiting())
+
+const show = async ({ title, body, tag, path }) => {
+  // The page itself shows the message and plays its sound.
+  if (await isWatching(path)) return
+
+  // Not the notification's own `tag`: macOS replaces such a one silently, without a banner.
+  for (const shown of await self.registration.getNotifications()) {
+    if (shown.data?.tag === tag) shown.close()
+  }
+  await self.registration.showNotification(title, { body, lang: 'ru', data: { tag, path } })
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(show(event.data.json()))
+})
+
+const openPage = async (path) => {
+  const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const page = pages.find(({ url }) => new URL(url).pathname === path)
+  return page ? page.focus() : self.clients.openWindow(path)
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(openPage(event.notification.data.path))
+})

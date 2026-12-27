@@ -18,6 +18,7 @@ import type {
   JoinResult,
   ParticipantCredentials,
   Participation,
+  PushTarget,
   Summons,
 } from "./participation.ts";
 
@@ -45,7 +46,7 @@ export interface ClientToServerEvents {
   "creator:remove": (participant: string) => void;
   /** For a participant of a game, who can't be removed: the same as if they had left. */
   "creator:mark-left": (participant: string) => void;
-  /** Asks the participant to come. Acknowledges false when they have no connection. */
+  /** Asks the participant to come. Acknowledges false when they have neither a connection nor notifications. */
   "creator:summon": (
     payload: { participant: string; summons: Summons },
     ack: (isDelivered: boolean) => void,
@@ -80,6 +81,11 @@ export interface ClientToServerEvents {
   /** Their own side comes first in the score. */
   "participant:report-score": (payload: MatchResult, ack: () => void) => void;
   "participant:visibility": (isVisible: boolean) => void;
+  /** From now on the participant also gets system notifications. */
+  "participant:subscribe": (payload: PushTarget, ack: () => void) => void;
+  "participant:unsubscribe": (ack: () => void) => void;
+  /** The key a browser subscribes with, or null when the server can't send notifications. */
+  "push:key": (ack: (key: string | null) => void) => void;
 }
 
 export interface ServerToClientEvents {

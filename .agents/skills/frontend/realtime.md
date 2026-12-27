@@ -15,4 +15,6 @@ Paths are under `src`.
   goes through `socketStore.request()`, which has a timeout: a silent server must not leave it waiting.
 - What the visitor turned on must survive a reconnect: keep it and tell the server again on
   `connect`.
+- System notifications work without the page: `public/sw.js` (plain JS, not bundled) shows them, `lib/push.ts` subscribes. The
+  worker must stay at the site's root, or it won't cover `/join/…`.
 - Validate payloads that originate from other users, even though they pass through the server.

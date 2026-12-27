@@ -13,6 +13,8 @@ export interface Participant {
   isManual: boolean;
   /** Null for someone added manually: they have no connection to track. */
   presence: Presence | null;
+  /** Can be reached with a system notification when the page is closed. */
+  hasNotifications: boolean;
   /** Left while in a game: kept because the game refers to them. */
   hasLeft: boolean;
 }
