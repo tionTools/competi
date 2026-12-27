@@ -197,6 +197,57 @@
     drop-shadow(0 -2px 0 white);
 }
 
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-start {
+  to {
+    --fade-start: 2rem;
+  }
+}
+
+@keyframes fade-end {
+  from {
+    --fade-end: 2rem;
+  }
+}
+
+/* Fades the edge that has more to scroll to. Without scroll timelines nothing fades.
+   The build turns a missing duration into 0s, which stops the animation: hence 1ms. */
+@utility scroll-fade-x {
+  @supports (animation-timeline: scroll()) {
+    mask-image:
+      linear-gradient(black, black), linear-gradient(to right, black, transparent),
+      linear-gradient(to right, transparent, black);
+    mask-position:
+      0 0,
+      0 0,
+      100% 0;
+    mask-size:
+      100% 100%,
+      var(--fade-start) 100%,
+      var(--fade-end) 100%;
+    mask-repeat: no-repeat;
+    mask-composite: subtract, add;
+    animation:
+      fade-start 1ms linear both,
+      fade-end 1ms linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 2rem,
+      calc(100% - 2rem) 100%;
+  }
+}
+
 @utility print-color-exact {
   print-color-adjust: exact;
 }

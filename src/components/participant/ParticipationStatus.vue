@@ -5,7 +5,7 @@ import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsBadge, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import type { Participation } from '@/types/shared/participation'
 import { changedGame } from './changedGame'
 import CompetitionTitle from './CompetitionTitle.vue'
@@ -63,13 +63,13 @@ watch(
     <CurrentStatus :participation="participation" :game-labels="labels" @open-table="openTable" />
 
     <Tabs v-model="tab" activation-mode="manual" class="gap-5">
-      <TabsList variant="solid">
+      <TabsBar>
         <TabsTrigger :value="MAIN_TAB">Участие</TabsTrigger>
         <TabsTrigger v-for="game in participation.games" :key="game.id" :value="game.id">
           {{ labels.get(game.id) }}
           <TabsBadge :count="game.sides.flat().length" />
         </TabsTrigger>
-      </TabsList>
+      </TabsBar>
 
       <TabsContent :value="MAIN_TAB" class="grid gap-5">
         <section
