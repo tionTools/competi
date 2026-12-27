@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown, TriangleAlert } from '@lucide/vue'
+import type { Component } from 'vue'
 import {
   Accordion,
   AccordionContent,
@@ -7,7 +8,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 
-defineProps<{ title: string }>()
+withDefaults(defineProps<{ title: string; icon?: Component }>(), { icon: () => TriangleAlert })
 </script>
 
 <template>
@@ -19,7 +20,7 @@ defineProps<{ title: string }>()
     <AccordionItem value="text">
       <AccordionTrigger class="items-center gap-2 py-3 hover:no-underline">
         <span class="flex min-w-0 items-center gap-2">
-          <TriangleAlert class="size-5 shrink-0" />
+          <component :is="icon" class="size-5 shrink-0" />
           {{ title }}
         </span>
         <template #icon>

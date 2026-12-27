@@ -7,15 +7,18 @@ import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import type { Participation, Progress } from '@/types/shared/participation'
-import CurrentMatch from './CurrentMatch.vue'
-import NotificationSettings from './NotificationSettings.vue'
+import type { Participation } from '@/types/shared/participation'
+import { changedGame } from './changedGame'
+import CurrentStatus from './CurrentStatus.vue'
+import NotificationAlert from './NotificationAlert.vue'
 import ParticipationMenu from './ParticipationMenu.vue'
+import ParticipationRoadmap from './ParticipationRoadmap.vue'
 
 const MAIN_TAB = 'main'
 
 const props = defineProps<{ participation: Participation }>()
 
+// The tabs are `manual`: a closing notice returns the focus to the tab tapped last, which must not open it again.
 const tab = ref(MAIN_TAB)
 const labels = computed(() => gameLabels(props.participation.gameFormats))
 
@@ -28,23 +31,14 @@ watch(
 
 // Whoever is called to a table must find the match, however far they have scrolled.
 watch(
-  () =>
-    props.participation.matches.map(({ game, match, table }) =>
-      [game, match, table !== null].join(),
-    ),
-  (keys, previous) => {
-    if (keys.some((key) => !previous.includes(key))) window.scrollTo({ top: 0 })
+  () => props.participation,
+  (current, previous) => {
+    const game = changedGame(previous, current)
+    if (!game) return
+    tab.value = game
+    window.scrollTo({ top: 0 })
   },
 )
-
-const PROGRESS_LABELS: Record<Progress, { title: string; description: string }> = {
-  'not-started': { title: 'Вы участвуете', description: 'Соревнование скоро начнётся' },
-  playing: {
-    title: 'Сейчас вы не играете',
-    description: 'Когда подойдёт ваш матч, появится сообщение',
-  },
-  over: { title: 'Все ваши матчи сыграны', description: 'Спасибо за игру!' },
-}
 </script>
 
 <template>
@@ -63,15 +57,11 @@ const PROGRESS_LABELS: Record<Progress, { title: string; description: string }> 
       <ParticipationMenu :participation="participation" />
     </div>
 
-    <CurrentMatch
-      v-for="match in participation.matches"
-      :key="`${match.game}-${match.match}`"
-      :match="match"
-      :game-label="labels.get(match.game) ?? ''"
-      :sport="participation.sport"
-    />
+    <NotificationAlert />
 
-    <Tabs v-model="tab" class="gap-8">
+    <CurrentStatus :participation="participation" :game-labels="labels" />
+
+    <Tabs v-model="tab" activation-mode="manual" class="gap-8">
       <TabsList>
         <TabsTrigger :value="MAIN_TAB">Участие</TabsTrigger>
         <TabsTrigger v-for="game in participation.games" :key="game.id" :value="game.id">
@@ -89,20 +79,7 @@ const PROGRESS_LABELS: Record<Progress, { title: string; description: string }> 
           <p class="wrap-anywhere">{{ participantLabel(participation) }}</p>
         </section>
 
-        <div v-if="participation.matches.length === 0" role="status" class="grid gap-1 text-center">
-          <template v-if="participation.isConfirmed">
-            <p class="text-lg font-semibold">{{ PROGRESS_LABELS[participation.progress].title }}</p>
-            <p class="text-muted-foreground">
-              {{ PROGRESS_LABELS[participation.progress].description }}
-            </p>
-          </template>
-          <template v-else>
-            <p class="text-lg font-semibold">Ожидайте</p>
-            <p class="text-muted-foreground">Скоро вас примут в соревнование</p>
-          </template>
-        </div>
-
-        <NotificationSettings :is-enabled="participation.hasNotifications" />
+        <ParticipationRoadmap :participation="participation" />
       </TabsContent>
 
       <TabsContent

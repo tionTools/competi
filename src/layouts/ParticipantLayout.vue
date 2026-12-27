@@ -28,9 +28,6 @@ onUnmounted(() => {
 watch(
   () => participantStore.participation?.isConfirmed,
   (isConfirmed, wasConfirmed) => {
-    if (isConfirmed === false) {
-      showNotice('Ожидайте', 'Скоро вас примут в соревнование. Здесь появится сообщение.')
-    }
     if (isConfirmed && wasConfirmed === false) {
       showNotice('Вы участвуете', 'Вас приняли в соревнование. Оно скоро начнётся.')
       playSound('confirmed')
