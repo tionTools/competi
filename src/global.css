@@ -173,6 +173,23 @@
   }
 }
 
+/* Reaches the screen's edges from inside `container` and ends in a shallow arc: the ellipse is wider than the
+   screen, and `#app` clips the rest. */
+@utility band-primary {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(50% - 75vw);
+    background: var(--primary);
+    border-radius: 0 0 50% 50% / 0 0 4.5rem 4.5rem;
+  }
+}
+
 @utility bg-hatched {
   background-image: repeating-linear-gradient(
     -45deg,

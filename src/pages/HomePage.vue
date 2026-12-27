@@ -19,32 +19,37 @@ function participate() {
 </script>
 
 <template>
-  <div class="grid">
-    <h1>
+  <div class="-my-6 grid flex-1 auto-rows-fr text-center">
+    <div class="grid place-items-center band-primary pt-3 pb-6">
       <img
         :src="logo"
         alt="competi.tion"
         width="1498"
         height="925"
         fetchpriority="high"
-        class="-ml-px h-auto w-59"
+        class="h-auto w-[min(17.5rem,42svh)]"
       />
-    </h1>
-    <p class="mt-4 max-w-80 text-lg/[1.39]">
-      Играйте с друзьями. Мы&nbsp;составим пары и&nbsp;посчитаем очки.
-    </p>
-    <Button type="button" size="lg" class="mt-7" @click="participate">
-      Войти по коду
-      <NextIcon data-icon="end" class="size-6" />
-    </Button>
-    <p class="mt-5 text-center text-muted-foreground">
-      Собираете друзей?
-      <RouterLink
-        :to="{ name: 'creator' }"
-        class="ml-1 inline-block py-2.5 font-bold text-foreground underline underline-offset-6"
-        >Создать турнир</RouterLink
-      >
-    </p>
+    </div>
+    <div class="grid content-end gap-2 pt-4 pb-7">
+      <h1 class="heading text-[1.8125rem]">Кто сегодня в&nbsp;игре?</h1>
+      <p class="text-lg/[1.39] text-balance">
+        Играйте с друзьями. Мы&nbsp;составим пары и&nbsp;посчитаем очки.
+      </p>
+    </div>
+    <div class="grid content-start gap-5 pb-6">
+      <Button type="button" size="lg" @click="participate">
+        Войти по коду
+        <NextIcon data-icon="end" class="size-6" />
+      </Button>
+      <p class="text-muted-foreground">
+        Собираете друзей?
+        <RouterLink
+          :to="{ name: 'creator' }"
+          class="ml-1 inline-block py-2.5 font-bold text-foreground underline underline-offset-6"
+          >Создать турнир</RouterLink
+        >
+      </p>
+    </div>
     <NumberDialog v-model:open="isEnteringNumber" />
   </div>
 </template>
