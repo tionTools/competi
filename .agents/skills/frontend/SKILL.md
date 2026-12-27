@@ -1,0 +1,63 @@
+---
+name: frontend
+description: Use for any change in the frontend (front) — a page, layout, component, form, shadcn-vue or reka-ui, colours, fonts, Pinia store, router entry, socket event handling, Tailwind styling, or the frontend's .env.
+---
+
+Vue 3 + Pinia (setup stores) + vue-router + Tailwind 4 + `@vueuse/core`; `@` is `src`.
+
+**Phones only.** Design and check every screen at phone width; there is no desktop layout, by the
+user's decision.
+
+## Reference files
+
+| File | Read before |
+| --- | --- |
+| [components.md](components.md) | any component or markup: where code lives, adding a shadcn-vue component |
+| [theming.md](theming.md) | colours, fonts, tokens, `dark:` classes, stacking, page container width |
+| [forms.md](forms.md) | any form, a form field, validation (vee-validate) |
+| [realtime.md](realtime.md) | the socket connection, any socket event, a feature store |
+
+## Which library for what
+
+Installed; use these and don't add an alternative.
+
+| Need | Library |
+| --- | --- |
+| utilities, browser APIs | `@vueuse/core` |
+| accessible primitives (dialog, menu, …) | `reka-ui`, through shadcn-vue components |
+| component variants, class merging | `class-variance-authority`, `cn()` in `src/lib/utils.ts` |
+| icons | `@lucide/vue`, imported one by one, sized with Tailwind |
+| toasts | `vue-sonner`; the `Toaster` is in `src/App.vue` |
+| animation classes | `tw-animate-css` |
+| forms | `vee-validate` |
+| server | `socket.io-client`; there is no HTTP client |
+
+## Modern web guidance
+
+Consult the **modern-web-guidance** skill (Google Chrome's, vendored and pinned in
+`skills-lock.json`) for any HTML, CSS or client-side JS change. Where it disagrees with
+this skill, this skill wins. When the user declines a guide, record it here with the reason, so it
+is not proposed again. Prefer reading guides from its `guides/` folder (guide id = file name;
+find one with `grep -ril "<keyword>" .agents/skills/modern-web-guidance/guides`): its `npx`
+commands serve the latest version, which may differ from the pinned one.
+
+## Must-knows
+
+- **One language, Russian, and one light look**, by the user's decision: no i18n library, no dark
+  theme. Text is written straight in the components. Only system messages are in English, also by the
+  user's decision: connecting, reconnecting, loading and failed requests. Refusals by the
+  competition's rules (admission closed, no places left) and form hints stay in Russian.
+- **No comments inside `<template>` or at the SFC root**; they go in `<script setup>`, next to
+  the code they explain (comment rules: `AGENTS.md` → Comments).
+- **Vue is overridden to the `rc` channel** in `pnpm-workspace.yaml` (Vue 3.6 RC). Check
+  APIs against that version; don't remove the overrides without asking. Every `@vue/*` entry there
+  moves together with `vue`.
+- **`VITE_WS_URL` is `http(s)://`**, never `ws(s)://`. `.env` is git-ignored; `.env.example` lists
+  the variables.
+- **Never destructure a Pinia store** — no `storeToRefs`, no `const { foo } = useFooStore()`:
+  `const fooStore = useFooStore()`, then `fooStore.foo`. **Never change store state from outside**;
+  the store exposes actions.
+- **A feature's components live in one folder** (`src/components/<feature>/`) and its store in
+  `src/stores/`, so removing it is deleting both. Don't merge features into one state; where two
+  share a place, one gives the other a slot instead of reading its store.
+- A scoped `<style>` that uses `@apply` needs `@reference "tailwindcss";` first.

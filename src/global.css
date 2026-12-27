@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* One light look: a `dark:` class copied in with a shadcn-vue component must never apply. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Placeholder neutral palette (shadcn-vue defaults). Replace with the project's palette. */
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.65 0.18 150);
+  --warning: oklch(0.95 0.06 85);
+  --warning-foreground: oklch(0.42 0.1 70);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  /* Eight badge colours that differ only in hue: red, orange, yellow, green, teal, blue, violet, pink. */
+  --badge-1: oklch(0.9 0.07 25);
+  --badge-1-foreground: oklch(0.4 0.1 25);
+  --badge-2: oklch(0.9 0.07 60);
+  --badge-2-foreground: oklch(0.4 0.1 60);
+  --badge-3: oklch(0.9 0.07 95);
+  --badge-3-foreground: oklch(0.4 0.1 95);
+  --badge-4: oklch(0.9 0.07 145);
+  --badge-4-foreground: oklch(0.4 0.1 145);
+  --badge-5: oklch(0.9 0.07 195);
+  --badge-5-foreground: oklch(0.4 0.1 195);
+  --badge-6: oklch(0.9 0.07 245);
+  --badge-6-foreground: oklch(0.4 0.1 245);
+  --badge-7: oklch(0.9 0.07 290);
+  --badge-7-foreground: oklch(0.4 0.1 290);
+  --badge-8: oklch(0.9 0.07 345);
+  --badge-8-foreground: oklch(0.4 0.1 345);
+}
+
+@theme inline {
+  /* Fonts go here once chosen: --font-sans, --font-mono. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-badge-1: var(--badge-1);
+  --color-badge-1-foreground: var(--badge-1-foreground);
+  --color-badge-2: var(--badge-2);
+  --color-badge-2-foreground: var(--badge-2-foreground);
+  --color-badge-3: var(--badge-3);
+  --color-badge-3-foreground: var(--badge-3-foreground);
+  --color-badge-4: var(--badge-4);
+  --color-badge-4-foreground: var(--badge-4-foreground);
+  --color-badge-5: var(--badge-5);
+  --color-badge-5-foreground: var(--badge-5-foreground);
+  --color-badge-6: var(--badge-6);
+  --color-badge-6-foreground: var(--badge-6-foreground);
+  --color-badge-7: var(--badge-7);
+  --color-badge-7-foreground: var(--badge-7-foreground);
+  --color-badge-8: var(--badge-8);
+  --color-badge-8-foreground: var(--badge-8-foreground);
+  --animate-status-pulse: status-pulse 2s ease-out infinite;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@keyframes status-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+  max-width: var(--container-md);
+}
+
+@utility print-color-exact {
+  print-color-adjust: exact;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none;
+  }
+}
+
+@utility bg-hatched {
+  background-image: repeating-linear-gradient(-45deg, var(--ring) 0 1px, transparent 1px 6px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

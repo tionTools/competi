@@ -1,0 +1,109 @@
+import { StorageSerializers, useDocumentVisibility, useLocalStorage } from '@vueuse/core'
+import { defineStore } from 'pinia'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useSocketStore } from './socket'
+import type { Ending } from '@/types/participant'
+import type { MatchResult } from '@/types/shared/competition'
+import type {
+  JoinError,
+  ParticipantCredentials,
+  Participation,
+  Summons,
+} from '@/types/shared/participation'
+
+export const useParticipantStore = defineStore('participant', () => {
+  const socketStore = useSocketStore()
+
+  const credentials = useLocalStorage<ParticipantCredentials | null>('participant', null, {
+    serializer: StorageSerializers.object,
+  })
+  const participation = ref<Participation | null>(null)
+  /** The last one. A new object each time, even when it asks the same. */
+  const summons = shallowRef<Summons | null>(null)
+  const ending = shallowRef<{ reason: Ending; competition?: string } | null>(null)
+  const isRestoring = computed(() => !!credentials.value && !participation.value)
+
+  const visibility = useDocumentVisibility()
+  watch(visibility, sendVisibility)
+
+  function sendVisibility() {
+    if (!socketStore.socket?.connected) return
+    socketStore.socket.emit('participant:visibility', visibility.value === 'visible')
+  }
+
+  function end(reason: Ending) {
+    ending.value = { reason, competition: credentials.value?.competition }
+    credentials.value = null
+    participation.value = null
+  }
+
+  function open() {
+    ending.value = null
+    socketStore.connect(
+      () => (credentials.value ? { participant: credentials.value } : {}),
+      (socket) => {
+        socket.on('connect', sendVisibility)
+        socket.on('participant:participation', (received) => {
+          participation.value = received
+        })
+        socket.on('participant:summoned', (received) => {
+          summons.value = received
+        })
+        socket.on('participant:removed', () => end('removed'))
+        socket.on('participant:left', () => end('left'))
+        socket.on('participant:finished', () => end('finished'))
+      },
+    )
+  }
+
+  function close() {
+    socketStore.disconnect()
+    participation.value = null
+  }
+
+  /** Null when there is no such competition. Rejects when the server doesn't answer in time. */
+  function find(competition: string) {
+    return socketStore.request().emitWithAck('participant:find', competition)
+  }
+
+  /** Resolves to the reason of a refusal. Rejects when the server doesn't answer in time. */
+  async function join(competition: string, name: string): Promise<JoinError | null> {
+    const result = await socketStore
+      .request()
+      .emitWithAck('participant:join', { competition, name })
+    if ('error' in result) return result.error
+
+    credentials.value = result.credentials
+    participation.value = result.participation
+    return null
+  }
+
+  /** Rejects when the server doesn't answer in time. */
+  async function rename(name: string) {
+    await socketStore.request().emitWithAck('participant:rename', name)
+  }
+
+  /** The own side comes first in the score. Rejects when the server doesn't answer in time. */
+  async function reportScore(result: MatchResult) {
+    await socketStore.request().emitWithAck('participant:report-score', result)
+  }
+
+  function leave() {
+    socketStore.socket?.emit('participant:leave')
+  }
+
+  return {
+    credentials,
+    participation,
+    summons,
+    ending,
+    isRestoring,
+    open,
+    close,
+    find,
+    join,
+    rename,
+    reportScore,
+    leave,
+  }
+})

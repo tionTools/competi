@@ -1,0 +1,16 @@
+# Forms (vee-validate 5)
+
+No schema library is installed: validate with vee-validate's own function
+rules, or ask the user before adding one. Every form follows three rules:
+
+1. **No errors before the first submit, then live.** The first submit shows every error and
+   focuses the first invalid field; from then on each field re-validates as it changes.
+2. **Submit waits for async validation**, then submits if valid (`handleSubmit` awaits it).
+3. **Submit is never disabled by validation** (no `!meta.valid`): a failed submit is how errors
+   appear.
+
+- The `<form>` is `novalidate`: a native constraint would cancel the submit before `handleSubmit`
+  counts it, so no error would show.
+- A field points at its error with `aria-describedby` and sets `aria-invalid`.
+- `isSubmitting` disables the fields while saving. A disabled field can't take focus, so focus the
+  first invalid one (`src/lib/forms.ts`) after `handleSubmit` resolves, not in its invalid callback. Dirty state is `meta.dirty`.

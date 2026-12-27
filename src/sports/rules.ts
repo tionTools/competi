@@ -1,0 +1,32 @@
+import { inject, type InjectionKey } from 'vue'
+import type { GameFormat, Score, Series, Sport } from '@/types/shared/competition'
+
+interface SeriesDetails {
+  label: string
+  description: string
+  /** The ones a match can end with. The server checks them too: back/src/sports/. */
+  scores: Score[]
+}
+
+export interface SportRules {
+  /** The series offered for each format. A format left out isn't played. */
+  formats: Partial<Record<GameFormat, Series[]>>
+  series: Partial<Record<Series, SeriesDetails>>
+}
+
+const RULES: Record<Sport, () => Promise<{ default: SportRules }>> = {
+  'table-tennis': () => import('./table-tennis/rules'),
+  badminton: () => import('./badminton/rules'),
+}
+
+/** Rejects when the rules could not be loaded. */
+export const loadRules = async (sport: Sport) => (await RULES[sport]()).default
+
+export const RULES_KEY: InjectionKey<SportRules> = Symbol('sport rules')
+
+/** Only inside `SportRulesProvider`. */
+export function useSportRules() {
+  const rules = inject(RULES_KEY)
+  if (!rules) throw new Error('No SportRulesProvider above')
+  return rules
+}

@@ -1,0 +1,16 @@
+name: Set up Node, pnpm and dependencies
+description: Node 26 and pnpm 12; installs with the lockfile.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 26
+
+    - uses: pnpm/action-setup@v6
+      with:
+        version: 12
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
