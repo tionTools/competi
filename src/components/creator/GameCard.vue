@@ -70,7 +70,7 @@ const actions = (save: () => void): MenuAction[] => [
     <ConfirmDialog
       v-model:open="isRemoving"
       title="Удалить игру?"
-      :description="`${label} исчезнет из соревнования. Участники останутся.`"
+      :description="`${label} исчезнет из турнира. Участники останутся.`"
       confirm-label="Удалить"
       @confirm="creatorStore.removeGame(game.id)"
     />

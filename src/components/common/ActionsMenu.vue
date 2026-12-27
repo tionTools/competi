@@ -17,10 +17,9 @@ export interface MenuAction {
   run: () => void
 }
 
-withDefaults(
-  defineProps<{ label: string; actions: MenuAction[]; icon?: Component; isRound?: boolean }>(),
-  { icon: () => Menu },
-)
+withDefaults(defineProps<{ label: string; actions: MenuAction[]; icon?: Component }>(), {
+  icon: () => Menu,
+})
 
 const trigger = useTemplateRef('trigger')
 const chosen = shallowRef<MenuAction | null>(null)
@@ -39,14 +38,7 @@ function runChosen(event: Event) {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        ref="trigger"
-        type="button"
-        variant="ghost"
-        size="icon"
-        :aria-label="label"
-        :class="isRound && 'rounded-full border border-border bg-card'"
-      >
+      <Button ref="trigger" type="button" variant="ghost" size="icon" :aria-label="label">
         <component :is="icon" class="size-6" />
       </Button>
     </DropdownMenuTrigger>

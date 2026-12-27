@@ -16,7 +16,6 @@ import { pointsLabel, type Standing } from './standings'
 const props = defineProps<{
   standing: Standing
   matches: SideMatch[]
-  ownSide?: number
   sport: Sport
   isPair: boolean
   isStarted: boolean
@@ -55,7 +54,6 @@ const summary = computed(() => {
       <MatchList
         :matches="matches"
         :standing="standing"
-        :own-side="ownSide"
         :sport="sport"
         :is-pair="isPair"
         :members-of="membersOf"

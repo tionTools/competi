@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WarningIcon from '@/components/icons/WarningIcon.vue'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,7 +12,17 @@ import {
 } from '@/components/ui/alert-dialog'
 import { buttonVariants } from '@/components/ui/button'
 
-defineProps<{ title: string; description: string; confirmLabel: string }>()
+withDefaults(
+  defineProps<{
+    title: string
+    description: string
+    /** What can't be undone. */
+    warning?: string
+    confirmLabel: string
+    cancelLabel?: string
+  }>(),
+  { warning: undefined, cancelLabel: 'Назад' },
+)
 defineEmits<{ confirm: [] }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -19,15 +30,29 @@ const open = defineModel<boolean>('open', { required: true })
 
 <template>
   <AlertDialog v-model:open="open">
-    <AlertDialogContent>
+    <AlertDialogContent class="grid-cols-[minmax(0,1fr)] p-5">
       <AlertDialogHeader>
         <AlertDialogTitle>{{ title }}</AlertDialogTitle>
-        <AlertDialogDescription>{{ description }}</AlertDialogDescription>
+        <AlertDialogDescription as="div" class="grid gap-4 text-base/snug">
+          <p class="text-balance">{{ description }}</p>
+          <p
+            v-if="warning"
+            class="flex items-center gap-3 rounded-lg bg-destructive/10 px-3.5 py-3 text-left font-bold text-destructive"
+          >
+            <WarningIcon class="size-6 shrink-0" />
+            {{ warning }}
+          </p>
+        </AlertDialogDescription>
       </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Назад</AlertDialogCancel>
+      <AlertDialogFooter class="flex-col gap-3">
+        <AlertDialogCancel :class="[buttonVariants({ size: 'lg' }), 'whitespace-normal']">{{
+          cancelLabel
+        }}</AlertDialogCancel>
         <AlertDialogAction
-          :class="buttonVariants({ variant: 'destructive' })"
+          :class="[
+            buttonVariants({ variant: 'destructive', size: 'lg' }),
+            'px-3 whitespace-normal shadow-none active:translate-y-0 active:shadow-none',
+          ]"
           @click="$emit('confirm')"
         >
           {{ confirmLabel }}

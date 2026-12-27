@@ -37,7 +37,8 @@ const chosenRules = ref<string>()
 /** Read once, before the start; then they only take up room. */
 const openedRules = computed({
   get: () => chosenRules.value ?? (props.game.isStarted ? '' : RULES),
-  set: (value) => (chosenRules.value = value),
+  // Closing gives undefined, which would mean that nothing has been chosen yet.
+  set: (value) => (chosenRules.value = value ?? ''),
 })
 
 const areTablesShown = ref(false)

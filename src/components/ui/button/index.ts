@@ -10,7 +10,8 @@ export const buttonVariants = cva(
       variant: {
         default:
           'border-2 border-foreground bg-primary text-primary-foreground shadow-key active:translate-y-0.5 active:shadow-key-pressed',
-        destructive: 'bg-destructive text-white active:bg-destructive/90',
+        destructive:
+          'border-2 border-destructive bg-card text-destructive active:bg-destructive/10',
         outline: 'border-[1.5px] border-foreground bg-card active:bg-accent',
         secondary: 'bg-secondary text-secondary-foreground active:bg-secondary/80',
         ghost: 'active:bg-accent disabled:bg-transparent',

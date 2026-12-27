@@ -9,11 +9,7 @@ const { notice, isNoticeOpen } = useNotice()
 
 <template>
   <RouterView />
-  <NoticeDialog
-    v-model:open="isNoticeOpen"
-    :title="notice.title"
-    :description="notice.description"
-  />
+  <NoticeDialog v-model:open="isNoticeOpen" v-bind="notice" />
   <Teleport to="body">
     <Toaster position="top-center" />
   </Teleport>

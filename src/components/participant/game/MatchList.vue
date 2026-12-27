@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { PLACE_LABELS } from '@/components/common/sports'
+import LiveIcon from '@/components/icons/LiveIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import type { Participant, Sport } from '@/types/shared/competition'
 import PlayerName from './PlayerName.vue'
@@ -11,8 +12,6 @@ const props = defineProps<{
   matches: SideMatch[]
   /** Whose matches they are. */
   standing: Standing
-  /** The side of whoever is looking. */
-  ownSide?: number
   sport: Sport
   isPair: boolean
   membersOf: (side: number) => Participant[]
@@ -26,14 +25,13 @@ const hint = computed(() => {
 
 const rows = computed(() =>
   props.matches.map((match) => {
-    const { side, opponent, table, score, isForfeit } = match
+    const { table, score, isForfeit } = match
     if (table !== null) {
-      const isOwn = side === props.ownSide || opponent === props.ownSide
       return {
         match,
         isPlaying: true,
         isWon: false,
-        value: isOwn ? 'Играете' : 'Играют',
+        value: '',
         label: `${PLACE_LABELS[props.sport].one} ${table}`,
       }
     }
@@ -62,10 +60,10 @@ const rows = computed(() =>
           </span>
           <span
             v-if="isPlaying"
-            class="shrink-0 rounded-md bg-accent px-2 py-1.25 text-right leading-tight font-bold"
+            class="grid shrink-0 justify-items-center rounded-md bg-foreground px-2.5 py-1.5 text-[0.9375rem]/tight font-bold text-white"
           >
-            <span class="block text-[0.9375rem]">{{ value }}</span>
-            <span class="block text-lg/tight">{{ label }}</span>
+            <LiveIcon class="mb-0.5 size-5 text-primary" />
+            {{ label }}
           </span>
           <span v-else class="shrink-0 text-right text-[0.9375rem]/tight text-muted-foreground">
             <span

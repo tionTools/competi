@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="68" viewBox="0 0 128 68" role="img" aria-label="Финишный флаг">
+  <g transform="translate(63 33)">
+    <circle cx="0" cy="1" r="31" fill="#FFF1BD"/>
+    <g transform="rotate(12)">
+    <path d="M-14 23V-19" stroke="#43022D" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-14-19 H22V5H-14Z" fill="#fff" stroke="#43022D" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-14-19h9v8h-9zM4-19h9v8H4zM-5-11h9v8h-9zM13-11h9v8h-9zM-14-3h9v8h-9zM4-3h9v8H4z" fill="#43022D"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-width="4">
+    <path d="M-50 3l10 3M42-8l8-6M-34-17l-7-8M40 14l10 3" stroke="#FECA02"/>
+    <path d="M-47 23l6-4M35-24l1-5" stroke="#43022D"/>
+    </g>
+    <circle cx="-57" cy="-11" r="3" fill="#43022D"/>
+    <circle cx="59" cy="3" r="3" fill="#43022D"/>
+    </g>
+</svg>

@@ -1,46 +1,125 @@
 <script setup lang="ts">
-import { Bell, BellOff, LogOut, Pencil } from '@lucide/vue'
-import { computed, ref } from 'vue'
-import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
+import { BellOff, LogOut, Menu } from '@lucide/vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { participantLabel } from '@/components/common/labels'
+import { participantColor } from '@/components/common/participantColor'
 import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog.vue'
+import BellIcon from '@/components/icons/BellIcon.vue'
+import EditIcon from '@/components/icons/EditIcon.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
 import { useNotificationStore } from '@/stores/notifications'
 import { useParticipantStore } from '@/stores/participant'
 import type { Participation } from '@/types/shared/participation'
 
-defineProps<{ participation: Participation }>()
+const ITEM =
+  'flex min-h-14 w-full items-center gap-4 rounded-md px-1.5 text-left text-lg/tight font-bold outline-offset-[-3px] focus-visible:outline-3 focus-visible:outline-ring active:bg-accent'
+
+const props = defineProps<{ participation: Participation }>()
 
 const participantStore = useParticipantStore()
 const notificationStore = useNotificationStore()
 const { enable, disable } = useNotificationSwitch()
+const isOpen = ref(false)
 const isRenaming = ref(false)
 const isLeaving = ref(false)
 
-const notificationActions = computed<MenuAction[]>(() => {
-  if (notificationStore.isSaving) return []
+const trigger = useTemplateRef('trigger')
+const chosen = shallowRef<(() => void) | null>(null)
+
+const notificationAction = computed(() => {
+  if (notificationStore.isSaving) return null
   if (notificationStore.isEnabled) {
-    return [{ label: 'Отключить уведомления', icon: BellOff, run: disable }]
+    return { label: 'Отключить уведомления', icon: BellOff, run: disable }
   }
   return notificationStore.isOffered && !notificationStore.isDenied
-    ? [{ label: 'Включить уведомления', icon: Bell, run: enable }]
-    : []
+    ? { label: 'Включить уведомления', icon: BellIcon, run: enable }
+    : null
 })
 
-const actions = computed<MenuAction[]>(() => [
-  { label: 'Изменить имя', icon: Pencil, run: () => (isRenaming.value = true) },
-  ...notificationActions.value,
-  {
-    label: 'Выйти из турнира',
-    icon: LogOut,
-    isDestructive: true,
-    run: () => (isLeaving.value = true),
-  },
-])
+const leavingText = computed(() => {
+  const { competitionName } = props.participation
+  return `Турнир${competitionName && ` «${competitionName}»`} продолжится без вас.`
+})
+
+function choose(run: () => void) {
+  chosen.value = run
+  isOpen.value = false
+}
+
+// The next dialog returns the focus to what had it on opening: that must be the menu's button,
+// not an item that is gone.
+function runChosen(event: Event) {
+  if (!chosen.value) return
+  event.preventDefault()
+  trigger.value?.$el.focus()
+  chosen.value()
+  chosen.value = null
+}
 </script>
 
 <template>
-  <ActionsMenu label="Меню участника" :actions="actions" is-round />
+  <Dialog v-model:open="isOpen">
+    <DialogTrigger as-child>
+      <Button
+        ref="trigger"
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Меню участника"
+        class="rounded-full border border-border bg-card"
+      >
+        <Menu class="size-6" />
+      </Button>
+    </DialogTrigger>
+    <DialogContent
+      class="grid-cols-[minmax(0,1fr)] gap-0 px-4.5 py-3"
+      :aria-describedby="undefined"
+      @close-auto-focus="runChosen"
+    >
+      <DialogTitle class="sr-only">Меню участника</DialogTitle>
+      <div class="flex items-center gap-3 border-b pt-2 pr-9 pb-4">
+        <Badge :color="participantColor(participation.number)" class="size-12 text-xl font-bold">
+          {{ participation.number }}
+        </Badge>
+        <p class="min-w-0 leading-tight">
+          <span class="block text-muted-foreground">Ваше имя в игре</span>
+          <span class="mt-1 block text-[1.0625rem]/tight font-bold wrap-anywhere">
+            {{ participantLabel(participation) }}
+          </span>
+        </p>
+      </div>
+      <div class="border-b py-1.5">
+        <button type="button" :class="ITEM" @click="choose(() => (isRenaming = true))">
+          <EditIcon class="size-6 shrink-0" />
+          Изменить имя
+        </button>
+        <button
+          v-if="notificationAction"
+          type="button"
+          :class="ITEM"
+          @click="choose(notificationAction.run)"
+        >
+          <component :is="notificationAction.icon" class="size-6 shrink-0" />
+          {{ notificationAction.label }}
+        </button>
+      </div>
+      <div class="pt-1.5">
+        <button
+          type="button"
+          class="text-destructive"
+          :class="ITEM"
+          @click="choose(() => (isLeaving = true))"
+        >
+          <LogOut class="size-6 shrink-0" />
+          Выйти из турнира
+        </button>
+      </div>
+    </DialogContent>
+  </Dialog>
   <ParticipantRenameDialog
     v-model:open="isRenaming"
     :name="participation.name"
@@ -51,8 +130,9 @@ const actions = computed<MenuAction[]>(() => [
   <ConfirmDialog
     v-model:open="isLeaving"
     title="Выйти из турнира?"
-    description="В несыгранных матчах победят соперники. Вернуться можно будет только как новый участник."
-    confirm-label="Выйти"
+    :description="leavingText"
+    cancel-label="Остаться в турнире"
+    confirm-label="Выйти из турнира"
     @confirm="participantStore.leave()"
   />
 </template>

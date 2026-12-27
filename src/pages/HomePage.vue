@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { LoaderCircle } from '@lucide/vue'
+import { until } from '@vueuse/core'
+import { onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logo from '@/assets/logo.svg'
 import NextIcon from '@/components/icons/NextIcon.vue'
@@ -7,14 +9,34 @@ import NumberDialog from '@/components/participant/NumberDialog.vue'
 import { Button } from '@/components/ui/button'
 import { useParticipantStore } from '@/stores/participant'
 
+const ANSWER_TIMEOUT_MS = 5000
+
 const participantStore = useParticipantStore()
 const router = useRouter()
 const isEnteringNumber = ref(false)
 
-function participate() {
+const isChecking = ref(false)
+let hasLeft = false
+onUnmounted(() => (hasLeft = true))
+
+/** The saved competition may have ended meanwhile: then they are here for another one. */
+async function participate() {
+  if (participantStore.credentials) {
+    isChecking.value = true
+    participantStore.open()
+    await until(() => participantStore.isRestoring).toBe(false, { timeout: ANSWER_TIMEOUT_MS })
+    if (hasLeft) return
+    isChecking.value = false
+  }
+
+  // Still saved without an answer too: their page shows that there is no connection.
   const current = participantStore.credentials?.competition
-  if (current) router.push({ name: 'participant', params: { number: current } })
-  else isEnteringNumber.value = true
+  if (current) {
+    router.push({ name: 'participant', params: { number: current } })
+    return
+  }
+  participantStore.close()
+  isEnteringNumber.value = true
 }
 </script>
 
@@ -37,9 +59,10 @@ function participate() {
       </p>
     </div>
     <div class="grid content-start gap-5 pb-6">
-      <Button type="button" size="lg" @click="participate">
+      <Button type="button" size="lg" :disabled="isChecking" @click="participate">
         Войти по коду
-        <NextIcon data-icon="end" class="size-6" />
+        <LoaderCircle v-if="isChecking" data-icon="end" class="size-6 animate-spin" />
+        <NextIcon v-else data-icon="end" class="size-6" />
       </Button>
       <p class="text-muted-foreground">
         Собираете друзей?

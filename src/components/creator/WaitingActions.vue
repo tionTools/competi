@@ -40,7 +40,7 @@ const rejectAll = () => props.participants.forEach(({ number }) => creatorStore.
     <ConfirmDialog
       v-model:open="isRejecting"
       title="Отклонить всех?"
-      :description="`Ждут подтверждения: ${participants.length}. Все они будут удалены из соревнования.`"
+      :description="`Ждут подтверждения: ${participants.length}. Все они будут удалены из турнира.`"
       confirm-label="Отклонить"
       @confirm="rejectAll"
     />

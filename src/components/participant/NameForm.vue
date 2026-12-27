@@ -47,7 +47,8 @@ const refusal = computed(() =>
 
 function refuse(reason: Refusal) {
   lookup.value = reason
-  showNotice(refusals.value[reason].title, refusals.value[reason].notice)
+  const { title, notice } = refusals.value[reason]
+  showNotice({ title, description: notice })
 }
 
 async function load() {

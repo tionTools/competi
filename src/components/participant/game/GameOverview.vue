@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import GameSheet from '@/components/common/GameSheet.vue'
-import GameTable from '@/components/common/GameTable.vue'
 import { gameProgress } from '@/components/common/gameProgress'
 import { Tabs, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import { usePrint } from '@/composables/usePrint'
@@ -12,12 +11,12 @@ import GameWinners from './GameWinners.vue'
 import MatchDialog from './MatchDialog.vue'
 import MatchList from './MatchList.vue'
 import OwnResult from './OwnResult.vue'
-import PlayerName from './PlayerName.vue'
+import ResultsTable from './ResultsTable.vue'
 import { sideMatchesOf, type SideMatch } from './sideMatches'
 import SideMatchesDialog from './SideMatchesDialog.vue'
 import { standingsOf } from './standings'
 
-const VIEWS = { places: 'Места', mine: 'Мои матчи', table: 'Таблица' }
+const VIEWS = { table: 'Таблица', places: 'Места', mine: 'Мои матчи' }
 type View = keyof typeof VIEWS
 
 const props = defineProps<{
@@ -78,12 +77,7 @@ function openMatch({ side, opponent }: SideMatch) {
   isMatchOpen.value = true
 }
 
-const chosen = ref<View>()
-/** Until the start there is only the draw to look at. */
-const view = computed({
-  get: () => chosen.value ?? (props.game.isStarted ? 'places' : 'table'),
-  set: (value) => (chosen.value = value),
-})
+const view = ref<View>('table')
 </script>
 
 <template>
@@ -114,6 +108,21 @@ const view = computed({
           {{ title }}
         </TabsTrigger>
       </TabsBar>
+      <TabsContent value="table" class="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <p class="leading-snug text-muted-foreground">
+          Первое число — счёт {{ isPair ? 'пары' : 'игрока' }} слева. Нажмите на ячейку, чтобы
+          увидеть имена.
+        </p>
+        <ResultsTable
+          :label="`Таблица: ${label}`"
+          :game="game"
+          :sport="sport"
+          :own-side="own?.side"
+          :is-pair="isPair"
+          :members-of="membersOf"
+          @open="openMatch"
+        />
+      </TabsContent>
       <TabsContent value="places" class="grid gap-3">
         <GamePlaces
           :standings="standings"
@@ -131,27 +140,11 @@ const view = computed({
           v-if="own"
           :matches="ownMatches"
           :standing="own"
-          :own-side="own.side"
           :sport="sport"
           :is-pair="isPair"
           :members-of="membersOf"
           @open="openMatch"
         />
-      </TabsContent>
-      <TabsContent value="table" class="grid grid-cols-[minmax(0,1fr)] gap-3">
-        <p class="leading-snug text-muted-foreground">
-          Первое число — счёт {{ isPair ? 'пары' : 'игрока' }} слева.
-        </p>
-        <GameTable
-          :label="`Таблица: ${label}`"
-          :side-label="isPair ? 'Пара' : 'Участник'"
-          :game="game"
-          :participants="participants"
-        >
-          <template #member="{ participant }">
-            <PlayerName :player="participant" />
-          </template>
-        </GameTable>
       </TabsContent>
     </Tabs>
 
@@ -160,7 +153,6 @@ const view = computed({
       v-model:open="isSideOpen"
       :standing="openedStanding"
       :matches="sideMatchesOf(game, openedStanding.side)"
-      :own-side="own?.side"
       :sport="sport"
       :is-pair="isPair"
       :is-started="game.isStarted"

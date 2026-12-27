@@ -2,6 +2,7 @@
 import { useEventListener } from '@vueuse/core'
 import { onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import finishFlag from '@/assets/finish-flag.svg'
 import { useNotice } from '@/composables/useNotice'
 import { useScreenAwake } from '@/composables/useScreenAwake'
 import { playSound, unlockSounds, type Sound } from '@/lib/sounds'
@@ -70,11 +71,16 @@ watch(
     }
     const { reason } = ending
     if (reason === 'finished') {
-      showNotice('Турнир завершён', 'Спасибо за игру! До встречи на следующем турнире.')
+      showNotice({
+        title: 'Турнир завершён',
+        description: 'Вы можете присоединиться к другому турниру или создать свой.',
+        picture: finishFlag,
+        closeLabel: 'На главную',
+      })
       playSound('finished')
     }
     if (reason === 'removed') {
-      showNotice('Вы больше не участвуете', 'Вас удалили из турнира.')
+      showNotice({ title: 'Вы больше не участвуете', description: 'Вас удалили из турнира.' })
     }
     router.replace({ name: 'home' })
   },

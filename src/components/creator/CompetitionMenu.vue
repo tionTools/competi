@@ -30,7 +30,7 @@ const actions = computed<MenuAction[]>(() => [
         run: () => creatorStore.setJoinClosed(true),
       },
   {
-    label: 'Завершить соревнование',
+    label: 'Завершить турнир',
     icon: Flag,
     isDestructive: true,
     run: () => (isFinishing.value = true),
@@ -44,9 +44,11 @@ const actions = computed<MenuAction[]>(() => [
   <SettingsDialog v-model:open="isEditing" :competition="competition" />
   <ConfirmDialog
     v-model:open="isFinishing"
-    title="Завершить соревнование?"
-    description="Все его данные будут удалены, участники выйдут на главную страницу."
-    confirm-label="Завершить"
+    title="Завершить турнир?"
+    description="Все участники вернутся на главную страницу."
+    warning="Результаты и другие данные турнира удалятся навсегда."
+    cancel-label="Вернуться к турниру"
+    confirm-label="Завершить и удалить данные"
     @confirm="creatorStore.finish()"
   />
 </template>

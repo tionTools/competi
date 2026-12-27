@@ -26,13 +26,11 @@ useEventListener(document, 'visibilitychange', () => {
   </WarningDisclosure>
   <WarningDisclosure
     v-else-if="notificationStore.isOffered"
-    title="Включите уведомления"
+    title="Не пропустите свой матч!"
     :icon="BellIcon"
   >
-    <p>
-      Телефон позовёт вас на матч, даже если страница закрыта. После нажатия браузер попросит
-      подтверждение: выберите «Разрешить».
-    </p>
+    <p>Телефон позовёт вас, когда пора играть. Даже если вы закроете эту страницу.</p>
+    <p class="mt-2">Когда появится запрос, нажмите «Разрешить».</p>
     <Button
       type="button"
       class="mt-3 w-full"

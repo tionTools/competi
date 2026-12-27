@@ -1,5 +1,5 @@
 import { flipScore, scoreLabel } from '@/components/common/labels'
-import type { Game, Score } from '@/types/shared/competition'
+import type { Game, Match, Score } from '@/types/shared/competition'
 
 /** A match as one of its sides sees it: their score comes first. */
 export interface SideMatch {
@@ -12,18 +12,36 @@ export interface SideMatch {
   isForfeit: boolean
 }
 
+function fromSide({ sides, table, score, isForfeit }: Match, side: number): SideMatch {
+  const [first, second] = sides
+  const isFirst = first === side
+  return {
+    side,
+    opponent: isFirst ? second : first,
+    table,
+    score: score && !isFirst ? flipScore(score) : score,
+    isForfeit,
+  }
+}
+
+/** By side, then by opponent: every match is there twice, once as each of its sides sees it. */
+export function matchGridOf({ sides, rounds }: Game) {
+  const grid = sides.map(() => new Map<number, SideMatch>())
+  for (const match of rounds.flatMap(({ matches }) => matches)) {
+    for (const side of match.sides) {
+      const seen = fromSide(match, side)
+      grid[side]?.set(seen.opponent, seen)
+    }
+  }
+  return grid
+}
+
 /** Playing now, then to come, then over; each in the order they are played. */
 export function sideMatchesOf({ rounds }: Game, side: number): SideMatch[] {
   const matches = rounds
     .flatMap((round) => round.matches)
     .filter(({ sides }) => sides.includes(side))
-    .map(({ sides: [first, second], table, score, isForfeit }) => ({
-      side,
-      opponent: first === side ? second : first,
-      table,
-      score: score && first !== side ? flipScore(score) : score,
-      isForfeit,
-    }))
+    .map((match) => fromSide(match, side))
   return [
     ...matches.filter(({ table }) => table !== null),
     ...matches.filter(({ table, score }) => table === null && !score),

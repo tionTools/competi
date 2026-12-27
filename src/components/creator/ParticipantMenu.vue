@@ -77,7 +77,7 @@ const actions = computed(() => {
   <ConfirmDialog
     v-model:open="isRemoving"
     title="Удалить участника?"
-    :description="`${participantLabel(participant)} больше не будет участвовать в соревновании.`"
+    :description="`${participantLabel(participant)} больше не будет участвовать в турнире.`"
     confirm-label="Удалить"
     @confirm="creatorStore.remove(participant.number)"
   />

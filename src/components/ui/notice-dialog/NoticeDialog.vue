@@ -8,21 +8,30 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { buttonVariants } from '@/components/ui/button'
 
-defineProps<{ title: string; description: string }>()
+withDefaults(
+  defineProps<{ title: string; description: string; picture?: string; closeLabel?: string }>(),
+  { picture: undefined, closeLabel: 'Понятно' },
+)
 
 const open = defineModel<boolean>('open', { required: true })
 </script>
 
 <template>
   <AlertDialog v-model:open="open">
-    <AlertDialogContent>
+    <AlertDialogContent class="grid-cols-[minmax(0,1fr)] p-5">
       <AlertDialogHeader>
+        <img v-if="picture" :src="picture" alt="" class="mx-auto h-19 w-auto" />
         <AlertDialogTitle>{{ title }}</AlertDialogTitle>
-        <AlertDialogDescription>{{ description }}</AlertDialogDescription>
+        <AlertDialogDescription class="text-base/snug text-balance">{{
+          description
+        }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogAction>Понятно</AlertDialogAction>
+        <AlertDialogAction :class="buttonVariants({ size: 'lg' })">{{
+          closeLabel
+        }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
