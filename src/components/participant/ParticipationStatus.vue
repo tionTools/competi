@@ -75,7 +75,7 @@ watch(
         <section
           class="grid justify-items-center gap-4 rounded-xl border bg-card px-4 py-5 text-center"
         >
-          <h2 class="text-muted-foreground">Ваш номер игрока</h2>
+          <h2 class="text-muted-foreground">Ваш номер и имя</h2>
           <Badge :color="participantColor(participation.number)" size="xl">
             {{ participation.number }}
           </Badge>
