@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import type { Competition, Game } from '@/types/shared/competition'
 import GameAdditionForm from './GameAdditionForm.vue'
 
@@ -15,17 +9,9 @@ const open = defineModel<boolean>('open', { required: true })
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-6">
-      <DialogHeader>
-        <DialogTitle>Присоединить к игре</DialogTitle>
-        <DialogDescription>
-          {{
-            game.isStarted
-              ? 'Новые участники сыграют со всеми. Сыгранные матчи сохранятся.'
-              : 'Игра ещё не началась, поэтому жеребьёвка пройдёт заново.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
+    <DialogContent
+      class="max-h-[calc(100dvh-1rem)] max-w-[min(calc(100%-1.5rem),var(--container-md))] grid-rows-[auto_minmax(0,1fr)] gap-5 px-4 py-5"
+    >
       <GameAdditionForm :game="game" :competition="competition" @added="open = false" />
     </DialogContent>
   </Dialog>

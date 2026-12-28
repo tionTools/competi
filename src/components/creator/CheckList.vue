@@ -32,8 +32,8 @@ function toggleAll() {
 </script>
 
 <template>
-  <div class="divide-y rounded-md border">
-    <Label class="min-h-11 gap-3 px-3 text-base font-semibold">
+  <div class="divide-y overflow-hidden rounded-md border">
+    <Label class="min-h-13 gap-2.5 px-3 text-base font-bold">
       <Checkbox
         :model-value="isAllSelected"
         :disabled="disabled"
@@ -46,7 +46,7 @@ function toggleAll() {
     <Label
       v-for="option in options"
       :key="option"
-      class="min-h-11 gap-3 px-3 py-1 text-base font-normal"
+      class="min-h-13 gap-2.5 px-3 py-1 text-base has-data-[state=checked]:bg-warning"
     >
       <Checkbox
         :model-value="selected.includes(option)"

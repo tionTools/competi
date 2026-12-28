@@ -21,8 +21,24 @@ export const PLACE_ICONS: Record<Sport, Component> = {
 }
 
 /** What matches are played at. */
-export const PLACE_LABELS: Record<Sport, { one: string; many: string; count: string; to: string }> =
-  {
-    'table-tennis': { one: 'Стол', many: 'Столы', count: 'столов', to: 'столу' },
-    badminton: { one: 'Площадка', many: 'Площадки', count: 'площадок', to: 'площадке' },
-  }
+export const PLACE_LABELS: Record<
+  Sport,
+  { one: string; many: string; count: string; to: string; atLeastOne: string; at: string }
+> = {
+  'table-tennis': {
+    one: 'Стол',
+    many: 'Столы',
+    count: 'столов',
+    to: 'столу',
+    atLeastOne: 'один стол',
+    at: 'столах',
+  },
+  badminton: {
+    one: 'Площадка',
+    many: 'Площадки',
+    count: 'площадок',
+    to: 'площадке',
+    atLeastOne: 'одну площадку',
+    at: 'площадках',
+  },
+}

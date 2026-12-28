@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { PLACE_LABELS } from '@/components/common/sports'
 import { Button } from '@/components/ui/button'
-import { focusFirstInvalid } from '@/lib/forms'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition, Game } from '@/types/shared/competition'
 import TableGrid from './TableGrid.vue'
@@ -12,7 +11,6 @@ const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ saved: [] }>()
 
 const creatorStore = useCreatorStore()
-const form = useTemplateRef('form')
 const errorId = useId()
 const hasFailed = ref(false)
 
@@ -21,7 +19,8 @@ const { handleSubmit, isSubmitting } = useForm({
 })
 const { value: tables, errorMessage } = useField<number[]>(
   'tables',
-  (chosen) => chosen.length > 0 || 'Выберите хотя бы один вариант',
+  (chosen) =>
+    chosen.length > 0 || `Выберите хотя бы ${PLACE_LABELS[props.competition.sport].atLeastOne}`,
 )
 const isEveryTable = computed(() => tables.value.length === props.competition.tables.length)
 
@@ -34,21 +33,16 @@ const save = handleSubmit(async ({ tables }) => {
     hasFailed.value = true
   }
 })
-
-async function submit(event: Event) {
-  await save(event)
-  await focusFirstInvalid(form.value)
-}
 </script>
 
 <template>
-  <form ref="form" class="flex min-h-0 min-w-0 flex-col gap-6" novalidate @submit="submit">
-    <div class="-mx-6 grid min-h-0 grid-cols-1 gap-3 overflow-y-auto px-6 pb-1">
+  <form class="flex min-h-0 min-w-0 flex-col gap-5" novalidate @submit="save">
+    <div class="-mx-4 grid min-h-0 grid-cols-1 gap-1 overflow-y-auto px-4 pb-1">
       <Button
         v-if="competition.tables.length > 1"
         type="button"
         variant="link"
-        class="-mt-2 h-9 justify-self-end px-0 focus-visible:ring-0 focus-visible:underline"
+        class="-mt-2 justify-self-end px-0 text-[0.9375rem] -outline-offset-3"
         @click="tables = isEveryTable ? [] : [...competition.tables]"
       >
         {{ isEveryTable ? 'Снять все' : 'Выбрать все' }}
@@ -62,13 +56,15 @@ async function submit(event: Event) {
       />
     </div>
     <div class="grid gap-2">
-      <p v-if="errorMessage" :id="errorId" role="alert" class="text-sm text-destructive">
+      <p v-if="errorMessage" :id="errorId" role="alert" class="font-bold text-destructive">
         {{ errorMessage }}
       </p>
-      <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
+      <p v-if="hasFailed" role="alert" class="font-bold text-destructive">
         Couldn't save. Check your connection and try again.
       </p>
-      <Button type="submit" size="lg" :disabled="isSubmitting">Сохранить</Button>
+      <Button type="submit" size="lg" :disabled="isSubmitting || tables.length === 0"
+        >Сохранить</Button
+      >
     </div>
   </form>
 </template>

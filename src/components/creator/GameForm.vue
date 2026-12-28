@@ -67,7 +67,7 @@ const step = computed(() => steps.value[stepIndex.value]!)
 const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 const { value: tables, errorMessage: tablesError } = useField<number[]>(
   'tables',
-  (chosen) => chosen.length > 0 || 'Выберите хотя бы один вариант',
+  (chosen) => chosen.length > 0 || `Выберите хотя бы ${places.value.atLeastOne}`,
 )
 const { value: participants, errorMessage: participantsError } = useField<string[]>(
   'participants',
@@ -227,7 +227,7 @@ async function submit(event: Event) {
         :error-id="error && errorId"
       >
         <template #default="{ option }">
-          <ParticipantName :participant="eligible.get(option)!" size="sm" class="flex-1" />
+          <ParticipantName :participant="eligible.get(option)!" class="flex-1 font-bold" />
         </template>
       </CheckList>
       <PairPicker

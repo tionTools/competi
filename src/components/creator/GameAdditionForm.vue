@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { canPlay } from '@/components/common/gameFormats'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { Button } from '@/components/ui/button'
-import { focusFirstInvalid } from '@/lib/forms'
+import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition, Game } from '@/types/shared/competition'
 import CheckList from './CheckList.vue'
@@ -14,8 +14,6 @@ const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ added: [] }>()
 
 const creatorStore = useCreatorStore()
-const form = useTemplateRef('form')
-const errorId = useId()
 const hasFailed = ref(false)
 
 const isPairs = computed(() => props.game.format === '2x2')
@@ -29,16 +27,22 @@ const eligible = computed(() => {
 })
 const isEnough = computed(() => eligible.value.size >= (isPairs.value ? 2 : 1))
 
-const { handleSubmit, isSubmitting, submitCount } = useForm<{ sides: string[][] }>({
+const { handleSubmit, isSubmitting } = useForm<{ sides: string[][] }>({
   initialValues: { sides: [] },
 })
-const { value: sides, errorMessage } = useField<string[][]>(
-  'sides',
-  (chosen) =>
-    chosen.length > 0 ||
-    (isPairs.value ? 'Соберите хотя бы одну пару' : 'Выберите хотя бы одного участника'),
-)
-const error = computed(() => (submitCount.value > 0 ? errorMessage.value : undefined))
+const { value: sides } = useField<string[][]>('sides')
+
+/** While it is being sent, the server already counts those chosen as playing. */
+const canAdd = computed(() => isEnough.value || isSubmitting.value)
+const description = computed(() => {
+  if (!canAdd.value) {
+    return eligible.value.size > 0
+      ? 'Для новой пары нужны двое, а свободен только один участник.'
+      : 'Все принятые участники уже в этой игре.'
+  }
+  if (!props.game.isStarted) return 'Игра ещё не началась, поэтому жеребьёвка пройдёт заново.'
+  return `${isPairs.value ? 'Новые пары' : 'Новые участники'} сыграют со всеми. Сыгранные матчи сохранятся.`
+})
 
 const singles = computed({
   get: () => sides.value.flat(),
@@ -59,29 +63,20 @@ const add = handleSubmit(async ({ sides }) => {
     hasFailed.value = true
   }
 })
-
-async function submit(event: Event) {
-  await add(event)
-  await focusFirstInvalid(form.value)
-}
 </script>
 
 <template>
-  <p v-if="!isEnough && !isSubmitting" class="text-muted-foreground">
-    {{
-      eligible.size > 0
-        ? 'Для новой пары нужны двое, а свободен только один участник.'
-        : 'Все подтверждённые участники уже в этой игре.'
-    }}
-  </p>
-  <form v-else ref="form" class="flex min-h-0 min-w-0 flex-col gap-6" novalidate @submit="submit">
-    <div class="-mx-6 grid min-h-0 grid-cols-1 overflow-y-auto px-6 pb-1">
+  <DialogHeader>
+    <DialogTitle>Присоединить к игре</DialogTitle>
+    <DialogDescription>{{ description }}</DialogDescription>
+  </DialogHeader>
+  <form v-if="canAdd" class="flex min-h-0 min-w-0 flex-col gap-5" novalidate @submit="add">
+    <div class="-mx-4 grid min-h-0 grid-cols-1 overflow-y-auto px-4 pb-1">
       <PairPicker
         v-if="isPairs"
         v-model="sides"
         :participants="[...eligible.values()]"
         :disabled="isSubmitting"
-        :error-id="error && errorId"
       />
       <CheckList
         v-else
@@ -89,19 +84,19 @@ async function submit(event: Event) {
         :options="[...eligible.keys()]"
         all-label="Все участники"
         :disabled="isSubmitting"
-        :error-id="error && errorId"
       >
         <template #default="{ option }">
-          <ParticipantName :participant="eligible.get(option)!" size="sm" class="flex-1" />
+          <ParticipantName :participant="eligible.get(option)!" class="flex-1 font-bold" />
         </template>
       </CheckList>
     </div>
     <div class="grid gap-2">
-      <p v-if="error" :id="errorId" role="alert" class="text-sm text-destructive">{{ error }}</p>
-      <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
+      <p v-if="hasFailed" role="alert" class="font-bold text-destructive">
         Couldn't add to the game. Check your connection and try again.
       </p>
-      <Button type="submit" size="lg" :disabled="isSubmitting">Присоединить</Button>
+      <Button type="submit" size="lg" :disabled="isSubmitting || sides.length === 0">
+        Присоединить
+      </Button>
     </div>
   </form>
 </template>

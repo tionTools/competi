@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { participantLabel } from '@/components/common/labels'
 import ParticipantName from '@/components/common/ParticipantName.vue'
+import CheckIcon from '@/components/icons/CheckIcon.vue'
+import CloseIcon from '@/components/icons/CloseIcon.vue'
 import { Button } from '@/components/ui/button'
 import type { Participant } from '@/types/shared/competition'
 
@@ -40,24 +41,20 @@ function split(index: number) {
 </script>
 
 <template>
-  <div class="grid gap-4">
-    <ol v-if="pairs.length > 0" class="divide-y rounded-md border">
+  <div class="grid grid-cols-1 gap-4">
+    <ol v-if="pairs.length > 0" class="grid gap-2.5">
       <li
         v-for="(pair, index) in pairs"
         :key="pair.join()"
-        class="flex items-center gap-3 py-1 pr-1 pl-3"
+        class="flex items-center gap-2.5 rounded-lg bg-celebration py-2.5 pr-1 pl-3"
       >
-        <span
-          class="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-sm text-muted-foreground tabular-nums"
-        >
-          {{ index + 1 }}
-        </span>
-        <span class="grid min-w-0 flex-1 gap-1 py-1">
+        <span class="min-w-3 text-center font-bold tabular-nums">{{ index + 1 }}</span>
+        <span class="grid min-w-0 flex-1 gap-1.5">
           <ParticipantName
             v-for="participant in members(pair)"
             :key="participant.number"
             :participant="participant"
-            size="sm"
+            class="font-bold"
           />
         </span>
         <Button
@@ -68,33 +65,37 @@ function split(index: number) {
           :aria-label="`Разделить пару ${index + 1}`"
           @click="split(index)"
         >
-          <X />
+          <CloseIcon class="size-6" />
         </Button>
       </li>
     </ol>
 
-    <div v-if="remaining.length > 0" class="grid gap-3">
-      <p class="text-sm text-muted-foreground" aria-live="polite">
+    <div v-if="remaining.length > 0" class="grid grid-cols-1 gap-2.5">
+      <p class="font-bold wrap-anywhere" aria-live="polite">
         {{
-          first
-            ? `Кто играет вместе с «${participantLabel(first)}»?`
-            : 'Выберите двоих, кто играет вместе'
+          first ? `Кто играет вместе с «${participantLabel(first)}»?` : 'Выберите двоих для пары'
         }}
       </p>
-      <Button
-        v-for="participant in remaining"
-        :key="participant.number"
-        type="button"
-        variant="outline"
-        class="min-w-0 justify-start font-normal aria-pressed:border-foreground aria-pressed:inset-ring aria-pressed:inset-ring-foreground"
-        :disabled="disabled"
-        :aria-pressed="participant.number === first?.number"
-        :aria-invalid="!!errorId"
-        :aria-describedby="errorId"
-        @click="choose(participant.number)"
-      >
-        <ParticipantName :participant="participant" size="sm" />
-      </Button>
+      <div class="divide-y overflow-hidden rounded-md border">
+        <button
+          v-for="participant in remaining"
+          :key="participant.number"
+          type="button"
+          class="group flex min-h-13 w-full items-center gap-2.5 px-3 py-1 text-left -outline-offset-3 focus-visible:outline-3 focus-visible:outline-ring disabled:opacity-50 aria-pressed:bg-warning"
+          :disabled="disabled"
+          :aria-pressed="participant.number === first?.number"
+          :aria-invalid="!!errorId"
+          :aria-describedby="errorId"
+          @click="choose(participant.number)"
+        >
+          <span
+            class="grid size-5.75 shrink-0 place-items-center rounded-[0.375rem] border border-input bg-card group-aria-pressed:border-foreground group-aria-pressed:bg-primary"
+          >
+            <CheckIcon v-if="participant.number === first?.number" class="size-4" />
+          </span>
+          <ParticipantName :participant="participant" class="flex-1 font-bold" />
+        </button>
+      </div>
     </div>
   </div>
 </template>

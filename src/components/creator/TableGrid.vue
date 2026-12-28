@@ -26,17 +26,17 @@ function toggle(table: number) {
 </script>
 
 <template>
-  <div role="group" :aria-label="label" class="grid grid-cols-2 gap-3">
+  <div role="group" :aria-label="label" class="grid grid-cols-2 gap-2.5">
     <CheckboxCard
       v-for="table in tables"
       :key="table"
       :model-value="selected.includes(table)"
       :aria-invalid="!!errorId"
       :aria-describedby="errorId"
-      class="min-h-24"
+      class="min-h-22"
       @update:model-value="toggle(table)"
     >
-      <span class="text-3xl font-bold tabular-nums">
+      <span class="text-[1.75rem]/tight font-bold tabular-nums">
         <span class="sr-only">{{ label }}</span>
         {{ table }}
       </span>
