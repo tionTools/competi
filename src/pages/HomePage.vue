@@ -6,9 +6,12 @@ import { useRouter } from 'vue-router'
 import logo from '@/assets/logo.svg'
 import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
+import QrIcon from '@/components/icons/QrIcon.vue'
 import NumberDialog from '@/components/participant/NumberDialog.vue'
+import QrScannerDialog from '@/components/participant/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
 import { canInstall, install } from '@/lib/install'
+import { canReadQrCodes } from '@/lib/qrReader'
 import { useParticipantStore } from '@/stores/participant'
 
 const ANSWER_TIMEOUT_MS = 5000
@@ -16,6 +19,7 @@ const ANSWER_TIMEOUT_MS = 5000
 const participantStore = useParticipantStore()
 const router = useRouter()
 const isEnteringNumber = ref(false)
+const isScanning = ref(false)
 
 const isChecking = ref(false)
 let hasLeft = false
@@ -60,12 +64,31 @@ async function participate() {
         Играйте с друзьями. Мы&nbsp;составим пары и&nbsp;посчитаем очки.
       </p>
     </div>
-    <div class="grid content-start gap-5 pb-6">
-      <Button type="button" size="lg" :disabled="isChecking" @click="participate">
-        {{ participantStore.credentials ? 'Вернуться в турнир' : 'Войти по коду' }}
-        <LoaderCircle v-if="isChecking" data-icon="end" class="size-6 animate-spin" />
-        <NextIcon v-else data-icon="end" class="size-6" />
-      </Button>
+    <div class="grid grid-cols-1 content-start gap-5 pb-6">
+      <div class="flex gap-2">
+        <Button
+          type="button"
+          size="lg"
+          class="min-w-0 flex-1 max-[23rem]:has-[>[data-icon=end]]:pr-12 max-[23rem]:has-[>[data-icon=end]]:pl-4"
+          :disabled="isChecking"
+          @click="participate"
+        >
+          {{ participantStore.credentials ? 'Вернуться в турнир' : 'Войти по коду' }}
+          <LoaderCircle v-if="isChecking" data-icon="end" class="size-6 animate-spin" />
+          <NextIcon v-else data-icon="end" class="size-6" />
+        </Button>
+        <Button
+          v-if="canReadQrCodes && !participantStore.credentials"
+          type="button"
+          variant="outline"
+          size="icon"
+          class="size-14 rounded-lg"
+          aria-label="Сканировать QR-код"
+          @click="isScanning = true"
+        >
+          <QrIcon class="size-7" />
+        </Button>
+      </div>
       <p class="text-muted-foreground">
         Собираете друзей?
         <RouterLink
@@ -80,5 +103,6 @@ async function participate() {
       </Button>
     </div>
     <NumberDialog v-model:open="isEnteringNumber" />
+    <QrScannerDialog v-model:open="isScanning" @give-up="isEnteringNumber = true" />
   </div>
 </template>
