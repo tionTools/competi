@@ -4,9 +4,11 @@ import { until } from '@vueuse/core'
 import { onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logo from '@/assets/logo.svg'
+import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import NumberDialog from '@/components/participant/NumberDialog.vue'
 import { Button } from '@/components/ui/button'
+import { canInstall, install } from '@/lib/install'
 import { useParticipantStore } from '@/stores/participant'
 
 const ANSWER_TIMEOUT_MS = 5000
@@ -72,6 +74,10 @@ async function participate() {
           >Создать турнир</RouterLink
         >
       </p>
+      <Button v-if="canInstall()" type="button" variant="outline" @click="install">
+        <DownloadIcon data-icon="start" class="size-5" />
+        Установить приложение
+      </Button>
     </div>
     <NumberDialog v-model:open="isEnteringNumber" />
   </div>

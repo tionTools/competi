@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "competi.tion",
+  "short_name": "competi.tion",
+  "description": "Турниры с друзьями: пары, матчи и очки",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#feca02",
+  "theme_color": "#fffaef",
+  "icons": [
+    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

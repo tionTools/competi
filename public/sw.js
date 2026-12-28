@@ -7,6 +7,7 @@ const isWatching = async (path) => {
 
 self.addEventListener('install', () => self.skipWaiting())
 
+// Android draws only the badge's shape, in its own colour: it must stay one colour on transparent.
 const show = async ({ title, body, tag, path }) => {
   // The page itself shows the message and plays its sound.
   if (await isWatching(path)) return
@@ -15,7 +16,13 @@ const show = async ({ title, body, tag, path }) => {
   for (const shown of await self.registration.getNotifications()) {
     if (shown.data?.tag === tag) shown.close()
   }
-  await self.registration.showNotification(title, { body, lang: 'ru', data: { tag, path } })
+  await self.registration.showNotification(title, {
+    body,
+    icon: '/icons/app-192.png',
+    badge: '/icons/badge-96.png',
+    lang: 'ru',
+    data: { tag, path },
+  })
 }
 
 self.addEventListener('push', (event) => {
