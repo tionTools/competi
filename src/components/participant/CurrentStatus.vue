@@ -19,7 +19,10 @@ const emit = defineEmits<{ openTable: [] }>()
 const participantStore = useParticipantStore()
 
 const match = computed(() => currentMatch(props.participation))
-const isPlayed = computed(() => currentStep(props.participation) === 'played')
+/** With several games there is no telling which table is meant: the text sends to the tabs instead. */
+const hasTableButton = computed(
+  () => currentStep(props.participation) === 'played' && props.participation.games.length === 1,
+)
 const status = computed(() => participantStatus(props.participation))
 const pageTitle = computed(() =>
   participantStore.summons
@@ -40,7 +43,7 @@ useTitle(() => `${pageTitle.value} · ${SITE}`, { restoreOnUnmount: () => SITE }
         :match="match"
         :game-label="gameLabels.get(match.game) ?? ''"
       />
-      <div v-if="isPlayed" class="px-4 pb-4.5">
+      <div v-if="hasTableButton" class="px-4 pb-4.5">
         <Button type="button" size="lg" variant="outline" class="w-full" @click="emit('openTable')">
           <Table2 class="size-5" />
           Смотреть таблицу

@@ -101,9 +101,12 @@ function stepStatus(participation: Participation): Status {
       }
     case 'played':
       return {
-        title: 'Все матчи сыграны!',
+        title: 'Ваши матчи сыграны!',
         size: 'sm',
-        text: 'Спасибо за игру! Пока турнир идёт, можно заглянуть в таблицу.',
+        text:
+          participation.games.length > 1
+            ? 'Спасибо за игру! Результаты каждой игры смотрите на вкладках ниже.'
+            : 'Спасибо за игру! Пока турнир идёт, можно заглянуть в таблицу.',
         tone: 'done',
         pose: 'cup',
       }

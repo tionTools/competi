@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { unrefElement, useElementSize, useMutationObserver, useResizeObserver } from '@vueuse/core'
+import {
+  unrefElement,
+  useElementSize,
+  useMutationObserver,
+  usePreferredReducedMotion,
+  useResizeObserver,
+} from '@vueuse/core'
 import { TabsIndicator, injectTabsRootContext } from 'reka-ui'
 import { computed, inject, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { STICKY_TABS } from './sticky'
@@ -19,6 +25,7 @@ const sticky = inject(STICKY_TABS)!
 const bar = useTemplateRef('bar')
 const tabs = useTemplateRef('tabs')
 const indicator = useTemplateRef('indicator')
+const motion = usePreferredReducedMotion()
 
 function showActive() {
   const list = unrefElement(tabs)
@@ -27,8 +34,7 @@ function showActive() {
   const start = tab.offsetLeft - PEEK
   const end = tab.offsetLeft + tab.offsetWidth + PEEK - list.clientWidth
   const left = Math.min(Math.max(list.scrollLeft, end), start)
-  const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  list.scrollTo({ left, behavior: isCalm ? 'instant' : 'smooth' })
+  list.scrollTo({ left, behavior: motion.value === 'reduce' ? 'instant' : 'smooth' })
 }
 
 // Tabs that stick may be used far down the page: the chosen one opens from its beginning.

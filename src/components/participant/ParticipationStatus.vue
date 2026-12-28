@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -15,11 +16,15 @@ import ParticipationMenu from './ParticipationMenu.vue'
 import ParticipationRoadmap from './ParticipationRoadmap.vue'
 
 const MAIN_TAB = 'main'
+/** Above the sticky tabs at the top of the screen, in px. */
+const TABS_GAP = 8
 
 const props = defineProps<{ participation: Participation }>()
 
 // The tabs are `manual`: a closing notice returns the focus to the tab tapped last, which must not open it again.
 const tab = ref(MAIN_TAB)
+const tabs = useTemplateRef('tabs')
+const motion = usePreferredReducedMotion()
 const labels = computed(() => gameLabels(props.participation.gameFormats))
 
 watch(
@@ -29,9 +34,13 @@ watch(
   },
 )
 
-/** Of the game played last. */
-function openTable() {
-  tab.value = props.participation.games.filter(({ isStarted }) => isStarted).at(-1)?.id ?? MAIN_TAB
+/** Of the only game. The tabs are below the screen's edge, so changing one alone goes unnoticed. */
+async function openTable() {
+  tab.value = props.participation.games[0]?.id ?? MAIN_TAB
+  await nextTick()
+  // Not `scrollIntoView`: the page's scroll padding leaves room for these very tabs.
+  const top = (tabs.value?.$el.getBoundingClientRect().top ?? 0) - TABS_GAP
+  window.scrollBy({ top, behavior: motion.value === 'reduce' ? 'instant' : 'smooth' })
 }
 
 // Whoever is called to a table must find the match, however far they have scrolled.
@@ -62,7 +71,7 @@ watch(
 
     <CurrentStatus :participation="participation" :game-labels="labels" @open-table="openTable" />
 
-    <Tabs v-model="tab" activation-mode="manual" class="gap-5">
+    <Tabs ref="tabs" v-model="tab" activation-mode="manual" class="gap-5">
       <TabsBar is-sticky>
         <TabsTrigger :value="MAIN_TAB">Участие</TabsTrigger>
         <TabsTrigger v-for="game in participation.games" :key="game.id" :value="game.id">
