@@ -62,7 +62,7 @@ async function participate() {
     </div>
     <div class="grid content-start gap-5 pb-6">
       <Button type="button" size="lg" :disabled="isChecking" @click="participate">
-        Войти по коду
+        {{ participantStore.credentials ? 'Вернуться в турнир' : 'Войти по коду' }}
         <LoaderCircle v-if="isChecking" data-icon="end" class="size-6 animate-spin" />
         <NextIcon v-else data-icon="end" class="size-6" />
       </Button>
