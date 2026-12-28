@@ -128,20 +128,14 @@ export function participantStatus(participation: Participation): Status {
   return isPlaying ? { ...status, overline: `Сыграно ${played} из ${total}` } : status
 }
 
-/** Stands in front of the participant's own status until they say they have seen it. */
-export function summonsStatus(summons: Summons, sport: Sport): Status {
-  const call = {
-    overline: 'Личный вызов',
-    text: 'Вас зовут. Подойдите сейчас.',
-    tone: 'ready',
-    pose: 'call',
-  } as const
+/** What the creator asks for, as short as the statuses. */
+export function summonsTitle(summons: Summons, sport: Sport) {
   switch (summons.to) {
     case 'referee':
-      return { ...call, title: 'К судье!', size: 'lg' }
+      return 'К судье!'
     case 'organizers':
-      return { ...call, title: 'К организаторам!', size: 'xs' }
+      return 'К организаторам!'
     case 'table':
-      return { ...call, title: `К ${PLACE_LABELS[sport].to} ${summons.table}!`, size: 'sm' }
+      return `К ${PLACE_LABELS[sport].to} ${summons.table}!`
   }
 }
