@@ -46,17 +46,15 @@ watch(
     })
     if (news.length === 0) return
 
-    const isCalled = news.some(({ table }) => table !== null)
-    // An older summons must not hide the table they are called to.
-    if (isCalled) participantStore.dismissSummons()
-    call(isCalled ? 'match' : 'prepare')
+    call(news.some(({ table }) => table !== null) ? 'match' : 'prepare')
   },
 )
 
 watch(
-  () => participantStore.summons,
-  (summons) => {
-    if (summons) call('summon')
+  () => participantStore.participation,
+  (current, previous) => {
+    const sentAt = current?.summons?.sentAt
+    if (previous && sentAt && sentAt !== previous.summons?.sentAt) call('summon')
   },
 )
 

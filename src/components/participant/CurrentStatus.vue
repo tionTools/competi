@@ -22,7 +22,7 @@ const match = computed(() => currentMatch(props.participation))
 const isPlayed = computed(() => currentStep(props.participation) === 'played')
 const status = computed(() =>
   participantStore.summons
-    ? summonsStatus(participantStore.summons, props.participation.sport)
+    ? summonsStatus(participantStore.summons.summons, props.participation.sport)
     : participantStatus(props.participation),
 )
 

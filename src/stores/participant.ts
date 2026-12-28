@@ -4,12 +4,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useSocketStore } from './socket'
 import type { Ending } from '@/types/participant'
 import type { MatchResult } from '@/types/shared/competition'
-import type {
-  JoinError,
-  ParticipantCredentials,
-  Participation,
-  Summons,
-} from '@/types/shared/participation'
+import type { JoinError, ParticipantCredentials, Participation } from '@/types/shared/participation'
 
 export const useParticipantStore = defineStore('participant', () => {
   const socketStore = useSocketStore()
@@ -18,8 +13,7 @@ export const useParticipantStore = defineStore('participant', () => {
     serializer: StorageSerializers.object,
   })
   const participation = ref<Participation | null>(null)
-  /** The last one, until dismissed. A new object each time, even when it asks the same. */
-  const summons = shallowRef<Summons | null>(null)
+  const summons = computed(() => participation.value?.summons ?? null)
   const ending = shallowRef<{ reason: Ending; competition?: string } | null>(null)
   const isRestoring = computed(() => !!credentials.value && !participation.value)
 
@@ -35,11 +29,12 @@ export const useParticipantStore = defineStore('participant', () => {
     ending.value = { reason, competition: credentials.value?.competition }
     credentials.value = null
     participation.value = null
-    summons.value = null
   }
 
   function dismissSummons() {
-    summons.value = null
+    if (!participation.value?.summons) return
+    socketStore.socket?.emit('participant:dismiss-summons', participation.value.summons.sentAt)
+    participation.value = { ...participation.value, summons: null }
   }
 
   function open() {
@@ -51,9 +46,6 @@ export const useParticipantStore = defineStore('participant', () => {
         socket.on('participant:participation', (received) => {
           participation.value = received
         })
-        socket.on('participant:summoned', (received) => {
-          summons.value = received
-        })
         socket.on('participant:removed', () => end('removed'))
         socket.on('participant:left', () => end('left'))
         socket.on('participant:finished', () => end('finished'))
@@ -64,7 +56,6 @@ export const useParticipantStore = defineStore('participant', () => {
   function close() {
     socketStore.disconnect()
     participation.value = null
-    summons.value = null
   }
 
   /** Null when there is no such competition. Rejects when the server doesn't answer in time. */

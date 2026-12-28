@@ -34,6 +34,8 @@ export interface Participation {
   name: string;
   isConfirmed: boolean;
   hasNotifications: boolean;
+  /** The last one, until the participant has seen it or is called to a table. */
+  summons: SentSummons | null;
   progress: Progress;
   /** Being played or about to be. */
   matches: ParticipantMatch[];
@@ -70,6 +72,12 @@ export type Summons =
   | { to: "referee" }
   | { to: "organizers" }
   | { to: "table"; table: number };
+
+export interface SentSummons {
+  summons: Summons;
+  /** Milliseconds since the epoch; also tells one from another. */
+  sentAt: number;
+}
 
 export type JoinError = "not-found" | "closed" | "full";
 

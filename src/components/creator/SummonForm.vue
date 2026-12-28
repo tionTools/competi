@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { PLACE_LABELS } from '@/components/common/sports'
 import { summonsLabel } from '@/components/common/summons'
+import WarningMessage from '@/components/common/WarningMessage.vue'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group'
 import { toast } from '@/lib/toasts'
@@ -18,6 +19,8 @@ const to = ref<Summons['to']>('referee')
 const table = ref(props.tables.length === 1 ? props.tables[0] : undefined)
 const isSending = ref(false)
 const failure = ref('')
+/** It has reached the phone, but the page is hidden there and no notification shows it. */
+const isUnnoticed = ref(false)
 
 const options = computed<{ value: Summons['to']; label: string }[]>(() => [
   { value: 'referee', label: summonsLabel({ to: 'referee' }, props.sport) },
@@ -31,11 +34,18 @@ const summons = computed<Summons | null>(() => {
 })
 
 async function send() {
+  if (isUnnoticed.value) {
+    emit('sent')
+    return
+  }
   if (!summons.value) return
   isSending.value = true
   failure.value = ''
   try {
     if (await creatorStore.summon(props.participant.number, summons.value)) {
+      const { presence, hasNotifications } = props.participant
+      isUnnoticed.value = presence !== 'active' && !hasNotifications
+      if (isUnnoticed.value) return
       toast.success('Сообщение отправлено')
       emit('sent')
     } else {
@@ -51,7 +61,7 @@ async function send() {
 
 <template>
   <form class="grid gap-6" novalidate @submit.prevent="send">
-    <RadioGroup v-model="to" aria-label="Сообщение" :disabled="isSending">
+    <RadioGroup v-if="!isUnnoticed" v-model="to" aria-label="Сообщение" :disabled="isSending">
       <RadioGroupCard
         v-for="{ value, label } in options"
         :key="value"
@@ -61,7 +71,7 @@ async function send() {
         {{ label }}
       </RadioGroupCard>
     </RadioGroup>
-    <div v-if="to === 'table'" class="grid gap-2">
+    <div v-if="to === 'table' && !isUnnoticed" class="grid gap-2">
       <p class="font-bold" aria-hidden="true">{{ PLACE_LABELS[sport].one }}</p>
       <RadioGroup
         v-model="table"
@@ -79,9 +89,15 @@ async function send() {
         </RadioGroupCard>
       </RadioGroup>
     </div>
+    <WarningMessage v-if="isUnnoticed" role="alert" title="Участник может не заметить сообщение">
+      Страница турнира у участника свёрнута, а уведомления выключены. Сообщение появится, если
+      участник вернётся в течение 5 минут. Лучше позвать голосом.
+    </WarningMessage>
     <div class="grid gap-2">
       <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
-      <Button type="submit" size="lg" :disabled="isSending || !summons">Отправить</Button>
+      <Button type="submit" size="lg" :disabled="isSending || !summons">
+        {{ isUnnoticed ? 'Закрыть' : 'Отправить' }}
+      </Button>
     </div>
   </form>
 </template>

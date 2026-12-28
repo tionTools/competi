@@ -81,6 +81,8 @@ export interface ClientToServerEvents {
   /** Their own side comes first in the score. */
   "participant:report-score": (payload: MatchResult, ack: () => void) => void;
   "participant:visibility": (isVisible: boolean) => void;
+  /** They have seen the message sent at that time. */
+  "participant:dismiss-summons": (sentAt: number) => void;
   /** From now on the participant also gets system notifications. */
   "participant:subscribe": (payload: PushTarget, ack: () => void) => void;
   "participant:unsubscribe": (ack: () => void) => void;
@@ -92,7 +94,6 @@ export interface ServerToClientEvents {
   "creator:competition": (competition: Competition) => void;
   "creator:finished": () => void;
   "participant:participation": (participation: Participation) => void;
-  "participant:summoned": (summons: Summons) => void;
   "participant:removed": () => void;
   "participant:left": () => void;
   "participant:finished": () => void;
