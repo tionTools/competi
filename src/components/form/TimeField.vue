@@ -16,7 +16,7 @@ const isChoosing = ref(false)
 
 <template>
   <div class="grid content-start gap-2">
-    <span :id="`${id}-label`" class="text-[1.0625rem] leading-none font-bold">{{ label }}</span>
+    <span :id="`${id}-label`" class="text-[1.0625rem]/none font-bold">{{ label }}</span>
     <Button
       :id="id"
       type="button"
