@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DoorOpen } from '@lucide/vue'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
@@ -40,6 +41,11 @@ const color = computed(() => participantColor(participant.number))
       <ParticipantStatus
         v-if="!participant.hasLeft"
         :presence="participant.presence"
+        :class="size === 'sm' ? 'size-3' : 'size-4.5'"
+      />
+      <DoorOpen
+        v-else
+        class="text-muted-foreground"
         :class="size === 'sm' ? 'size-3' : 'size-4.5'"
       />
     </span>

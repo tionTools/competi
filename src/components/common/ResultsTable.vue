@@ -89,6 +89,7 @@ const rows = computed(() =>
                 :key="player.number"
                 :player="player"
                 :has-status="hasStatuses"
+                has-door
               />
             </span>
           </th>
