@@ -35,7 +35,20 @@ const openPage = async (path) => {
   return page ? page.focus() : self.clients.openWindow(path)
 }
 
+// Read by `src/lib/openedNotification.ts`: Android may open the installed app on another page.
+const OPENED = 'opened-notification'
+
+const follow = async (path) => {
+  const cache = await caches.open(OPENED)
+  await cache.put(`/${OPENED}`, new Response(JSON.stringify({ path, at: Date.now() })))
+  try {
+    await openPage(path)
+  } finally {
+    new BroadcastChannel(OPENED).postMessage(null)
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  event.waitUntil(openPage(event.notification.data.path))
+  event.waitUntil(follow(event.notification.data.path))
 })
