@@ -22,7 +22,7 @@ const add = handleSubmit(async ({ name }) => {
   failure.value = ''
   try {
     if (await creatorStore.addParticipant(name)) emit('added')
-    else failure.value = 'В соревновании больше нет мест.'
+    else failure.value = 'В турнире больше нет мест.'
   } catch {
     failure.value = "Couldn't add the participant. Check your connection and try again."
   }

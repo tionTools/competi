@@ -3,11 +3,11 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
+    stroke-width="1.9"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <path d="M2 11h20M5 11v9M19 11v9M12 11V5" />
+    <path d="M2 10h20M4 10l1-4h14l1 4M5 10v10m14-10v10M12 3v9M8 14h8" />
   </svg>
 </template>

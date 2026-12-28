@@ -63,7 +63,7 @@ watch(
     <CurrentStatus :participation="participation" :game-labels="labels" @open-table="openTable" />
 
     <Tabs v-model="tab" activation-mode="manual" class="gap-5">
-      <TabsBar>
+      <TabsBar is-sticky>
         <TabsTrigger :value="MAIN_TAB">Участие</TabsTrigger>
         <TabsTrigger v-for="game in participation.games" :key="game.id" :value="game.id">
           {{ labels.get(game.id) }}

@@ -52,26 +52,33 @@ async function send() {
 <template>
   <form class="grid gap-6" novalidate @submit.prevent="send">
     <RadioGroup v-model="to" aria-label="Сообщение" :disabled="isSending">
-      <RadioGroupCard v-for="{ value, label } in options" :key="value" :value="value">
+      <RadioGroupCard
+        v-for="{ value, label } in options"
+        :key="value"
+        :value="value"
+        class="min-h-13 text-base data-[state=checked]:bg-accent"
+      >
         {{ label }}
       </RadioGroupCard>
     </RadioGroup>
-    <RadioGroup
-      v-if="to === 'table'"
-      v-model="table"
-      :aria-label="PLACE_LABELS[sport].one"
-      class="grid-cols-6 gap-2"
-      :disabled="isSending"
-    >
-      <RadioGroupCard
-        v-for="number in tables"
-        :key="number"
-        :value="number"
-        class="text-lg font-semibold tabular-nums"
+    <div v-if="to === 'table'" class="grid gap-2">
+      <p class="font-bold" aria-hidden="true">{{ PLACE_LABELS[sport].one }}</p>
+      <RadioGroup
+        v-model="table"
+        :aria-label="PLACE_LABELS[sport].one"
+        class="grid-cols-6 gap-2"
+        :disabled="isSending"
       >
-        {{ number }}
-      </RadioGroupCard>
-    </RadioGroup>
+        <RadioGroupCard
+          v-for="number in tables"
+          :key="number"
+          :value="number"
+          class="text-lg font-semibold tabular-nums data-[state=checked]:bg-accent"
+        >
+          {{ number }}
+        </RadioGroupCard>
+      </RadioGroup>
+    </div>
     <div class="grid gap-2">
       <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
       <Button type="submit" size="lg" :disabled="isSending || !summons">Отправить</Button>

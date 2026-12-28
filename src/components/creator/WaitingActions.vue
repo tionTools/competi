@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { CheckCheck, X } from '@lucide/vue'
 import { ref } from 'vue'
+import AcceptAllIcon from '@/components/icons/AcceptAllIcon.vue'
+import CloseIcon from '@/components/icons/CloseIcon.vue'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/lib/toasts'
@@ -24,32 +25,32 @@ function rejectAll() {
 </script>
 
 <template>
-  <div class="flex gap-2">
+  <div class="grid grid-cols-2 gap-2">
     <Button
       type="button"
-      variant="outline"
-      size="icon"
-      aria-label="Отклонить всех"
+      variant="destructive"
+      class="border-[1.5px] border-destructive/50 text-[0.9375rem] max-[369px]:[&_svg]:hidden"
       :disabled="participants.length === 0"
       @click="isRejecting = true"
     >
-      <X />
+      <CloseIcon />
+      Отклонить всех
     </Button>
     <Button
       type="button"
       variant="outline"
-      size="icon"
-      aria-label="Принять всех"
+      class="text-[0.9375rem] max-[369px]:[&_svg]:hidden"
       :disabled="participants.length === 0"
       @click="confirmAll"
     >
-      <CheckCheck />
+      <AcceptAllIcon class="size-5" />
+      Принять всех
     </Button>
     <ConfirmDialog
       v-model:open="isRejecting"
-      title="Отклонить всех?"
-      :description="`Ждут подтверждения: ${participants.length}. Все они будут удалены из турнира.`"
-      confirm-label="Отклонить"
+      title="Отклонить все заявки?"
+      :description="`Заявок на участие: ${participants.length}. Все ожидающие будут удалены из турнира.`"
+      confirm-label="Отклонить все заявки"
       @confirm="rejectAll"
     />
   </div>

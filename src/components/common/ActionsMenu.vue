@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { Menu } from '@lucide/vue'
 import { shallowRef, useTemplateRef } from 'vue'
+import MenuIcon from '@/components/icons/MenuIcon.vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
@@ -14,12 +16,13 @@ export interface MenuAction {
   label: string
   icon: Component
   isDestructive?: boolean
+  isDisabled?: boolean
   run: () => void
 }
 
-withDefaults(defineProps<{ label: string; actions: MenuAction[]; icon?: Component }>(), {
-  icon: () => Menu,
-})
+/** Without an `icon` it is the page's own menu. */
+defineProps<{ label: string; actions: MenuAction[]; icon?: Component }>()
+defineSlots<{ header?(): unknown }>()
 
 const trigger = useTemplateRef('trigger')
 const chosen = shallowRef<MenuAction | null>(null)
@@ -38,20 +41,38 @@ function runChosen(event: Event) {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button ref="trigger" type="button" variant="ghost" size="icon" :aria-label="label">
-        <component :is="icon" class="size-6" />
+      <Button
+        ref="trigger"
+        type="button"
+        variant="ghost"
+        size="icon"
+        :aria-label="label"
+        :class="{ 'rounded-full border border-border bg-card': !icon }"
+      >
+        <component :is="icon ?? MenuIcon" class="size-6" />
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" @close-auto-focus="runChosen">
-      <DropdownMenuItem
-        v-for="action in actions"
-        :key="action.label"
-        :variant="action.isDestructive ? 'destructive' : 'default'"
-        @select="chosen = action"
-      >
-        <component :is="action.icon" />
-        {{ action.label }}
-      </DropdownMenuItem>
+    <DropdownMenuContent
+      align="end"
+      :collision-padding="12"
+      class="max-w-(--reka-dropdown-menu-content-available-width) min-w-60"
+      @close-auto-focus="runChosen"
+    >
+      <template v-if="$slots.header">
+        <DropdownMenuLabel><slot name="header" /></DropdownMenuLabel>
+        <DropdownMenuSeparator />
+      </template>
+      <template v-for="action in actions" :key="action.label">
+        <DropdownMenuSeparator v-if="action.isDestructive" />
+        <DropdownMenuItem
+          :disabled="action.isDisabled"
+          :variant="action.isDestructive ? 'destructive' : 'default'"
+          @select="chosen = action"
+        >
+          <component :is="action.icon" />
+          {{ action.label }}
+        </DropdownMenuItem>
+      </template>
     </DropdownMenuContent>
   </DropdownMenu>
 </template>

@@ -98,7 +98,7 @@ const view = ref<View>('table')
     />
 
     <Tabs v-model="view" activation-mode="manual" class="gap-3">
-      <TabsBar>
+      <TabsBar is-sticky>
         <TabsTrigger
           v-for="(title, value) in VIEWS"
           :key="value"

@@ -4,8 +4,8 @@ export const GAME_FORMATS: Record<
   GameFormat,
   { label: string; description: string; sideSize: number }
 > = {
-  '1x1': { label: '1х1', description: 'Одиночная', sideSize: 1 },
-  '2x2': { label: '2х2', description: 'Парная', sideSize: 2 },
+  '1x1': { label: '1×1', description: 'Одиночная', sideSize: 1 },
+  '2x2': { label: '2×2', description: 'Парная', sideSize: 2 },
 }
 
 /** Enough for the smallest format. */

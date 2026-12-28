@@ -9,7 +9,7 @@ import { TABS_VARIANT, TRIGGER_CLASSES } from './variants'
 
 const props = defineProps<TabsTriggerProps & { class?: HTMLAttributes['class'] }>()
 
-const variant = inject(TABS_VARIANT, 'default')
+const variant = inject(TABS_VARIANT, 'line')
 
 const delegatedProps = reactiveOmit(props, 'class')
 

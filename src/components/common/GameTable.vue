@@ -22,7 +22,7 @@ const members = (side: string[] = []) => side.flatMap((number) => byNumber.value
     role="region"
     :aria-label="label"
     tabindex="0"
-    class="overflow-x-auto rounded-md border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    class="isolate overflow-x-auto rounded-md border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
   >
     <table
       class="w-max min-w-full border-separate border-spacing-0 text-center whitespace-nowrap tabular-nums [&_:is(td,th):not(:last-child)]:border-r [&_tbody_tr:not(:last-child)>*]:border-b [&_thead_th]:border-b"

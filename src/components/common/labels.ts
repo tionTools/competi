@@ -10,7 +10,11 @@ export const participantName = ({ name }: Pick<Named, 'name'>) => name || 'Уч�
 
 export const participantLabel = ({ name, number }: Named) => name || `Участник ${number}`
 
-export const competitionLabel = ({ name, number }: Named) => name || `Соревнование ${number}`
+/** For where namesakes must not be mixed up. */
+export const fullParticipantLabel = (named: Named) =>
+  `${participantName(named)}\u00a0№\u00a0${named.number}`
+
+export const competitionLabel = ({ name, number }: Named) => name || `Турнир ${number}`
 
 export const flipScore = ([first, second]: Score): Score => [second, first]
 

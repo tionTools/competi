@@ -6,7 +6,7 @@ defineProps<{ names: string[] }>()
   <span
     v-for="name in names"
     :key="name"
-    class="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground"
+    class="rounded-sm bg-muted/60 px-1.5 text-[0.8125rem] font-bold text-muted-foreground"
   >
     {{ name }}
   </span>

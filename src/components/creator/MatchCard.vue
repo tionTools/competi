@@ -45,7 +45,7 @@ const isReported = computed(() => props.match.reports.some((score) => score))
 
 <template>
   <div
-    class="relative divide-y rounded-md border text-left font-medium has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+    class="relative isolate divide-y rounded-md border text-left font-medium has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
     :class="{
       'border-success bg-success/10': isPlaying,
       'bg-muted text-muted-foreground': match.score,

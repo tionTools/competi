@@ -10,7 +10,12 @@ import { useCreatorStore } from '@/stores/creator'
 // The server refuses a higher one: back/src/state/competitions.ts.
 const MAX_NUMBER = 99
 
-const props = defineProps<{ table: number; tables: number[] }>()
+const props = defineProps<{
+  table: number
+  tables: number[]
+  /** What tables are called in this sport. */
+  label: string
+}>()
 const emit = defineEmits<{ saved: [] }>()
 
 const creatorStore = useCreatorStore()
@@ -53,28 +58,30 @@ async function submit(event: Event) {
 
 <template>
   <form ref="form" class="grid gap-2" novalidate @submit="submit">
-    <Label :for="inputId">Номер</Label>
-    <div class="flex gap-2">
+    <Label :for="inputId" class="text-base">Номер</Label>
+    <div class="flex gap-3">
       <Input
         :id="inputId"
         v-model="value"
         inputmode="numeric"
         maxlength="2"
         autocomplete="off"
-        class="w-16 text-center tabular-nums"
+        class="h-12.5 w-18 text-center tabular-nums"
         :aria-invalid="!!error"
         :aria-describedby="messageId"
         @focus="($event.target as HTMLInputElement).select()"
       />
-      <Button type="submit" class="h-11 flex-1" :disabled="isSubmitting">Сохранить</Button>
+      <Button type="submit" class="h-12.5 flex-1 text-[1.0625rem]" :disabled="isSubmitting"
+        >Сохранить</Button
+      >
     </div>
-    <p :id="messageId" class="text-sm" aria-live="polite">
+    <p :id="messageId" class="text-[0.9375rem]" aria-live="polite">
       <span v-if="error" class="text-destructive">{{ error }}</span>
       <span v-else-if="hasFailed" class="text-destructive">
         Couldn't change the number. Check your connection and try again.
       </span>
       <span v-else-if="isSwap" class="text-muted-foreground">
-        Номер {{ value }} уже есть. Номера поменяются местами.
+        {{ label }} {{ table }} и {{ Number(value) }} поменяются номерами.
       </span>
     </p>
   </form>

@@ -18,7 +18,7 @@ export const badgeVariants = cva(
       },
       size: {
         sm: 'size-5 text-[0.625rem]',
-        md: 'size-6 text-[0.6875rem]',
+        md: 'size-6.5 text-sm font-bold',
         lg: 'size-8 text-sm',
         xl: 'size-22 text-[2.75rem] font-bold outline-[1.5px] -outline-offset-5 outline-current',
       },

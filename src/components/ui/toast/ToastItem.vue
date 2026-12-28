@@ -87,7 +87,7 @@ function cancel() {
   <div
     data-slot="toast"
     :data-kind="kind"
-    class="pointer-events-auto flex min-h-15 touch-none items-center gap-3 rounded-2xl border-2 border-foreground px-4 py-3 shadow-toast select-none"
+    class="pointer-events-auto flex min-h-15 touch-none items-center gap-3 rounded-2xl border-2 border-foreground px-4 py-3 shadow-raised select-none"
     :class="kind === 'success' ? 'bg-celebration' : 'bg-alert'"
     :style="{
       ...leave,

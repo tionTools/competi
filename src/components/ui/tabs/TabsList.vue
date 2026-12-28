@@ -7,10 +7,9 @@ import { TabsList } from 'reka-ui'
 import { provide } from 'vue'
 import { LIST_CLASSES, TABS_VARIANT, type TabsVariant } from './variants'
 
-const props = withDefaults(
-  defineProps<TabsListProps & { class?: HTMLAttributes['class']; variant?: TabsVariant }>(),
-  { variant: 'default' },
-)
+const props = defineProps<
+  TabsListProps & { class?: HTMLAttributes['class']; variant: TabsVariant }
+>()
 provide(TABS_VARIANT, props.variant)
 
 const delegatedProps = reactiveOmit(props, 'class', 'variant')

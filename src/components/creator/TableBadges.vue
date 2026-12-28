@@ -28,14 +28,17 @@ const matches = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-start gap-2 pt-1">
-    <component :is="PLACE_ICONS[competition.sport]" class="my-1.5 size-5 shrink-0" />
-    <ul :aria-label="PLACE_LABELS[competition.sport].many" class="flex flex-wrap gap-1.5">
+  <div class="flex flex-wrap items-center gap-1.5">
+    <p class="mr-1.5 flex items-center gap-1.5 text-[0.9375rem] font-bold">
+      <component :is="PLACE_ICONS[competition.sport]" class="size-5.5 shrink-0" />
+      {{ PLACE_LABELS[competition.sport].many }}
+    </p>
+    <ul role="list" :aria-label="PLACE_LABELS[competition.sport].many" class="contents">
       <li v-for="(table, index) in competition.tables" :key="index">
         <TableBadge
           :table="table"
           :tables="competition.tables"
-          :label="PLACE_LABELS[competition.sport].one"
+          :labels="PLACE_LABELS[competition.sport]"
           :match="matches.get(table)"
         />
       </li>

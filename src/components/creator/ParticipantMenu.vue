@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { EllipsisVertical, Megaphone, Pencil, Trash2, UserRoundX } from '@lucide/vue'
+import { EllipsisVertical } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
-import { participantLabel } from '@/components/common/labels'
+import { fullParticipantLabel, participantLabel } from '@/components/common/labels'
+import ParticipantName from '@/components/common/ParticipantName.vue'
 import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog.vue'
+import EditIcon from '@/components/icons/EditIcon.vue'
+import RemovePersonIcon from '@/components/icons/RemovePersonIcon.vue'
+import SendIcon from '@/components/icons/SendIcon.vue'
+import TrashIcon from '@/components/icons/TrashIcon.vue'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useCreatorStore } from '@/stores/creator'
 import type { Participant, Sport } from '@/types/shared/competition'
@@ -25,26 +30,26 @@ const isMarkingLeft = ref(false)
 
 const actions = computed(() => {
   const available: MenuAction[] = [
-    { label: 'Изменить имя', icon: Pencil, run: () => (isRenaming.value = true) },
+    { label: 'Изменить имя', icon: EditIcon, run: () => (isRenaming.value = true) },
   ]
   if (!props.participant.isManual && !props.participant.hasLeft) {
     available.unshift({
       label: 'Отправить сообщение',
-      icon: Megaphone,
+      icon: SendIcon,
       run: () => (isSummoning.value = true),
     })
   }
   if (props.canRemove) {
     available.push({
       label: 'Удалить',
-      icon: Trash2,
+      icon: TrashIcon,
       isDestructive: true,
       run: () => (isRemoving.value = true),
     })
   } else {
     available.push({
       label: 'Больше не участвует',
-      icon: UserRoundX,
+      icon: RemovePersonIcon,
       isDestructive: true,
       run: () => (isMarkingLeft.value = true),
     })
@@ -58,7 +63,11 @@ const actions = computed(() => {
     :label="`Действия: ${participantLabel(participant)}`"
     :icon="EllipsisVertical"
     :actions="actions"
-  />
+  >
+    <template #header>
+      <ParticipantName :participant="participant" is-whole />
+    </template>
+  </ActionsMenu>
   <SummonDialog
     v-model:open="isSummoning"
     :participant="participant"
@@ -84,8 +93,8 @@ const actions = computed(() => {
   <ConfirmDialog
     v-model:open="isMarkingLeft"
     title="Больше не участвует?"
-    :description="`${participantLabel(participant)}: в несыгранных матчах победят соперники. Отменить это нельзя.`"
-    confirm-label="Подтвердить"
+    :description="`${fullParticipantLabel(participant)}. Результаты сыгранных матчей сохранятся. В остальных матчах победят соперники. Отменить это нельзя.`"
+    confirm-label="Подтвердить выбытие"
     @confirm="creatorStore.markLeft(participant.number)"
   />
 </template>

@@ -46,7 +46,7 @@ const rows = computed(() =>
     role="region"
     :aria-label="label"
     tabindex="0"
-    class="max-h-[min(65svh,32rem)] scroll-pt-11 scroll-pl-11 overflow-auto rounded-md border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    class="isolate max-h-[min(65svh,32rem)] scroll-pt-11 scroll-pl-11 overflow-auto rounded-md border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
   >
     <table
       class="w-max min-w-full border-separate border-spacing-0 text-center whitespace-nowrap tabular-nums [&_:is(td,th):not(:last-child)]:border-r [&_tbody_tr:not(:last-child)>*]:border-b"

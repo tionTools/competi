@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { participantLabel } from '@/components/common/labels'
+import { fullParticipantLabel } from '@/components/common/labels'
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ const open = defineModel<boolean>('open', { required: true })
       <DialogHeader>
         <DialogTitle>Отправить сообщение</DialogTitle>
         <DialogDescription class="wrap-anywhere">
-          Его получит {{ participantLabel(participant) }}, со звуком.
+          Получатель — {{ fullParticipantLabel(participant) }}. Сообщение придёт со звуком.
         </DialogDescription>
       </DialogHeader>
       <SummonForm :participant="participant" :sport="sport" :tables="tables" @sent="open = false" />

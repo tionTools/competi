@@ -21,12 +21,12 @@ const image = computed(
   <Dialog v-model:open="open">
     <DialogContent class="gap-6">
       <DialogHeader>
-        <DialogTitle>Соревнование № {{ number }}</DialogTitle>
+        <DialogTitle>Код турнира {{ number }}</DialogTitle>
         <DialogDescription
-          >Наведите камеру телефона на код, чтобы принять участие.</DialogDescription
+          >Наведите камеру телефона на QR-код, чтобы войти в турнир.</DialogDescription
         >
       </DialogHeader>
-      <img :src="image" alt="QR-код со ссылкой на соревнование" class="aspect-square w-full" />
+      <img :src="image" alt="QR-код со ссылкой на турнир" class="aspect-square w-full" />
     </DialogContent>
   </Dialog>
 </template>
