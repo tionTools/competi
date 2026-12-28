@@ -71,14 +71,14 @@ onBeforeUnmount(() => {
   if (isSticky && sticky.outer) sticky.outer.end.value = null
 })
 
-// A tab that came or went moves the active one without resizing it, which the indicator doesn't notice.
+// A tab or a badge that came or went moves the active one without resizing it, which the indicator doesn't notice.
 useMutationObserver(
   tabs,
-  () => {
+  (mutations) => {
     indicator.value?.updateIndicatorStyle()
-    showActive()
+    if (mutations.some(({ target }) => target === unrefElement(tabs))) showActive()
   },
-  { childList: true },
+  { childList: true, subtree: true },
 )
 </script>
 

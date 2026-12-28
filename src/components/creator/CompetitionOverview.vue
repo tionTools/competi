@@ -12,6 +12,7 @@ import GameDialog from './GameDialog.vue'
 import { MIN_PARTICIPANTS, canPlay, gameLabels } from '@/components/common/gameFormats'
 import InviteCard from './InviteCard.vue'
 import LimitAlert from './LimitAlert.vue'
+import { needsCreator } from './matchState'
 import ParticipantList from './ParticipantList.vue'
 import TableBadges from './TableBadges.vue'
 
@@ -24,6 +25,9 @@ const isCreatingGame = ref(false)
 const labels = computed(() => gameLabels(props.competition.games))
 const isFull = computed(
   () => props.competition.participants.length >= props.competition.maxParticipants,
+)
+const waitingCount = computed(
+  () => props.competition.participants.filter(({ isConfirmed }) => !isConfirmed).length,
 )
 const canCreateGame = computed(
   () => props.competition.participants.filter(canPlay).length >= MIN_PARTICIPANTS,
@@ -52,11 +56,17 @@ watch(labels, () => {
       <TabsBar is-sticky>
         <TabsTrigger :value="PARTICIPANTS_TAB">
           Участники
-          <TabsBadge :count="competition.participants.length" />
+          <template v-if="waitingCount > 0">
+            <TabsBadge :count="waitingCount" highlighted />
+            <span class="sr-only">в ожидании</span>
+          </template>
         </TabsTrigger>
         <TabsTrigger v-for="game in competition.games" :key="game.id" :value="game.id">
           {{ labels.get(game.id) }}
-          <TabsBadge :count="game.sides.flat().length" />
+          <template v-if="tab !== game.id && needsCreator(game)">
+            <span class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-success" />
+            <span class="sr-only">Нужно проверить счёт</span>
+          </template>
         </TabsTrigger>
       </TabsBar>
 

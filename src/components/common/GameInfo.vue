@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import BookIcon from '@/components/icons/BookIcon.vue'
 import TrophyIcon from '@/components/icons/TrophyIcon.vue'
+import { plural } from '@/lib/plural'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import { GAME_FORMATS } from './gameFormats'
@@ -9,6 +10,7 @@ import { gameProgress } from './gameProgress'
 import ParticipantName from './ParticipantName.vue'
 import { placesLabel } from './sports'
 
+// In the line of facts each has its divider on the left; the one that starts a line is clipped away.
 const props = defineProps<{ game: Game; sport: Sport; participants: Participant[] }>()
 
 const rules = useSportRules()
@@ -28,9 +30,14 @@ const winners = computed(() =>
         <h2 class="text-[1.1875rem]/snug font-bold">
           {{ GAME_FORMATS[game.format].description }} игра
         </h2>
-        <p class="mt-0.5 text-[0.9375rem]/snug text-muted-foreground">
-          {{ placesLabel(sport, game.tables) }}
-        </p>
+        <div class="mt-0.5 overflow-x-clip text-[0.9375rem]/snug text-muted-foreground">
+          <div class="-ml-2.75 flex flex-wrap gap-y-1 *:border-l *:border-input/50 *:px-2.5">
+            <p>{{ placesLabel(sport, game.tables) }}</p>
+            <p class="pr-0!">
+              {{ plural(game.sides.flat().length, ['участник', 'участника', 'участников']) }}
+            </p>
+          </div>
+        </div>
       </div>
       <div class="-my-1.5 -mr-2 flex shrink-0 items-center gap-1">
         <slot name="actions" />
