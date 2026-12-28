@@ -10,7 +10,9 @@
   never raw palette classes (`bg-gray-300`) or literal colours. A new need is a new token.
 - **Yellow (`primary`) is a fill, never text, a border or a mark on a light background**: use `foreground` there.
 - Fonts: Inter for everything, in 400 and 700 only (`font-medium` and `font-semibold` are 700 too); Jost for short
-  headings, through the `heading` utility plus a `text-*` size. Files are in `src/assets/fonts/`.
+  headings, through the `heading` utility plus a `text-*` size. Files are in `src/assets/fonts/`, one per alphabet, from Google Fonts.
+  The app is mounted once they have loaded, so that no text changes its font on the screen: a new font also goes
+  into `index.html` (preload) and `src/lib/fonts.ts`.
 - `font-size-adjust: from-font` is inherited as Inter's number, so an element with another font sets it again.
 - **There is no dark theme.** `:root` is `color-scheme: light`, and `@custom-variant dark` in
   `src/global.css` keys `dark:` on a `.dark` class nobody sets: without it Tailwind would apply
