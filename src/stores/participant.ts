@@ -12,6 +12,8 @@ export const useParticipantStore = defineStore('participant', () => {
   const credentials = useLocalStorage<ParticipantCredentials | null>('participant', null, {
     serializer: StorageSerializers.object,
   })
+  /** The participant's last name: the next competition starts with it. */
+  const savedName = useLocalStorage('participant-name', '')
   const participation = ref<Participation | null>(null)
   const summons = computed(() => participation.value?.summons ?? null)
   const ending = shallowRef<{ reason: Ending; competition?: string } | null>(null)
@@ -72,12 +74,14 @@ export const useParticipantStore = defineStore('participant', () => {
 
     credentials.value = result.credentials
     participation.value = result.participation
+    savedName.value = name
     return null
   }
 
   /** Rejects when the server doesn't answer in time. */
   async function rename(name: string) {
     await socketStore.request().emitWithAck('participant:rename', name)
+    savedName.value = name
   }
 
   /** The own side comes first in the score. Rejects when the server doesn't answer in time. */
@@ -111,6 +115,7 @@ export const useParticipantStore = defineStore('participant', () => {
 
   return {
     credentials,
+    savedName,
     participation,
     summons,
     ending,

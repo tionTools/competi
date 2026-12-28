@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { focusFirstInvalid } from '@/lib/forms'
+import { useCreatorStore } from '@/stores/creator'
 import type { NewCompetition } from '@/types/shared/competition'
 import { SPORT_EMBLEMS, SPORT_LABELS, PLACE_LABELS } from '@/components/common/sports'
 import { UPCOMING_SPORTS } from '@/components/common/upcomingSports'
@@ -33,6 +34,7 @@ const props = defineProps<{
   failureMessage: string
 }>()
 
+const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
 const tablesLabelId = useId()
 const gameId = useId()
@@ -40,7 +42,7 @@ const hasFailed = ref(false)
 
 const { handleSubmit, isSubmitting } = useForm<NewCompetition>({
   initialValues: {
-    name: props.initial?.name ?? '',
+    name: props.initial?.name ?? creatorStore.savedName,
     startTime: props.initial?.startTime ?? '',
     tableCount: props.initial?.tableCount ?? 1,
     sport: props.initial?.sport ?? 'table-tennis',
@@ -107,7 +109,7 @@ async function submit(event: Event) {
         name="name"
         label="Название турнира"
         :max-length="MAX_NAME_LENGTH"
-        :autofill="!initial"
+        placeholder="Введите название"
         :generate="generate"
         generate-label="Придумать название"
       />

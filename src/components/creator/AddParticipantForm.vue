@@ -36,7 +36,7 @@ async function submit(event: Event) {
 
 <template>
   <form ref="form" class="grid gap-6" novalidate @submit="submit">
-    <ParticipantNameField label="Имя" :sport="sport" autofill />
+    <ParticipantNameField label="Имя" :sport="sport" />
     <div class="grid gap-2">
       <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
       <Button type="submit" size="lg" :disabled="isSubmitting">Добавить</Button>

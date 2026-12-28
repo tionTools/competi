@@ -26,7 +26,7 @@ type Refusal = 'closed' | 'full'
 const lookup = ref<'pending' | 'found' | 'not-found' | Refusal | 'failed'>('pending')
 
 const { handleSubmit, isSubmitting } = useForm({
-  initialValues: { name: '' },
+  initialValues: { name: participantStore.savedName },
 })
 
 const refusals = computed<Record<Refusal, { title: string; notice: string; text: string }>>(() => ({
@@ -112,9 +112,8 @@ load()
       <ParticipantNameField
         v-else-if="found"
         label="Ваше имя в игре"
-        hint="Введите своё имя или нажмите на кубик, чтобы выбрать другое."
+        hint="Введите своё имя или нажмите на кубик, чтобы придумать его."
         :sport="found.sport"
-        autofill
       />
 
       <template v-if="lookup === 'found'" #warning>

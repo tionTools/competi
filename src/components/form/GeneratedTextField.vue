@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFieldValue, useIsSubmitting, useSetFieldValue } from 'vee-validate'
-import { onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import DiceIcon from '@/components/icons/DiceIcon.vue'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/lib/toasts'
@@ -8,8 +8,7 @@ import TextField from './TextField.vue'
 
 /**
  * An optional text field with a button that makes up a value.
- * A new `generate` replaces the value unless the user typed their own or cleared it. Other attributes go to the
- * input.
+ * A new `generate` replaces a value it made up, never one the user typed. Other attributes go to the input.
  */
 const props = defineProps<{
   name: string
@@ -18,8 +17,6 @@ const props = defineProps<{
   hint?: string
   generate: (current: string) => Promise<string>
   generateLabel: string
-  /** Start with a made-up value. */
-  autofill?: boolean
 }>()
 
 const value = useFieldValue<string>(() => props.name)
@@ -46,13 +43,10 @@ async function regenerate() {
   if (!(await fill())) toast.error("Couldn't load the list. Check your connection.")
 }
 
-onMounted(() => {
-  if (props.autofill) fill()
-})
 watch(
   () => props.generate,
   () => {
-    if ((value.value ?? '') === generated.value) fill()
+    if (generated.value && value.value === generated.value) fill()
   },
 )
 </script>

@@ -25,6 +25,8 @@ export const useCreatorStore = defineStore('creator', () => {
   const competition = ref<Competition | null>(null)
   /** Of this device, not of the competition. */
   const isJoinSoundOn = useLocalStorage('creator-join-sound', true)
+  /** The last competition's name: the next one starts with it. */
+  const savedName = useLocalStorage('creator-name', '')
   const isFinished = ref(false)
   const isRestoring = computed(() => !!credentials.value && !competition.value)
 
@@ -55,12 +57,14 @@ export const useCreatorStore = defineStore('creator', () => {
     const created = await socketStore.request().emitWithAck('creator:create', input)
     credentials.value = created.credentials
     competition.value = created.competition
+    savedName.value = input.name
     isFinished.value = false
   }
 
   /** Rejects when the server doesn't answer in time. */
   async function updateSettings(settings: CompetitionSettings) {
     await socketStore.request().emitWithAck('creator:update-settings', settings)
+    savedName.value = settings.name
   }
 
   /** Rejects when the server refuses or doesn't answer in time. */
@@ -138,6 +142,7 @@ export const useCreatorStore = defineStore('creator', () => {
   return {
     competition,
     isJoinSoundOn,
+    savedName,
     isFinished,
     isRestoring,
     open,

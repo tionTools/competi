@@ -5,7 +5,7 @@ import type { Sport } from '@/types/shared/competition'
 import { MAX_PARTICIPANT_NAME_LENGTH } from '@/types/participant'
 import { generateName } from '@/sports/generateName'
 
-const props = defineProps<{ label: string; sport: Sport; hint?: string; autofill?: boolean }>()
+const props = defineProps<{ label: string; sport: Sport; hint?: string }>()
 
 const generate = computed(() => {
   const { sport } = props
@@ -19,7 +19,7 @@ const generate = computed(() => {
     :label="label"
     :hint="hint"
     :max-length="MAX_PARTICIPANT_NAME_LENGTH"
-    :autofill="autofill"
+    placeholder="Введите имя"
     :generate="generate"
     generate-label="Придумать имя"
   >
