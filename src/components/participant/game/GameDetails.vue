@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FileDown } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { GAME_FORMATS } from '@/components/common/gameFormats'
 import { gameProgress } from '@/components/common/gameProgress'
@@ -6,7 +7,6 @@ import { scoreLabel } from '@/components/common/labels'
 import { PLACE_ICONS, PLACE_LABELS } from '@/components/common/sports'
 import BookIcon from '@/components/icons/BookIcon.vue'
 import ChevronIcon from '@/components/icons/ChevronIcon.vue'
-import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import {
   Accordion,
   AccordionContent,
@@ -93,7 +93,7 @@ const status = computed(() => {
         aria-label="Сохранить результаты в PDF"
         @click="$emit('save')"
       >
-        <DownloadIcon class="size-5" />
+        <FileDown class="size-5" />
         PDF
       </Button>
     </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download } from '@lucide/vue'
+import { FileDown } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { usePrint } from '@/composables/usePrint'
@@ -39,6 +39,7 @@ function openMatch({ side, opponent }: SideMatch) {
 }
 
 const save = () => print(props.game.id, `${props.competitionName} – ${props.label}`)
+defineExpose({ save })
 </script>
 
 <template>
@@ -52,7 +53,7 @@ const save = () => print(props.game.id, `${props.competitionName} – ${props.la
           aria-label="Сохранить результаты в PDF"
           @click="save"
         >
-          <Download />
+          <FileDown />
         </Button>
       </slot>
     </template>

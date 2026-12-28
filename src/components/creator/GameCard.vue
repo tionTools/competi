@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Download, EllipsisVertical, Trash2, UserRoundPlus } from '@lucide/vue'
-import { ref } from 'vue'
+import { EllipsisVertical, FileDown, Trash2, UserRoundPlus } from '@lucide/vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
+import { gameProgress } from '@/components/common/gameProgress'
 import GameSummary from '@/components/common/GameSummary.vue'
 import { competitionLabel } from '@/components/common/labels'
 import StickyAction from '@/components/common/StickyAction.vue'
@@ -17,6 +18,8 @@ import { PLACE_ICONS, PLACE_LABELS } from '@/components/common/sports'
 const props = defineProps<{ game: Game; label: string; competition: Competition }>()
 
 const creatorStore = useCreatorStore()
+const summary = useTemplateRef('summary')
+const isOver = computed(() => gameProgress(props.game).isOver)
 const isAdding = ref(false)
 const isChoosingTables = ref(false)
 const isRemoving = ref(false)
@@ -28,7 +31,7 @@ const actions = (save: () => void): MenuAction[] => [
     icon: PLACE_ICONS[props.competition.sport],
     run: () => (isChoosingTables.value = true),
   },
-  { label: 'Сохранить в PDF', icon: Download, run: save },
+  { label: 'Сохранить в PDF', icon: FileDown, run: save },
   {
     label: 'Удалить игру',
     icon: Trash2,
@@ -41,6 +44,7 @@ const actions = (save: () => void): MenuAction[] => [
 <template>
   <div class="flex min-w-0 flex-1 flex-col gap-5">
     <GameSummary
+      ref="summary"
       :competition-name="competitionLabel(competition)"
       :game="game"
       :label="label"
@@ -64,6 +68,11 @@ const actions = (save: () => void): MenuAction[] => [
 
     <StickyAction v-if="!game.isStarted" class="mt-auto">
       <Button type="button" size="lg" @click="creatorStore.startGame(game.id)">Начать игру</Button>
+    </StickyAction>
+    <StickyAction v-else-if="isOver" class="mt-auto">
+      <Button type="button" size="lg" variant="outline" class="px-4" @click="summary?.save()">
+        Сохранить в PDF
+      </Button>
     </StickyAction>
 
     <GameAdditionDialog v-model:open="isAdding" :game="game" :competition="competition" />
