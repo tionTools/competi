@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { BellRing } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { scoreLabel } from '@/components/common/labels'
+import BellIcon from '@/components/icons/BellIcon.vue'
+import CheckIcon from '@/components/icons/CheckIcon.vue'
+import ClockIcon from '@/components/icons/ClockIcon.vue'
+import ConflictIcon from '@/components/icons/ConflictIcon.vue'
+import LiveIcon from '@/components/icons/LiveIcon.vue'
 import { Button } from '@/components/ui/button'
 import type { Match, Participant } from '@/types/shared/competition'
+import { matchState, type MatchState } from './matchState'
 
 const props = defineProps<{
   match: Match
@@ -17,59 +22,93 @@ const props = defineProps<{
 }>()
 defineEmits<{ open: []; prepare: [] }>()
 
-const isPlaying = computed(() => props.match.table !== null)
-const state = computed(() => {
-  if (props.match.score) return 'Закончен'
-  if (isPlaying.value) return `${props.placeLabel} ${props.match.table}`
+const STYLES: Record<
+  MatchState,
+  { icon: Component; card: string; header: string; action: string }
+> = {
+  waiting: { icon: ClockIcon, card: 'bg-card', header: 'bg-muted/40', action: '' },
+  preparing: { icon: BellIcon, card: 'bg-card', header: 'bg-accent', action: '' },
+  playing: {
+    icon: LiveIcon,
+    card: 'border-success/50 bg-card',
+    header: 'bg-celebration text-celebration-foreground',
+    action: '',
+  },
+  reported: {
+    icon: LiveIcon,
+    card: 'border-foreground bg-card',
+    header: 'bg-foreground/8',
+    action: 'bg-foreground text-white active:bg-foreground/85',
+  },
+  disputed: {
+    icon: LiveIcon,
+    card: 'border-destructive bg-card',
+    header: 'bg-alert',
+    action: 'border-destructive bg-destructive text-white active:bg-destructive/85',
+  },
+  over: {
+    icon: CheckIcon,
+    card: 'bg-muted/40',
+    header: 'bg-muted text-muted-foreground',
+    action: 'border-input',
+  },
+}
+
+const state = computed(() => matchState(props.match))
+const style = computed(() => STYLES[state.value])
+
+const label = computed(() => {
+  if (state.value === 'over') return 'Закончен'
+  if (props.match.table !== null) return `${props.placeLabel} ${props.match.table}`
   return props.match.isPrepared ? 'Готовятся' : 'Ожидает'
+})
+
+const action = computed(() => {
+  if (state.value === 'over') return 'Изменить счёт'
+  if (state.value === 'disputed') return 'Счёт не совпал'
+  const reported = props.match.reports.find((score) => score)
+  return reported ? `Подтвердить ${scoreLabel(reported)}` : 'Ввести счёт'
 })
 
 /** Someone has to be there to see the warning. */
 const canPrepare = computed(
   () =>
-    !isPlaying.value &&
-    !props.match.score &&
-    !props.match.isPrepared &&
+    state.value === 'waiting' &&
     props.members.flat().some(({ isManual, hasLeft }) => !isManual && !hasLeft),
 )
-
-const isDisputed = computed(() => props.match.reports.every((score) => score))
-const action = computed(() => {
-  if (props.match.score) return 'Изменить счёт'
-  if (isDisputed.value) return 'Счёт не совпал'
-  const reported = props.match.reports.find((score) => score)
-  return reported ? `Подтвердить ${scoreLabel(reported)}` : 'Ввести счёт'
-})
-const isReported = computed(() => props.match.reports.some((score) => score))
 </script>
 
 <template>
   <div
-    class="relative isolate divide-y rounded-md border text-left font-medium has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-    :class="{
-      'border-success bg-success/10': isPlaying,
-      'bg-muted text-muted-foreground': match.score,
-    }"
+    class="relative isolate divide-y overflow-hidden rounded-xl border"
+    :class="isStarted ? style.card : 'bg-card'"
   >
-    <div v-if="isStarted" class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-      <span :class="isPlaying ? 'font-semibold' : 'font-normal text-muted-foreground'">
-        {{ state }}
+    <div
+      v-if="isStarted"
+      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5 pr-2 pl-3"
+      :class="style.header"
+    >
+      <span class="flex min-h-9 items-center gap-2 font-bold whitespace-nowrap">
+        <component :is="style.icon" class="size-5 shrink-0" />
+        {{ label }}
       </span>
-      <button
+      <Button
         type="button"
-        class="underline underline-offset-4 outline-none after:absolute after:inset-0"
-        :class="{
-          'font-normal text-muted-foreground': !isReported,
-          'font-semibold': isReported,
-          'text-destructive': isDisputed,
-        }"
+        variant="outline"
+        class="ml-auto px-2.5 text-[0.9375rem] text-foreground after:absolute after:inset-0"
+        :class="style.action"
         @click="$emit('open')"
       >
+        <ConflictIcon v-if="state === 'disputed'" class="size-4.5" />
         {{ action }}
-      </button>
+      </Button>
     </div>
-    <div v-for="(side, index) in match.sides" :key="side" class="flex items-center gap-3 px-3 py-2">
-      <span class="min-w-4 text-center font-normal text-muted-foreground tabular-nums">
+    <div
+      v-for="(side, index) in match.sides"
+      :key="side"
+      class="flex min-h-10 items-center gap-2 py-1.5 pr-3 pl-2"
+    >
+      <span class="w-6 shrink-0 text-center text-[0.9375rem] text-muted-foreground tabular-nums">
         {{ side + 1 }}
       </span>
       <span class="grid min-w-0 flex-1 gap-1">
@@ -77,23 +116,22 @@ const isReported = computed(() => props.match.reports.some((score) => score))
           v-for="participant in members[index]"
           :key="participant.number"
           :participant="participant"
-          size="sm"
+          class="font-bold"
         />
       </span>
-      <span v-if="match.score" class="text-base font-semibold text-foreground tabular-nums">
+      <span v-if="match.score" class="min-w-6 text-right text-xl font-bold tabular-nums">
         {{ match.score[index] }}
       </span>
     </div>
-    <div v-if="isStarted && canPrepare" class="p-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="relative z-10 w-full"
-        @click="$emit('prepare')"
-      >
-        <BellRing /> Подготовка
-      </Button>
-    </div>
+    <Button
+      v-if="isStarted && canPrepare"
+      type="button"
+      variant="ghost"
+      class="relative z-10 w-full rounded-none text-[0.9375rem] -outline-offset-3"
+      @click="$emit('prepare')"
+    >
+      <BellIcon class="size-5" />
+      Подготовка
+    </Button>
   </div>
 </template>

@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import ScoreDialog from '@/components/common/ScoreDialog.vue'
 import { scoreLabel } from '@/components/common/labels'
+import ChevronIcon from '@/components/icons/ChevronIcon.vue'
+import RestIcon from '@/components/icons/RestIcon.vue'
 import {
   Accordion,
   AccordionContent,
@@ -84,18 +86,23 @@ function openScore(match: Match) {
 </script>
 
 <template>
-  <Accordion v-model="openRounds" type="multiple" class="rounded-md border px-3">
+  <Accordion v-model="openRounds" type="multiple">
     <AccordionItem v-for="(round, index) in rounds" :key="index" :value="String(index)">
-      <AccordionTrigger class="text-base hover:no-underline">
-        <span class="flex min-w-0 gap-3">
-          <span class="shrink-0">{{ index + 1 }} раунд</span>
-          <span class="flex min-w-0 flex-wrap gap-1.5">
+      <AccordionTrigger
+        class="min-h-14.5 items-center gap-2 py-3 text-[1.0625rem] hover:no-underline"
+      >
+        <span class="flex min-w-0 items-center gap-2.5 max-[23rem]:gap-1.5">
+          <span class="shrink-0 font-bold">{{ index + 1 }} раунд</span>
+          <span class="flex min-w-0 flex-wrap gap-1">
             <MatchBadge v-for="match in round.matches" :key="match.id" :match="match" />
           </span>
         </span>
+        <template #icon>
+          <ChevronIcon class="size-5 shrink-0 transition-transform duration-200" />
+        </template>
       </AccordionTrigger>
-      <AccordionContent class="grid gap-3">
-        <ul class="grid gap-3">
+      <AccordionContent class="grid gap-2.5">
+        <ul class="grid gap-2.5">
           <li v-for="match in round.matches" :key="match.id">
             <MatchCard
               :match="match"
@@ -107,14 +114,22 @@ function openScore(match: Match) {
             />
           </li>
         </ul>
-        <div v-for="side in round.resting" :key="side.join()" class="flex gap-2">
-          <span class="text-muted-foreground">Отдыхает:</span>
+        <div
+          v-for="side in round.resting"
+          :key="side.join()"
+          class="flex items-start gap-2 text-[0.9375rem]"
+        >
+          <span class="flex min-h-6.5 shrink-0 items-center gap-1.5 text-muted-foreground">
+            <RestIcon class="size-5" />
+            Отдыхает
+          </span>
           <span class="grid min-w-0 gap-1">
             <ParticipantName
               v-for="participant in members(side)"
               :key="participant.number"
               :participant="participant"
-              size="sm"
+              is-whole
+              class="font-bold"
             />
           </span>
         </div>
