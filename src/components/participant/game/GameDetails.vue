@@ -22,6 +22,7 @@ const RULES = 'rules'
 /** More tables than this are folded. */
 const SHOWN_TABLES = 3
 
+// In the line of facts each has its divider on the left; the one that starts a line is clipped away.
 const props = defineProps<{ game: Game; sport: Sport }>()
 defineEmits<{ save: [] }>()
 
@@ -71,20 +72,27 @@ const status = computed(() => {
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <h2 class="heading text-[1.625rem]">{{ GAME_FORMATS[game.format].description }} игра</h2>
-        <p class="mt-1.5 flex items-start gap-1.5 text-muted-foreground">
-          <component :is="PLACE_ICONS[sport]" class="mt-0.5 size-5 shrink-0" />
-          <span>
-            {{ tables }}
-            <button
-              v-if="hiddenCount > 0"
-              type="button"
-              class="relative font-bold whitespace-nowrap text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-2.5"
-              @click="areTablesShown = true"
-            >
-              ещё {{ hiddenCount }}
-            </button>
-          </span>
-        </p>
+        <div class="mt-1.5 overflow-x-clip text-muted-foreground">
+          <div class="ml-[-11px] flex flex-wrap gap-y-1 *:border-l *:border-input/50 *:px-2.5">
+            <p class="flex items-start gap-1.5">
+              <component :is="PLACE_ICONS[sport]" class="mt-0.5 size-5 shrink-0" />
+              <span>
+                {{ tables }}
+                <button
+                  v-if="hiddenCount > 0"
+                  type="button"
+                  class="relative font-bold whitespace-nowrap text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-2.5"
+                  @click="areTablesShown = true"
+                >
+                  ещё {{ hiddenCount }}
+                </button>
+              </span>
+            </p>
+            <p class="pr-0!">
+              {{ plural(game.sides.flat().length, ['участник', 'участника', 'участников']) }}
+            </p>
+          </div>
+        </div>
       </div>
       <Button
         type="button"
