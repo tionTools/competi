@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PLACE_LABELS } from '@/components/common/sports'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import PlayerName from './PlayerName.vue'
 import { matchGridOf, outcomeOf, type SideMatch } from './sideMatches'
+import { PLACE_LABELS } from './sports'
 
 const props = defineProps<{
   label: string
@@ -13,6 +13,8 @@ const props = defineProps<{
   /** The side of whoever is looking. */
   ownSide?: number
   isPair: boolean
+  /** Only for the creator. */
+  hasStatuses?: boolean
   membersOf: (side: number) => Participant[]
 }>()
 defineEmits<{ open: [match: SideMatch] }>()
@@ -82,7 +84,12 @@ const rows = computed(() =>
           </td>
           <th scope="row" class="px-3 py-2 text-left">
             <span class="grid gap-1.5">
-              <PlayerName v-for="player in membersOf(side)" :key="player.number" :player="player" />
+              <PlayerName
+                v-for="player in membersOf(side)"
+                :key="player.number"
+                :player="player"
+                :has-status="hasStatuses"
+              />
             </span>
           </th>
           <td

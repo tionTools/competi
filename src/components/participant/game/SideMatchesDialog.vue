@@ -9,8 +9,8 @@ import {
 } from '@/components/ui/dialog'
 import type { Participant, Sport } from '@/types/shared/competition'
 import MatchList from './MatchList.vue'
-import PlayerName from './PlayerName.vue'
-import type { SideMatch } from './sideMatches'
+import PlayerName from '@/components/common/PlayerName.vue'
+import type { SideMatch } from '@/components/common/sideMatches'
 import { pointsLabel, type Standing } from './standings'
 
 const props = defineProps<{

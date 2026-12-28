@@ -4,8 +4,8 @@ import { PLACE_LABELS } from '@/components/common/sports'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import type { Participant, Sport } from '@/types/shared/competition'
-import PlayerName from './PlayerName.vue'
-import { outcomeOf, type SideMatch } from './sideMatches'
+import PlayerName from '@/components/common/PlayerName.vue'
+import { outcomeOf, type SideMatch } from '@/components/common/sideMatches'
 import type { Standing } from './standings'
 
 const props = defineProps<{

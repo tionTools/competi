@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Download } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { usePrint } from '@/composables/usePrint'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import GameInfo from './GameInfo.vue'
 import GameSheet from './GameSheet.vue'
-import GameTable from './GameTable.vue'
+import MatchDialog from './MatchDialog.vue'
+import ResultsTable from './ResultsTable.vue'
+import { matchGridOf, type SideMatch } from './sideMatches'
 
 const props = defineProps<{
   competitionName: string
@@ -16,6 +19,24 @@ const props = defineProps<{
 }>()
 
 const { printedId, print } = usePrint()
+
+const isPair = computed(() => props.game.format === '2x2')
+const byNumber = computed(() => new Map(props.participants.map((p) => [p.number, p])))
+const membersOf = (side: number) =>
+  props.game.sides[side]?.flatMap((number) => byNumber.value.get(number) ?? []) ?? []
+
+/** Kept while its dialog closes. */
+const openedPair = ref<Pick<SideMatch, 'side' | 'opponent'>>()
+const isMatchOpen = ref(false)
+const openedMatch = computed(() => {
+  const pair = openedPair.value
+  return pair && matchGridOf(props.game)[pair.side]?.get(pair.opponent)
+})
+
+function openMatch({ side, opponent }: SideMatch) {
+  openedPair.value = { side, opponent }
+  isMatchOpen.value = true
+}
 
 const save = () => print(props.game.id, `${props.competitionName} – ${props.label}`)
 </script>
@@ -37,11 +58,23 @@ const save = () => print(props.game.id, `${props.competitionName} – ${props.la
     </template>
   </GameInfo>
 
-  <GameTable
+  <ResultsTable
     :label="`Таблица: ${label}`"
-    :side-label="game.format === '2x2' ? 'Пара' : 'Участник'"
     :game="game"
-    :participants="participants"
+    :sport="sport"
+    :is-pair="isPair"
+    has-statuses
+    :members-of="membersOf"
+    @open="openMatch"
+  />
+  <MatchDialog
+    v-if="openedMatch"
+    v-model:open="isMatchOpen"
+    :match="openedMatch"
+    :sport="sport"
+    :is-pair="isPair"
+    has-statuses
+    :members-of="membersOf"
   />
 
   <GameSheet

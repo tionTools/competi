@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import NextIcon from '@/components/icons/NextIcon.vue'
 import type { Participant } from '@/types/shared/competition'
-import OwnMark from './OwnMark.vue'
-import PlayerName from './PlayerName.vue'
+import OwnMark from '@/components/common/OwnMark.vue'
+import PlayerName from '@/components/common/PlayerName.vue'
 import type { Standing } from './standings'
 
 defineProps<{

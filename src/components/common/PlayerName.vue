@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { participantName } from '@/components/common/labels'
-import { participantColor } from '@/components/common/participantColor'
 import { Badge } from '@/components/ui/badge'
 import type { Participant } from '@/types/shared/competition'
+import { participantName } from './labels'
+import { participantColor } from './participantColor'
+import ParticipantStatus from './ParticipantStatus.vue'
 
-/** For the participant's page: whether someone is online or was added by hand is only the creator's concern. */
-defineProps<{ player: Participant }>()
+defineProps<{
+  player: Participant
+  /** Only for the creator: participants never see whether someone is online or was added by hand. */
+  hasStatus?: boolean
+}>()
 </script>
 
 <template>
   <span class="flex min-w-0 items-center gap-2 text-left leading-tight font-bold">
+    <ParticipantStatus
+      v-if="hasStatus && !player.hasLeft"
+      :presence="player.presence"
+      class="size-4.5"
+    />
     <Badge :color="participantColor(player.number)" class="size-7.75 text-[0.9375rem] font-bold">
       {{ player.number }}
     </Badge>

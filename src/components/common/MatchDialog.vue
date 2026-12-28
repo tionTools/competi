@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PLACE_LABELS } from '@/components/common/sports'
 import {
   Dialog,
   DialogContent,
@@ -12,6 +11,7 @@ import type { Participant, Sport } from '@/types/shared/competition'
 import OwnMark from './OwnMark.vue'
 import PlayerName from './PlayerName.vue'
 import type { SideMatch } from './sideMatches'
+import { PLACE_LABELS } from './sports'
 
 const props = defineProps<{
   match: SideMatch
@@ -19,6 +19,8 @@ const props = defineProps<{
   ownSide?: number
   sport: Sport
   isPair: boolean
+  /** Only for the creator, who isn't on either side: the title is always the same. */
+  hasStatuses?: boolean
   membersOf: (side: number) => Participant[]
 }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -35,6 +37,7 @@ const sides = computed(() => {
 
 const title = computed(() => {
   const { table, score, isForfeit } = props.match
+  if (props.hasStatuses) return 'Счёт матча'
   if (table !== null) return `${PLACE_LABELS[props.sport].one} ${table}`
   if (!score) return 'Матч впереди'
   if (isForfeit) return 'Без игры'
@@ -45,7 +48,11 @@ const title = computed(() => {
 })
 const text = computed(() => {
   const { table, score, isForfeit } = props.match
-  if (table !== null) return 'Матч идёт.'
+  if (table !== null) {
+    return props.hasStatuses
+      ? `${PLACE_LABELS[props.sport].one} ${table}. Матч идёт.`
+      : 'Матч идёт.'
+  }
   if (!score) return 'Эти соперники ещё не играли.'
   if (!isForfeit) return ''
   if (score[0] === score[1]) return 'Обе стороны выбыли, победителя нет.'
@@ -72,7 +79,12 @@ const text = computed(() => {
           <div class="min-w-0">
             <OwnMark v-if="side === ownSide" :is-pair="isPair" class="mb-1.5" />
             <div class="grid gap-2">
-              <PlayerName v-for="player in membersOf(side)" :key="player.number" :player="player" />
+              <PlayerName
+                v-for="player in membersOf(side)"
+                :key="player.number"
+                :player="player"
+                :has-status="hasStatuses"
+              />
             </div>
           </div>
           <span

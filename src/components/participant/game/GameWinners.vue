@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import cup from '@/assets/player/cup.svg'
 import type { Participant } from '@/types/shared/competition'
-import OwnMark from './OwnMark.vue'
-import PlayerName from './PlayerName.vue'
+import OwnMark from '@/components/common/OwnMark.vue'
+import PlayerName from '@/components/common/PlayerName.vue'
 import { pointsLabel, type Standing } from './standings'
 
 const props = defineProps<{
