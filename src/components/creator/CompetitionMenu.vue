@@ -8,6 +8,8 @@ import FlagIcon from '@/components/icons/FlagIcon.vue'
 import LockIcon from '@/components/icons/LockIcon.vue'
 import SettingsIcon from '@/components/icons/SettingsIcon.vue'
 import UnlockIcon from '@/components/icons/UnlockIcon.vue'
+import ReceiptIcon from '@/components/split-bill/ReceiptIcon.vue'
+import SplitBillDialog from '@/components/split-bill/SplitBillDialog.vue'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { canInstall, install } from '@/lib/install'
@@ -21,6 +23,7 @@ const props = defineProps<{ competition: Competition; isFull: boolean }>()
 const creatorStore = useCreatorStore()
 const isAdding = ref(false)
 const isEditing = ref(false)
+const isSplittingBill = ref(false)
 const isFinishing = ref(false)
 
 const actions = computed<MenuAction[]>(() => [
@@ -31,6 +34,7 @@ const actions = computed<MenuAction[]>(() => [
     run: () => (isAdding.value = true),
   },
   { label: 'Настройки', icon: SettingsIcon, run: () => (isEditing.value = true) },
+  { label: 'Разделить счёт', icon: ReceiptIcon, run: () => (isSplittingBill.value = true) },
   props.competition.isJoinClosed
     ? {
         label: 'Открыть приём участников',
@@ -65,6 +69,7 @@ const actions = computed<MenuAction[]>(() => [
   </ActionsMenu>
   <AddParticipantDialog v-model:open="isAdding" :sport="competition.sport" />
   <SettingsDialog v-model:open="isEditing" :competition="competition" />
+  <SplitBillDialog v-model:open="isSplittingBill" :competition="competition" />
   <ConfirmDialog
     v-model:open="isFinishing"
     title="Завершить турнир?"
