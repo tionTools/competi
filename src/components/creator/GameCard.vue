@@ -39,7 +39,7 @@ const actions = (save: () => void): MenuAction[] => [
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col gap-8">
+  <div class="flex min-w-0 flex-1 flex-col gap-5">
     <GameSummary
       :competition-name="competitionLabel(competition)"
       :game="game"

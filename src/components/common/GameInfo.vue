@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Trophy } from '@lucide/vue'
 import { computed } from 'vue'
+import BookIcon from '@/components/icons/BookIcon.vue'
+import TrophyIcon from '@/components/icons/TrophyIcon.vue'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import { GAME_FORMATS } from './gameFormats'
@@ -12,6 +13,11 @@ const props = defineProps<{ game: Game; sport: Sport; participants: Participant[
 
 const rules = useSportRules()
 const series = computed(() => rules.series[props.game.series])
+const tables = computed(() => {
+  const { one, many } = PLACE_LABELS[props.sport]
+  const { tables } = props.game
+  return `${tables.length > 1 ? many : one} ${tables.join(', ')}`
+})
 const progress = computed(() => gameProgress(props.game))
 const winners = computed(() =>
   progress.value.winners.map((side) =>
@@ -21,54 +27,61 @@ const winners = computed(() =>
 </script>
 
 <template>
-  <section class="grid gap-4 rounded-xl border p-4">
+  <section class="rounded-xl border bg-card p-4">
     <div class="flex items-start justify-between gap-2">
-      <div class="grid gap-1 pt-1">
-        <h2 class="text-lg font-semibold">{{ GAME_FORMATS[game.format].description }} игра</h2>
-        <p class="text-sm text-muted-foreground">
-          {{ PLACE_LABELS[sport].many }}: {{ game.tables.join(', ') }}
-        </p>
+      <div class="min-w-0">
+        <h2 class="text-[1.1875rem]/snug font-bold">
+          {{ GAME_FORMATS[game.format].description }} игра
+        </h2>
+        <p class="mt-0.5 text-[0.9375rem]/snug text-muted-foreground">{{ tables }}</p>
       </div>
-      <div class="flex shrink-0 items-center gap-1">
+      <div class="-my-1.5 -mr-2 flex shrink-0 items-center gap-1">
         <slot name="actions" />
       </div>
     </div>
 
-    <div class="grid gap-1 text-sm">
-      <h3 class="font-medium">{{ series?.label }}</h3>
-      <p class="text-muted-foreground">{{ series?.description }}</p>
+    <div class="mt-3 border-t pt-3 text-[0.9375rem]/snug">
+      <h3 class="flex items-center gap-2 text-base font-bold">
+        <BookIcon class="size-5 shrink-0" />
+        {{ series?.label }}
+      </h3>
+      <p class="mt-1 text-muted-foreground">{{ series?.description }}</p>
     </div>
 
-    <div v-if="progress.isOver" class="grid gap-2 rounded-lg bg-success/10 p-3">
-      <h3 class="flex items-center gap-2 text-sm font-medium">
-        <Trophy class="size-4 shrink-0 text-success" />
+    <div
+      v-if="progress.isOver"
+      class="-mx-1 mt-3.5 -mb-1 rounded-lg bg-celebration p-3 text-[0.9375rem]"
+    >
+      <h3 class="flex items-center gap-2 text-base font-bold text-celebration-foreground">
+        <TrophyIcon class="size-5 shrink-0" />
         {{ winners.flat().length > 1 ? 'Победители' : 'Победитель' }}
       </h3>
-      <ul class="grid gap-3">
-        <li v-for="(side, index) in winners" :key="index" class="grid gap-1">
+      <ul class="mt-2.5 grid gap-3">
+        <li v-for="(side, index) in winners" :key="index" class="grid gap-1.5">
           <ParticipantName
             v-for="participant in side"
             :key="participant.number"
             :participant="participant"
-            class="font-semibold"
+            is-whole
+            class="font-bold"
           />
         </li>
       </ul>
-      <p class="text-sm text-muted-foreground">Сыграно матчей: {{ progress.total }}</p>
+      <p class="mt-2.5 text-celebration-foreground">Сыграно матчей: {{ progress.total }}</p>
     </div>
-    <div v-else-if="game.isStarted" class="grid gap-2 text-sm">
-      <div class="flex justify-between gap-2">
-        <span>Сыграно {{ progress.played }} из {{ progress.total }}</span>
-        <span class="text-muted-foreground"> Осталось {{ progress.total - progress.played }} </span>
+    <div v-else-if="game.isStarted" class="mt-3.5 text-[0.9375rem]">
+      <div class="flex flex-wrap justify-between gap-x-2">
+        <span class="font-bold">Сыграно {{ progress.played }} из {{ progress.total }}</span>
+        <span class="text-muted-foreground">Осталось {{ progress.total - progress.played }}</span>
       </div>
-      <div aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-muted">
+      <div aria-hidden="true" class="mt-2 h-2 overflow-hidden rounded-full bg-muted">
         <div
-          class="h-full rounded-full bg-success transition-[width]"
+          class="h-full rounded-full bg-done motion-safe:transition-[width]"
           :style="{ width: `${(progress.played / progress.total) * 100}%` }"
         />
       </div>
     </div>
-    <p v-else class="text-sm text-muted-foreground">
+    <p v-else class="mt-3.5 text-[0.9375rem] text-muted-foreground">
       Игра ещё не началась. Матчей: {{ progress.total }}
     </p>
   </section>
