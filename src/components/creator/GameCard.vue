@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
 import GameSummary from '@/components/common/GameSummary.vue'
 import { competitionLabel } from '@/components/common/labels'
+import StickyAction from '@/components/common/StickyAction.vue'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useCreatorStore } from '@/stores/creator'
@@ -38,7 +39,7 @@ const actions = (save: () => void): MenuAction[] => [
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-8">
+  <div class="flex min-w-0 flex-1 flex-col gap-8">
     <GameSummary
       :competition-name="competitionLabel(competition)"
       :game="game"
@@ -55,15 +56,15 @@ const actions = (save: () => void): MenuAction[] => [
       </template>
     </GameSummary>
 
-    <Button v-if="!game.isStarted" type="button" size="lg" @click="creatorStore.startGame(game.id)">
-      Начать игру
-    </Button>
-
     <GameRounds
       :game="game"
       :participants="competition.participants"
       :place-label="PLACE_LABELS[competition.sport].one"
     />
+
+    <StickyAction v-if="!game.isStarted" class="mt-auto">
+      <Button type="button" size="lg" @click="creatorStore.startGame(game.id)">Начать игру</Button>
+    </StickyAction>
 
     <GameAdditionDialog v-model:open="isAdding" :game="game" :competition="competition" />
     <GameTablesDialog v-model:open="isChoosingTables" :game="game" :competition="competition" />

@@ -2,6 +2,7 @@
 import { Plus } from '@lucide/vue'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
+import StickyAction from '@/components/common/StickyAction.vue'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Competition } from '@/types/shared/competition'
@@ -38,7 +39,7 @@ watch(tab, async () => {
 </script>
 
 <template>
-  <div ref="root" class="grid grid-cols-[minmax(0,1fr)] gap-6">
+  <div ref="root" class="flex min-w-0 flex-1 flex-col gap-6">
     <div class="flex items-start justify-between gap-2">
       <CompetitionHeader
         :name="competition.name"
@@ -51,7 +52,7 @@ watch(tab, async () => {
       <CompetitionMenu :competition="competition" />
     </div>
 
-    <Tabs v-model="tab" :unmount-on-hide="false" class="gap-8">
+    <Tabs v-model="tab" :unmount-on-hide="false" class="flex-1 gap-8">
       <TabsList>
         <TabsTrigger :value="PARTICIPANTS_TAB">
           Участники
@@ -63,7 +64,7 @@ watch(tab, async () => {
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent :value="PARTICIPANTS_TAB" class="grid grid-cols-[minmax(0,1fr)] gap-8">
+      <TabsContent :value="PARTICIPANTS_TAB" class="flex min-w-0 flex-col gap-8">
         <LimitAlert :count="competition.participants.length" :max="competition.maxParticipants" />
         <InviteCard :number="competition.number" :is-join-closed="competition.isJoinClosed" />
 
@@ -74,7 +75,7 @@ watch(tab, async () => {
           :games="competition.games"
         />
 
-        <div class="grid gap-2">
+        <StickyAction class="mt-auto">
           <Button type="button" size="lg" :disabled="!canCreateGame" @click="isCreatingGame = true">
             <Plus />
             Новая игра
@@ -82,10 +83,15 @@ watch(tab, async () => {
           <p v-if="!canCreateGame" class="text-center text-sm text-muted-foreground">
             Нужны хотя бы два подтверждённых участника
           </p>
-        </div>
+        </StickyAction>
       </TabsContent>
 
-      <TabsContent v-for="game in competition.games" :key="game.id" :value="game.id">
+      <TabsContent
+        v-for="game in competition.games"
+        :key="game.id"
+        :value="game.id"
+        class="flex min-w-0 flex-col"
+      >
         <GameCard :game="game" :label="labels.get(game.id) ?? ''" :competition="competition" />
       </TabsContent>
     </Tabs>

@@ -344,8 +344,8 @@
     @apply border-border outline-ring/50;
   }
   /* A focused field must not stop under the button that stays at the bottom. */
-  html:has([data-sticky-action]) {
-    scroll-padding-bottom: 7rem;
+  html:has([data-sticky-action]:not([hidden] *)) {
+    scroll-padding-bottom: 9rem;
   }
   body {
     @apply bg-background text-foreground;

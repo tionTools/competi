@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StickyAction from '@/components/common/StickyAction.vue'
+
 /**
  * The places of a form's parts, the same in every form. On a page the action stays at the bottom of the screen while
  * the rest scrolls; without `isPage`, in a dialog, it just comes last.
@@ -11,17 +13,9 @@ defineProps<{ isPage?: boolean }>()
     <slot name="header" />
     <div class="grid grid-cols-[minmax(0,1fr)] gap-6"><slot /></div>
     <div v-if="$slots.warning" class="mt-auto"><slot name="warning" /></div>
-    <div
-      class="grid gap-2"
-      :class="
-        isPage && [
-          'sticky bottom-0 z-1 -mb-6 bg-background pt-2 pb-6',
-          !$slots.warning && 'mt-auto',
-        ]
-      "
-      :data-sticky-action="isPage || undefined"
-    >
+    <StickyAction v-if="isPage" :class="{ 'mt-auto': !$slots.warning }">
       <slot name="action" />
-    </div>
+    </StickyAction>
+    <div v-else class="grid gap-2"><slot name="action" /></div>
   </div>
 </template>
