@@ -41,8 +41,8 @@ const groups = computed(() => [
 
 <template>
   <Tabs v-model="tab" class="gap-3">
-    <div class="flex items-center gap-2">
-      <TabsList variant="line" class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <TabsList variant="line" class="w-auto max-w-full flex-auto">
         <TabsTrigger v-for="group in groups" :key="group.id" :value="group.id">
           {{ group.title }}
           <TabsBadge

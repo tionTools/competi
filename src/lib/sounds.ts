@@ -1,4 +1,4 @@
-export type Sound = 'confirmed' | 'match' | 'prepare' | 'summon' | 'finished'
+export type Sound = 'confirmed' | 'match' | 'prepare' | 'summon' | 'finished' | 'joined'
 
 /** Frequency in hertz, start and length in seconds. */
 type Note = [frequency: number, start: number, length: number]
@@ -34,6 +34,10 @@ const MELODIES: Record<Sound, Note[]> = {
     [698, 0.45, 0.6],
     [880, 1.3, 0.45],
     [698, 1.75, 0.7],
+  ],
+  joined: [
+    [988, 0, 0.12],
+    [1319, 0.1, 0.3],
   ],
 }
 

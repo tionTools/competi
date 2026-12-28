@@ -63,7 +63,7 @@ watch(tab, async () => {
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent :value="PARTICIPANTS_TAB" class="grid gap-8">
+      <TabsContent :value="PARTICIPANTS_TAB" class="grid grid-cols-[minmax(0,1fr)] gap-8">
         <LimitAlert :count="competition.participants.length" :max="competition.maxParticipants" />
         <InviteCard :number="competition.number" :is-join-closed="competition.isJoinClosed" />
 

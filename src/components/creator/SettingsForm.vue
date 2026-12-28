@@ -112,12 +112,12 @@ async function submit(event: Event) {
         generate-label="Придумать название"
       />
 
-      <div class="flex flex-wrap gap-x-4 gap-y-6">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] items-end gap-x-4 gap-y-6">
         <div role="group" :aria-labelledby="tablesLabelId" class="grid content-start gap-2">
-          <span :id="tablesLabelId" class="text-[1.0625rem] leading-none font-bold"
+          <span :id="tablesLabelId" class="text-[1.0625rem]/none font-bold text-balance"
             >Сколько {{ PLACE_LABELS[sport].count }}?</span
           >
-          <div class="flex items-center">
+          <div class="flex max-w-38 items-center">
             <Button
               type="button"
               variant="outline"
@@ -129,7 +129,7 @@ async function submit(event: Event) {
             >
               <MinusIcon class="size-5" />
             </Button>
-            <output class="w-12 text-center text-2xl font-bold tabular-nums">{{
+            <output class="flex-1 text-center text-2xl font-bold tabular-nums">{{
               tableCount
             }}</output>
             <Button
@@ -150,9 +150,10 @@ async function submit(event: Event) {
           name="startTime"
           label="Время начала"
           description="Участники увидят, когда приходить."
-          class="min-w-30 flex-1"
         />
       </div>
+
+      <slot name="more" />
 
       <template v-if="$slots.warning" #warning><slot name="warning" /></template>
       <template #action>

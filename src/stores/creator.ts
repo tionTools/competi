@@ -23,6 +23,8 @@ export const useCreatorStore = defineStore('creator', () => {
     serializer: StorageSerializers.object,
   })
   const competition = ref<Competition | null>(null)
+  /** Of this device, not of the competition. */
+  const isJoinSoundOn = useLocalStorage('creator-join-sound', true)
   const isFinished = ref(false)
   const isRestoring = computed(() => !!credentials.value && !competition.value)
 
@@ -135,6 +137,7 @@ export const useCreatorStore = defineStore('creator', () => {
 
   return {
     competition,
+    isJoinSoundOn,
     isFinished,
     isRestoring,
     open,

@@ -1,17 +1,37 @@
 <script setup lang="ts">
-import { onUnmounted } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { onUnmounted, watch } from 'vue'
+import { toast } from 'vue-sonner'
 import BackHeader from '@/components/common/BackHeader.vue'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
 import WarningDisclosure from '@/components/common/WarningDisclosure.vue'
 import CompetitionOverview from '@/components/creator/CompetitionOverview.vue'
 import SettingsForm from '@/components/creator/SettingsForm.vue'
-import CheckIcon from '@/components/icons/CheckIcon.vue'
+import { playSound, unlockSounds } from '@/lib/sounds'
 import { useCreatorStore } from '@/stores/creator'
 
 const creatorStore = useCreatorStore()
 
 creatorStore.open()
 onUnmounted(() => creatorStore.close())
+useEventListener(window, ['click', 'keydown'], unlockSounds, { capture: true })
+
+watch(
+  () => creatorStore.competition,
+  (current, previous) => {
+    if (!current || !previous || !creatorStore.isJoinSoundOn) return
+    const known = new Set(previous.participants.map(({ number }) => number))
+    const hasNew = current.participants.some((p) => !p.isConfirmed && !known.has(p.number))
+    if (hasNew) playSound('joined')
+  },
+)
+
+watch(
+  () => creatorStore.isFinished,
+  (isFinished) => {
+    if (isFinished) toast.success('Прошлый турнир завершён')
+  },
+)
 </script>
 
 <template>
@@ -33,14 +53,6 @@ onUnmounted(() => creatorStore.close())
   >
     <template #header>
       <BackHeader title="Новый турнир" />
-      <p
-        v-if="creatorStore.isFinished"
-        role="status"
-        class="flex items-center gap-3 rounded-md bg-muted px-4 py-3"
-      >
-        <CheckIcon class="size-5 shrink-0" />
-        Прошлый турнир завершён
-      </p>
     </template>
     <template #warning>
       <WarningDisclosure title="Управление доступно только здесь" is-open>

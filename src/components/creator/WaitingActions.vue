@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CheckCheck, X } from '@lucide/vue'
 import { ref } from 'vue'
+import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useCreatorStore } from '@/stores/creator'
@@ -11,8 +12,15 @@ const props = defineProps<{ participants: Participant[] }>()
 const creatorStore = useCreatorStore()
 const isRejecting = ref(false)
 
-const confirmAll = () => props.participants.forEach(({ number }) => creatorStore.confirm(number))
-const rejectAll = () => props.participants.forEach(({ number }) => creatorStore.remove(number))
+function confirmAll() {
+  props.participants.forEach(({ number }) => creatorStore.confirm(number))
+  toast.success(`Все приняты: ${props.participants.length}`)
+}
+
+function rejectAll() {
+  props.participants.forEach(({ number }) => creatorStore.remove(number))
+  toast.success(`Все отклонены: ${props.participants.length}`)
+}
 </script>
 
 <template>
