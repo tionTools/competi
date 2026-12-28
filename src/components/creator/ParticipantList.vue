@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { participantLabel } from '@/components/common/labels'
 import ParticipantName from '@/components/common/ParticipantName.vue'
-import BellIcon from '@/components/icons/BellIcon.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
@@ -13,6 +12,7 @@ import AddParticipantDialog from './AddParticipantDialog.vue'
 import GameBadges from './GameBadges.vue'
 import { gameNamesBy } from '@/components/common/gameFormats'
 import ParticipantMenu from './ParticipantMenu.vue'
+import ReachBadge from './ReachBadge.vue'
 import WaitingActions from './WaitingActions.vue'
 
 const props = defineProps<{
@@ -90,14 +90,7 @@ const groups = computed(() => [
             </div>
           </div>
           <template v-if="!participant.hasLeft">
-            <span
-              v-if="participant.hasNotifications"
-              role="img"
-              aria-label="Уведомления включены"
-              class="shrink-0 text-muted-foreground"
-            >
-              <BellIcon class="size-4.75" />
-            </span>
+            <ReachBadge :participant="participant" />
             <Button
               v-if="!participant.isConfirmed"
               type="button"

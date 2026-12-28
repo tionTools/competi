@@ -5,6 +5,9 @@ export type Sport = "table-tennis" | "badminton";
 /** `online`: connected, but the page is hidden. `active`: looking at the page. */
 export type Presence = "offline" | "online" | "active";
 
+/** `sent`: the page has not been opened since. `shown`: it is on the page, not closed yet. */
+export type SummonsState = "sent" | "shown";
+
 export interface Participant {
   number: string;
   /** Empty when not given. */
@@ -15,6 +18,8 @@ export interface Participant {
   presence: Presence | null;
   /** Can be reached with a system notification when the page is closed. */
   hasNotifications: boolean;
+  /** Of the creator's message; null when there is none, or it has been read or forgotten. */
+  summonsState: SummonsState | null;
   /** Left while in a game: kept because the game refers to them. */
   hasLeft: boolean;
 }
