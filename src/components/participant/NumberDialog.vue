@@ -29,7 +29,6 @@ const NUMBER_LENGTH = 4
 /** The answer comes at once: without a pause nobody would notice the search. */
 const MIN_SEARCH_MS = 600
 
-const emit = defineEmits<{ entered: [number: string] }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const participantStore = useParticipantStore()
@@ -88,7 +87,6 @@ async function lookUp(entered: string) {
   hasOpenedSocket = false
   await router.push({ name: 'participant', params: { number: entered } })
   open.value = false
-  emit('entered', entered)
 }
 
 // Not the input's `complete` event: it stays silent when one digit of a full number is replaced.

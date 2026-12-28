@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import image from '@/assets/404.webp'
-import HomeIcon from '@/components/icons/HomeIcon.vue'
 import { Button } from '@/components/ui/button'
 </script>
 
@@ -14,10 +13,7 @@ import { Button } from '@/components/ui/button'
       </p>
     </div>
     <Button as-child size="lg" class="self-start">
-      <RouterLink :to="{ name: 'home' }" replace>
-        На главную
-        <HomeIcon data-icon="end" class="size-6" />
-      </RouterLink>
+      <RouterLink :to="{ name: 'home' }" replace> На главную </RouterLink>
     </Button>
   </div>
 </template>
