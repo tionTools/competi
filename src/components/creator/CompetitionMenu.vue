@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
+import LanguageLabel from '@/components/common/LanguageLabel.vue'
 import AddPersonIcon from '@/components/icons/AddPersonIcon.vue'
+import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import FlagIcon from '@/components/icons/FlagIcon.vue'
 import LockIcon from '@/components/icons/LockIcon.vue'
 import SettingsIcon from '@/components/icons/SettingsIcon.vue'
 import UnlockIcon from '@/components/icons/UnlockIcon.vue'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { canInstall, install } from '@/lib/install'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition } from '@/types/shared/competition'
 import AddParticipantDialog from './AddParticipantDialog.vue'
@@ -48,7 +52,17 @@ const actions = computed<MenuAction[]>(() => [
 </script>
 
 <template>
-  <ActionsMenu label="Меню турнира" :actions="actions" />
+  <ActionsMenu label="Меню турнира" :actions="actions">
+    <template #more>
+      <DropdownMenuItem disabled class="data-disabled:opacity-100">
+        <LanguageLabel />
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="canInstall()" @select="install">
+        <DownloadIcon />
+        Установить приложение
+      </DropdownMenuItem>
+    </template>
+  </ActionsMenu>
   <AddParticipantDialog v-model:open="isAdding" :sport="competition.sport" />
   <SettingsDialog v-model:open="isEditing" :competition="competition" />
   <ConfirmDialog

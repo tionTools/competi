@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { BellOff, LogOut, Menu } from '@lucide/vue'
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import LanguageLabel from '@/components/common/LanguageLabel.vue'
 import { participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog.vue'
 import BellIcon from '@/components/icons/BellIcon.vue'
+import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import EditIcon from '@/components/icons/EditIcon.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
+import { canInstall, install } from '@/lib/install'
 import { useNotificationStore } from '@/stores/notifications'
 import { useParticipantStore } from '@/stores/participant'
 import type { Participation } from '@/types/shared/participation'
@@ -105,6 +108,15 @@ function runChosen(event: Event) {
         >
           <component :is="notificationAction.icon" class="size-6 shrink-0" />
           {{ notificationAction.label }}
+        </button>
+      </div>
+      <div class="border-b py-1.5">
+        <p class="flex min-h-14 items-center gap-4 px-1.5 text-lg/tight font-bold">
+          <LanguageLabel class="size-6" />
+        </p>
+        <button v-if="canInstall()" type="button" :class="ITEM" @click="choose(install)">
+          <DownloadIcon class="size-6 shrink-0" />
+          Установить приложение
         </button>
       </div>
       <div class="pt-1.5">

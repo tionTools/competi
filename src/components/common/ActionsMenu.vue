@@ -22,7 +22,11 @@ export interface MenuAction {
 
 /** Without an `icon` it is the page's own menu. */
 defineProps<{ label: string; actions: MenuAction[]; icon?: Component }>()
-defineSlots<{ header?(): unknown }>()
+defineSlots<{
+  header?(): unknown
+  /** A group of its own, above the destructive actions. */
+  more?(): unknown
+}>()
 
 const trigger = useTemplateRef('trigger')
 const chosen = shallowRef<MenuAction | null>(null)
@@ -63,7 +67,13 @@ function runChosen(event: Event) {
         <DropdownMenuSeparator />
       </template>
       <template v-for="action in actions" :key="action.label">
-        <DropdownMenuSeparator v-if="action.isDestructive" />
+        <template v-if="action.isDestructive">
+          <template v-if="$slots.more">
+            <DropdownMenuSeparator />
+            <slot name="more" />
+          </template>
+          <DropdownMenuSeparator />
+        </template>
         <DropdownMenuItem
           :disabled="action.isDisabled"
           :variant="action.isDestructive ? 'destructive' : 'default'"
