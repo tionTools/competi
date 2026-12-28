@@ -27,11 +27,11 @@ component's own z-index stays private.
 | --- | --- | --- |
 | page content | `<main>` in `src/layouts/MainLayout.vue` | `relative isolate` |
 | dialogs, alerts, popovers | reka-ui portals into `<body>` | `z-50` |
-| toasts | `Toaster` teleported into `<body>` | vue-sonner's own z-index |
+| toasts | `Toaster` teleported into `<body>` | `z-60` |
 
 - **`#app` is `isolate`** (`index.html`): the whole app is one context, so anything portalled to
   `<body>` (dialogs) is always above the page, whatever z-index it carries.
-  vue-sonner renders in place, not in a portal: the `Toaster` must be teleported into `<body>`,
+  The `Toaster` renders in place, not in a portal: it must be teleported into `<body>`,
   or `#app`'s context traps it under the dialogs.
 - A new app-wide layer goes into this table with its own step; never tune a number against another
   file's internals.

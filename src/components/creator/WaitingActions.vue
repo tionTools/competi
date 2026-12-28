@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { CheckCheck, X } from '@lucide/vue'
 import { ref } from 'vue'
-import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { toast } from '@/lib/toasts'
 import { useCreatorStore } from '@/stores/creator'
 import type { Participant } from '@/types/shared/competition'
 

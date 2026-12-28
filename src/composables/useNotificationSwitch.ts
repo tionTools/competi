@@ -1,4 +1,4 @@
-import { toast } from 'vue-sonner'
+import { toast } from '@/lib/toasts'
 import { useNotificationStore } from '@/stores/notifications'
 
 export function useNotificationSwitch() {

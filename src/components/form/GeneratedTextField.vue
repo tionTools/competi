@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useFieldValue, useIsSubmitting, useSetFieldValue } from 'vee-validate'
 import { onMounted, ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
 import DiceIcon from '@/components/icons/DiceIcon.vue'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/lib/toasts'
 import TextField from './TextField.vue'
 
 /**

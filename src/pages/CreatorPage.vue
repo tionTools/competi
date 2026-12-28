@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { onUnmounted, watch } from 'vue'
-import { toast } from 'vue-sonner'
 import BackHeader from '@/components/common/BackHeader.vue'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
 import WarningDisclosure from '@/components/common/WarningDisclosure.vue'
 import CompetitionOverview from '@/components/creator/CompetitionOverview.vue'
 import SettingsForm from '@/components/creator/SettingsForm.vue'
+import { toast } from '@/lib/toasts'
 import { playSound, unlockSounds } from '@/lib/sounds'
 import { useCreatorStore } from '@/stores/creator'
 

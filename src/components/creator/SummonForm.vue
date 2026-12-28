@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { toast } from 'vue-sonner'
 import { PLACE_LABELS } from '@/components/common/sports'
 import { summonsLabel } from '@/components/common/summons'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group'
+import { toast } from '@/lib/toasts'
 import { useCreatorStore } from '@/stores/creator'
 import type { Participant, Sport } from '@/types/shared/competition'
 import type { Summons } from '@/types/shared/participation'

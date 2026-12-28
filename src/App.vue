@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { Toaster } from 'vue-sonner'
-import 'vue-sonner/style.css'
 import { NoticeDialog } from '@/components/ui/notice-dialog'
+import { Toaster } from '@/components/ui/toast'
 import { useNotice } from '@/composables/useNotice'
 
 const { notice, isNoticeOpen } = useNotice()
@@ -11,6 +10,6 @@ const { notice, isNoticeOpen } = useNotice()
   <RouterView />
   <NoticeDialog v-model:open="isNoticeOpen" v-bind="notice" />
   <Teleport to="body">
-    <Toaster position="top-center" />
+    <Toaster />
   </Teleport>
 </template>
