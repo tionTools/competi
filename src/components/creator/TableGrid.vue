@@ -33,7 +33,7 @@ function toggle(table: number) {
       :model-value="selected.includes(table)"
       :aria-invalid="!!errorId"
       :aria-describedby="errorId"
-      class="min-h-22"
+      class="min-h-22 aria-invalid:border-input"
       @update:model-value="toggle(table)"
     >
       <span class="text-[1.75rem]/tight font-bold tabular-nums">

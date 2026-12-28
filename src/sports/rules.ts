@@ -1,8 +1,12 @@
 import { inject, type InjectionKey } from 'vue'
 import type { GameFormat, Score, Series, Sport } from '@/types/shared/competition'
 
+/** Played until someone has enough wins, or always the same number of matches. */
+export type SeriesKind = 'wins' | 'matches'
+
 interface SeriesDetails {
   label: string
+  kind: SeriesKind
   description: string
   /** The ones a match can end with. The server checks them too: back/src/sports/. */
   scores: Score[]

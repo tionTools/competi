@@ -42,3 +42,9 @@ export const PLACE_LABELS: Record<
     at: 'площадках',
   },
 }
+
+/** "Столы 1, 2, 3", or "Стол 1". */
+export function placesLabel(sport: Sport, tables: number[]) {
+  const { one, many } = PLACE_LABELS[sport]
+  return `${tables.length > 1 ? many : one} ${tables.join(', ')}`
+}

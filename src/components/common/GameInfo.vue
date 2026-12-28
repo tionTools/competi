@@ -7,17 +7,12 @@ import type { Game, Participant, Sport } from '@/types/shared/competition'
 import { GAME_FORMATS } from './gameFormats'
 import { gameProgress } from './gameProgress'
 import ParticipantName from './ParticipantName.vue'
-import { PLACE_LABELS } from './sports'
+import { placesLabel } from './sports'
 
 const props = defineProps<{ game: Game; sport: Sport; participants: Participant[] }>()
 
 const rules = useSportRules()
 const series = computed(() => rules.series[props.game.series])
-const tables = computed(() => {
-  const { one, many } = PLACE_LABELS[props.sport]
-  const { tables } = props.game
-  return `${tables.length > 1 ? many : one} ${tables.join(', ')}`
-})
 const progress = computed(() => gameProgress(props.game))
 const winners = computed(() =>
   progress.value.winners.map((side) =>
@@ -33,7 +28,9 @@ const winners = computed(() =>
         <h2 class="text-[1.1875rem]/snug font-bold">
           {{ GAME_FORMATS[game.format].description }} игра
         </h2>
-        <p class="mt-0.5 text-[0.9375rem]/snug text-muted-foreground">{{ tables }}</p>
+        <p class="mt-0.5 text-[0.9375rem]/snug text-muted-foreground">
+          {{ placesLabel(sport, game.tables) }}
+        </p>
       </div>
       <div class="-my-1.5 -mr-2 flex shrink-0 items-center gap-1">
         <slot name="actions" />

@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends string | number">
 import { computed } from 'vue'
+import MinusIcon from '@/components/icons/MinusIcon.vue'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 
@@ -19,6 +20,8 @@ const isAllSelected = computed(() =>
   props.options.every((option) => selected.value.includes(option)),
 )
 
+const isPartial = computed(() => selected.value.length > 0 && !isAllSelected.value)
+
 // In the order of the options, whatever order they were ticked in.
 function toggle(value: T) {
   selected.value = props.options.filter(
@@ -35,12 +38,17 @@ function toggleAll() {
   <div class="divide-y overflow-hidden rounded-md border">
     <Label class="min-h-13 gap-2.5 px-3 text-base font-bold">
       <Checkbox
-        :model-value="isAllSelected"
+        :model-value="isPartial ? 'indeterminate' : isAllSelected"
         :disabled="disabled"
         :aria-invalid="!!errorId"
         :aria-describedby="errorId"
+        class="aria-invalid:border-input"
         @update:model-value="toggleAll"
-      />
+      >
+        <template v-if="isPartial" #default>
+          <MinusIcon class="size-4" />
+        </template>
+      </Checkbox>
       {{ allLabel }}
     </Label>
     <Label

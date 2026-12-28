@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { participantLabel } from '@/components/common/labels'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import CloseIcon from '@/components/icons/CloseIcon.vue'
@@ -42,39 +41,9 @@ function split(index: number) {
 
 <template>
   <div class="grid grid-cols-1 gap-4">
-    <ol v-if="pairs.length > 0" class="grid gap-2.5">
-      <li
-        v-for="(pair, index) in pairs"
-        :key="pair.join()"
-        class="flex items-center gap-2.5 rounded-lg bg-celebration py-2.5 pr-1 pl-3"
-      >
-        <span class="min-w-3 text-center font-bold tabular-nums">{{ index + 1 }}</span>
-        <span class="grid min-w-0 flex-1 gap-1.5">
-          <ParticipantName
-            v-for="participant in members(pair)"
-            :key="participant.number"
-            :participant="participant"
-            class="font-bold"
-          />
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          :disabled="disabled"
-          :aria-label="`Разделить пару ${index + 1}`"
-          @click="split(index)"
-        >
-          <CloseIcon class="size-6" />
-        </Button>
-      </li>
-    </ol>
-
-    <div v-if="remaining.length > 0" class="grid grid-cols-1 gap-2.5">
-      <p class="font-bold wrap-anywhere" aria-live="polite">
-        {{
-          first ? `Кто играет вместе с «${participantLabel(first)}»?` : 'Выберите двоих для пары'
-        }}
+    <div v-if="remaining.length > 0" class="grid grid-cols-1">
+      <p class="sticky top-0 z-1 bg-card pb-2 font-bold" aria-live="polite">
+        {{ first ? `Выберите напарника для № ${first.number}` : 'Выберите двоих для пары' }}
       </p>
       <div class="divide-y overflow-hidden rounded-md border">
         <button
@@ -96,6 +65,37 @@ function split(index: number) {
           <ParticipantName :participant="participant" class="flex-1 font-bold" />
         </button>
       </div>
+    </div>
+
+    <div v-if="pairs.length > 0" class="grid grid-cols-1 gap-2.5">
+      <p v-if="remaining.length > 0" class="font-bold text-muted-foreground">Готовые пары</p>
+      <ol class="grid gap-2.5">
+        <li
+          v-for="(pair, index) in pairs"
+          :key="pair.join()"
+          class="flex items-center gap-2.5 rounded-lg bg-celebration py-2.5 pr-1 pl-3"
+        >
+          <span class="min-w-3 text-center font-bold tabular-nums">{{ index + 1 }}</span>
+          <span class="grid min-w-0 flex-1 gap-1.5">
+            <ParticipantName
+              v-for="participant in members(pair)"
+              :key="participant.number"
+              :participant="participant"
+              class="font-bold"
+            />
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            :disabled="disabled"
+            :aria-label="`Разделить пару ${index + 1}`"
+            @click="split(index)"
+          >
+            <CloseIcon class="size-6" />
+          </Button>
+        </li>
+      </ol>
     </div>
   </div>
 </template>
