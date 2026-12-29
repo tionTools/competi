@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import ParticipantName from '@/components/common/ParticipantName.vue'
-import ScoreDialog from '@/components/common/ScoreDialog.vue'
-import { scoreLabel } from '@/components/common/labels'
 import ChevronIcon from '@/components/icons/ChevronIcon.vue'
 import RestIcon from '@/components/icons/RestIcon.vue'
 import {
@@ -12,77 +10,34 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { useCreatorStore } from '@/stores/creator'
-import type { Game, Match, Participant, Score } from '@/types/shared/competition'
+import type { Game, Match, Participant } from '@/types/shared/competition'
 import MatchBadge from './MatchBadge.vue'
 import MatchCard from './MatchCard.vue'
 
-const props = defineProps<{ game: Game; participants: Participant[]; placeLabel: string }>()
+const props = defineProps<{
+  game: Game
+  membersOf: (side: number) => Participant[]
+  placeLabel: string
+}>()
+defineEmits<{ open: [match: Match] }>()
 
 const creatorStore = useCreatorStore()
-
-const byNumber = computed(() => new Map(props.participants.map((p) => [p.number, p])))
-const members = (side: string[] = []) => side.flatMap((number) => byNumber.value.get(number) ?? [])
 
 const rounds = computed(() =>
   props.game.rounds.map(({ matches }) => {
     const playing = new Set(matches.flatMap(({ sides }) => sides))
-    const resting = props.game.sides.filter((_, side) => !playing.has(side))
+    const resting = props.game.sides.flatMap((_, side) => (playing.has(side) ? [] : [side]))
     // More than one is left out only when sides were added later: that isn't a rest.
     return { matches, resting: resting.length === 1 ? resting : [] }
   }),
 )
 
-/** The first unfinished round, and any other with a match being played. */
-const activeRounds = computed(() => {
-  const current = props.game.rounds.findIndex(({ matches }) => matches.some(({ score }) => !score))
-  return props.game.rounds.flatMap(({ matches }, index) =>
-    index === current || matches.some(({ table }) => table !== null) ? [String(index)] : [],
-  )
-})
-const openRounds = ref(activeRounds.value)
-
-// Only the rounds that changed are touched: the rest stay as the creator left them.
-watch(activeRounds, (active, previous) => {
-  const kept = openRounds.value.filter(
-    (round) => active.includes(round) || !previous.includes(round),
-  )
-  const added = active.filter((round) => !previous.includes(round))
-  openRounds.value = [...new Set([...kept, ...added])]
-})
-
-const membersOf = (match: Match) => match.sides.map((side) => members(props.game.sides[side]))
-
-const isScoring = ref(false)
-const scoredId = ref<string>()
-const scored = computed(() =>
-  props.game.rounds.flatMap(({ matches }) => matches).find(({ id }) => id === scoredId.value),
+/** Open only until the start, to check the draw: then the matches being played stand above the table. */
+const openRounds = ref(props.game.isStarted ? [] : ['0'])
+watch(
+  () => props.game.isStarted,
+  () => (openRounds.value = []),
 )
-
-const scoreDescription = computed(() => {
-  const { score, reports: [first, second] = [] } = scored.value ?? {}
-  if (score) return `Сейчас сохранён счёт ${scoreLabel(score)}. Очки пересчитаются сразу.`
-  if (first && second) {
-    return `Участники указали разный счёт: слева ${scoreLabel(first)}, справа ${scoreLabel(second)}. Выберите верный.`
-  }
-  const reported = first ?? second
-  return reported
-    ? `Одна из сторон указала ${scoreLabel(reported)}. После сохранения матч закончится.`
-    : 'После сохранения матч закончится.'
-})
-const suggestedScore = computed(() => {
-  const { score, reports: [first, second] = [] } = scored.value ?? {}
-  return score ?? (first && second ? null : (first ?? second ?? null))
-})
-
-async function saveScore(score: Score) {
-  if (!scored.value) return
-  await creatorStore.setScore({ game: props.game.id, match: scored.value.id, score })
-}
-
-function openScore(match: Match) {
-  scoredId.value = match.id
-  isScoring.value = true
-}
 </script>
 
 <template>
@@ -106,17 +61,17 @@ function openScore(match: Match) {
           <li v-for="match in round.matches" :key="match.id">
             <MatchCard
               :match="match"
-              :members="membersOf(match)"
+              :members="match.sides.map(membersOf)"
               :place-label="placeLabel"
               :is-started="game.isStarted"
-              @open="openScore(match)"
+              @open="$emit('open', match)"
               @prepare="creatorStore.prepareMatch({ game: game.id, match: match.id })"
             />
           </li>
         </ul>
         <div
           v-for="side in round.resting"
-          :key="side.join()"
+          :key="side"
           class="flex items-start gap-2 text-[0.9375rem]"
         >
           <span class="flex min-h-6.5 shrink-0 items-center gap-1.5 text-muted-foreground">
@@ -125,7 +80,7 @@ function openScore(match: Match) {
           </span>
           <span class="grid min-w-0 gap-1">
             <ParticipantName
-              v-for="participant in members(side)"
+              v-for="participant in membersOf(side)"
               :key="participant.number"
               :participant="participant"
               is-in-game
@@ -137,14 +92,4 @@ function openScore(match: Match) {
       </AccordionContent>
     </AccordionItem>
   </Accordion>
-  <ScoreDialog
-    v-if="scored"
-    v-model:open="isScoring"
-    :description="scoreDescription"
-    :series="game.series"
-    :members="membersOf(scored)"
-    :score="suggestedScore"
-    :saved="scored.score"
-    :save="saveScore"
-  />
 </template>

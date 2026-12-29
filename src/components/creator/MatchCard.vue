@@ -19,6 +19,8 @@ const props = defineProps<{
   placeLabel: string
   /** Before the game starts the match has no state and can't be opened. */
   isStarted: boolean
+  /** Where the card stands outside its round. */
+  round?: number
 }>()
 defineEmits<{ open: []; prepare: [] }>()
 
@@ -91,6 +93,7 @@ const canPrepare = computed(
       <span class="flex min-h-9 items-center gap-2 font-bold whitespace-nowrap">
         <component :is="style.icon" class="size-5 shrink-0" />
         {{ label }}
+        <span v-if="round" class="text-[0.9375rem] font-normal">{{ round }} раунд</span>
       </span>
       <Button
         type="button"

@@ -9,10 +9,12 @@ import StickyAction from '@/components/common/StickyAction.vue'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useCreatorStore } from '@/stores/creator'
-import type { Competition, Game } from '@/types/shared/competition'
+import type { Competition, Game, Match } from '@/types/shared/competition'
+import CurrentMatches from './CurrentMatches.vue'
 import GameAdditionDialog from './GameAdditionDialog.vue'
 import GameRounds from './GameRounds.vue'
 import GameTablesDialog from './GameTablesDialog.vue'
+import MatchScoreDialog from './MatchScoreDialog.vue'
 import { PLACE_ICONS, PLACE_LABELS } from '@/components/common/sports'
 
 const props = defineProps<{ game: Game; label: string; competition: Competition }>()
@@ -23,6 +25,23 @@ const isOver = computed(() => gameProgress(props.game).isOver)
 const isAdding = ref(false)
 const isChoosingTables = ref(false)
 const isRemoving = ref(false)
+
+const placeLabel = computed(() => PLACE_LABELS[props.competition.sport].one)
+const byNumber = computed(() => new Map(props.competition.participants.map((p) => [p.number, p])))
+const membersOf = (side: number) =>
+  props.game.sides[side]?.flatMap((number) => byNumber.value.get(number) ?? []) ?? []
+
+const isScoring = ref(false)
+/** Kept while its dialog closes. */
+const scoredId = ref<string>()
+const scored = computed(() =>
+  props.game.rounds.flatMap(({ matches }) => matches).find(({ id }) => id === scoredId.value),
+)
+
+function openScore(match: Match) {
+  scoredId.value = match.id
+  isScoring.value = true
+}
 
 const actions = (save: () => void): MenuAction[] => [
   { label: 'Присоединить к игре', icon: UserRoundPlus, run: () => (isAdding.value = true) },
@@ -58,13 +77,15 @@ const actions = (save: () => void): MenuAction[] => [
           :actions="actions(save)"
         />
       </template>
+      <CurrentMatches
+        :game="game"
+        :members-of="membersOf"
+        :place-label="placeLabel"
+        @open="openScore"
+      />
     </GameSummary>
 
-    <GameRounds
-      :game="game"
-      :participants="competition.participants"
-      :place-label="PLACE_LABELS[competition.sport].one"
-    />
+    <GameRounds :game="game" :members-of="membersOf" :place-label="placeLabel" @open="openScore" />
 
     <StickyAction v-if="!game.isStarted" class="mt-auto">
       <Button type="button" size="lg" @click="creatorStore.startGame(game.id)">Начать игру</Button>
@@ -75,6 +96,13 @@ const actions = (save: () => void): MenuAction[] => [
       </Button>
     </StickyAction>
 
+    <MatchScoreDialog
+      v-if="scored"
+      v-model:open="isScoring"
+      :game="game"
+      :match="scored"
+      :members-of="membersOf"
+    />
     <GameAdditionDialog v-model:open="isAdding" :game="game" :competition="competition" />
     <GameTablesDialog v-model:open="isChoosingTables" :game="game" :competition="competition" />
     <ConfirmDialog

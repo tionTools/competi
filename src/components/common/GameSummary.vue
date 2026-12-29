@@ -59,6 +59,8 @@ defineExpose({ save })
     </template>
   </GameInfo>
 
+  <slot />
+
   <ResultsTable
     :label="`Таблица: ${label}`"
     :game="game"
