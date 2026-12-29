@@ -163,6 +163,7 @@ export const useCreatorStore = defineStore('creator', () => {
   }
 
   return {
+    credentials,
     competition,
     isJoinSoundOn,
     savedName,

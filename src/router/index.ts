@@ -1,5 +1,7 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { START_LOCATION, createRouter, createWebHistory } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
+import { isInstalledApp } from '@/lib/install'
+import { useRoleStore } from '@/stores/role'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,6 +15,9 @@ const router = createRouter({
           path: '',
           name: 'home',
           component: () => import('@/pages/HomePage.vue'),
+          // Only on launch: the links to the home page must keep working.
+          beforeEnter: (_to, from) =>
+            (from === START_LOCATION && isInstalledApp() && useRoleStore().lastPage) || true,
         },
         {
           path: 'creator',

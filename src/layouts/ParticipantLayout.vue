@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
-import { onUnmounted, watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import finishFlag from '@/assets/finish-flag.svg'
 import { useNotice } from '@/composables/useNotice'
 import { useScreenAwake } from '@/composables/useScreenAwake'
 import { playSound, unlockSounds, type Sound } from '@/lib/sounds'
 import { useParticipantStore } from '@/stores/participant'
+import { useRoleStore } from '@/stores/role'
 
 const participantStore = useParticipantStore()
+const roleStore = useRoleStore()
 const route = useRoute()
 const router = useRouter()
 const { showNotice, closeNotice } = useNotice()
@@ -16,7 +18,8 @@ const { showNotice, closeNotice } = useNotice()
 participantStore.open()
 useScreenAwake(() => !!participantStore.participation)
 useEventListener(window, ['click', 'keydown'], unlockSounds, { capture: true })
-onUnmounted(() => {
+// Not `onUnmounted`: by then the creator's page has opened its own connection.
+onBeforeUnmount(() => {
   // The notice about the ending stays: it is read on the home page.
   if (!participantStore.ending) closeNotice()
   participantStore.close()
@@ -27,6 +30,13 @@ function call(sound: Sound) {
   window.scrollTo({ top: 0 })
   playSound(sound)
 }
+
+watch(
+  () => !!participantStore.participation,
+  (isOpen) => {
+    if (isOpen) roleStore.remember('participant')
+  },
+)
 
 watch(
   () => participantStore.participation?.isConfirmed,

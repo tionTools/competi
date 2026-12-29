@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { until, useEventListener } from '@vueuse/core'
-import { onUnmounted, ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BackHeader from '@/components/common/BackHeader.vue'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
@@ -12,12 +12,14 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/lib/toasts'
 import { playSound, unlockSounds } from '@/lib/sounds'
 import { useCreatorStore } from '@/stores/creator'
+import { useRoleStore } from '@/stores/role'
 import type { CreatorAccess, NewCompetition } from '@/types/shared/competition'
 
 const ANSWER_TIMEOUT_MS = 5000
 const CONNECTION_FAILURE = "Couldn't open the competition. Check your connection and try again."
 
 const creatorStore = useCreatorStore()
+const roleStore = useRoleStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -27,7 +29,8 @@ const offeredAccess = ref<CreatorAccess>()
 const isAsking = ref(false)
 
 creatorStore.open()
-onUnmounted(() => creatorStore.close())
+// Not `onUnmounted`: by then the participant's page has opened its own connection.
+onBeforeUnmount(() => creatorStore.close())
 useEventListener(window, ['click', 'keydown'], unlockSounds, { capture: true })
 
 watch(
@@ -37,6 +40,13 @@ watch(
     const known = new Set(previous.participants.map(({ number }) => number))
     const hasNew = current.participants.some((p) => !p.isConfirmed && !known.has(p.number))
     if (hasNew) playSound('joined')
+  },
+)
+
+watch(
+  () => !!creatorStore.competition,
+  (isOpen) => {
+    if (isOpen) roleStore.remember('creator')
   },
 )
 

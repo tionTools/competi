@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BellOff, LogOut, Menu } from '@lucide/vue'
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
 import LanguageLabel from '@/components/common/LanguageLabel.vue'
 import { participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -8,6 +9,7 @@ import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog
 import BellIcon from '@/components/icons/BellIcon.vue'
 import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import EditIcon from '@/components/icons/EditIcon.vue'
+import WhistleIcon from '@/components/icons/WhistleIcon.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -16,6 +18,7 @@ import { useNotificationSwitch } from '@/composables/useNotificationSwitch'
 import { canInstall, install } from '@/lib/install'
 import { useNotificationStore } from '@/stores/notifications'
 import { useParticipantStore } from '@/stores/participant'
+import { useRoleStore } from '@/stores/role'
 import type { Participation } from '@/types/shared/participation'
 
 const ITEM =
@@ -25,6 +28,8 @@ const props = defineProps<{ participation: Participation }>()
 
 const participantStore = useParticipantStore()
 const notificationStore = useNotificationStore()
+const roleStore = useRoleStore()
+const router = useRouter()
 const { enable, disable } = useNotificationSwitch()
 const isOpen = ref(false)
 const isRenaming = ref(false)
@@ -47,6 +52,10 @@ const leavingText = computed(() => {
   const { competitionName } = props.participation
   return `Турнир${competitionName && ` «${competitionName}»`} продолжится без вас.`
 })
+
+function openCreatorPage() {
+  if (roleStore.creatorPage) void router.replace(roleStore.creatorPage)
+}
 
 function choose(run: () => void) {
   chosen.value = run
@@ -111,6 +120,15 @@ function runChosen(event: Event) {
         </button>
       </div>
       <div class="border-b py-1.5">
+        <button
+          v-if="roleStore.creatorPage"
+          type="button"
+          :class="ITEM"
+          @click="choose(openCreatorPage)"
+        >
+          <WhistleIcon class="size-6 shrink-0" />
+          Открыть как организатор
+        </button>
         <p class="flex min-h-14 items-center gap-4 px-1.5 text-lg/tight font-bold">
           <LanguageLabel class="size-6" />
         </p>

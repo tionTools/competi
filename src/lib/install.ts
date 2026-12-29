@@ -19,6 +19,9 @@ export function listenForInstallPrompt() {
 /** False where the browser can't install it by a button (iPhones) and where it is installed already. */
 export const canInstall = () => installPrompt.value !== null
 
+/** Opened from its icon, without the browser's bars. */
+export const isInstalledApp = () => matchMedia('(display-mode: standalone)').matches
+
 export async function install() {
   const event = installPrompt.value
   // The browser lets each one be used once and sends another if it may be offered again.
