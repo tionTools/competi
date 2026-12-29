@@ -128,6 +128,7 @@ function openScore(match: Match) {
               v-for="participant in members(side)"
               :key="participant.number"
               :participant="participant"
+              is-in-game
               is-whole
               class="font-bold"
             />

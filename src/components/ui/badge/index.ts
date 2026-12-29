@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 export { default as Badge } from './Badge.vue'
 
 export const badgeVariants = cva(
-  'inline-flex shrink-0 items-center justify-center rounded-full font-medium tabular-nums',
+  'inline-flex shrink-0 items-center justify-center font-medium tabular-nums',
   {
     variants: {
       color: {
@@ -15,6 +15,10 @@ export const badgeVariants = cva(
         6: 'bg-badge-6 text-badge-6-foreground',
         7: 'bg-badge-7 text-badge-7-foreground',
         8: 'bg-badge-8 text-badge-8-foreground',
+      },
+      shape: {
+        round: 'rounded-full',
+        square: 'rounded-[22%]',
       },
       size: {
         sm: 'size-5 text-[0.625rem]',

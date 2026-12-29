@@ -64,7 +64,7 @@ defineExpose({ save })
     :game="game"
     :sport="sport"
     :is-pair="isPair"
-    has-statuses
+    is-for-creator
     :members-of="membersOf"
     @open="openMatch"
   />
@@ -74,7 +74,7 @@ defineExpose({ save })
     :match="openedMatch"
     :sport="sport"
     :is-pair="isPair"
-    has-statuses
+    is-for-creator
     :members-of="membersOf"
   />
 

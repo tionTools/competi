@@ -20,7 +20,7 @@ const props = defineProps<{
   sport: Sport
   isPair: boolean
   /** Only for the creator, who isn't on either side: the title is always the same. */
-  hasStatuses?: boolean
+  isForCreator?: boolean
   membersOf: (side: number) => Participant[]
 }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -37,7 +37,7 @@ const sides = computed(() => {
 
 const title = computed(() => {
   const { table, score, isForfeit } = props.match
-  if (props.hasStatuses) return 'Счёт матча'
+  if (props.isForCreator) return 'Счёт матча'
   if (table !== null) return `${PLACE_LABELS[props.sport].one} ${table}`
   if (!score) return 'Матч впереди'
   if (isForfeit) return 'Без игры'
@@ -49,7 +49,7 @@ const title = computed(() => {
 const text = computed(() => {
   const { table, score, isForfeit } = props.match
   if (table !== null) {
-    return props.hasStatuses
+    return props.isForCreator
       ? `${PLACE_LABELS[props.sport].one} ${table}. Матч идёт.`
       : 'Матч идёт.'
   }
@@ -83,7 +83,7 @@ const text = computed(() => {
                 v-for="player in membersOf(side)"
                 :key="player.number"
                 :player="player"
-                :has-status="hasStatuses"
+                :marks-manual="isForCreator"
               />
             </div>
           </div>

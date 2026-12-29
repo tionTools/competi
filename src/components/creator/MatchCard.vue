@@ -122,6 +122,7 @@ const canPrepare = computed(
           v-for="participant in members[index]"
           :key="participant.number"
           :participant="participant"
+          is-in-game
           class="font-bold"
         />
       </span>

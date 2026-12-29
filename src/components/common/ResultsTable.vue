@@ -14,7 +14,7 @@ const props = defineProps<{
   ownSide?: number
   isPair: boolean
   /** Only for the creator. */
-  hasStatuses?: boolean
+  isForCreator?: boolean
   membersOf: (side: number) => Participant[]
 }>()
 defineEmits<{ open: [match: SideMatch] }>()
@@ -88,7 +88,7 @@ const rows = computed(() =>
                 v-for="player in membersOf(side)"
                 :key="player.number"
                 :player="player"
-                :has-status="hasStatuses"
+                :marks-manual="isForCreator"
                 has-door
               />
             </span>
