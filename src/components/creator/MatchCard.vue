@@ -103,6 +103,12 @@ const canPrepare = computed(
         {{ action }}
       </Button>
     </div>
+    <p
+      v-if="!isStarted && match.plannedTable !== null"
+      class="flex min-h-10 items-center bg-celebration px-3 font-bold text-celebration-foreground"
+    >
+      {{ placeLabel }} {{ match.plannedTable }}
+    </p>
     <div
       v-for="(side, index) in match.sides"
       :key="side"

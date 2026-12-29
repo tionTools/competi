@@ -34,6 +34,13 @@ export type Series =
   | "two-matches"
   | "three-matches";
 
+/** Set by the creator instead of the draw: those who already stand at the table. */
+export interface FirstMatch {
+  table: number;
+  /** Indexes in the game's `sides`. */
+  sides: [number, number];
+}
+
 export interface NewGame {
   format: GameFormat;
   series: Series;
@@ -41,6 +48,8 @@ export interface NewGame {
   tables: number[];
   /** Who plays against whom: the participants' numbers, one a side in 1x1 and two in 2x2. */
   sides: string[][];
+  /** The rest of the first round is drawn. */
+  firstRound: FirstMatch[];
 }
 
 /** New sides for a game that already exists. */
@@ -65,6 +74,8 @@ export interface Match {
   sides: [number, number];
   /** Where it is being played right now. */
   table: number | null;
+  /** Where the creator has set it to begin; null once the game has started. */
+  plannedTable: number | null;
   /** The creator has warned its participants that they play soon. */
   isPrepared: boolean;
   /** What each side says the score is, while the match is being played. */
@@ -94,7 +105,7 @@ export interface SideResult {
   place: number | null;
 }
 
-export interface Game extends NewGame {
+export interface Game extends Omit<NewGame, "firstRound"> {
   id: string;
   /** Matches get tables only in a started game. */
   isStarted: boolean;

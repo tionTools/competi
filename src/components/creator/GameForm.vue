@@ -16,6 +16,9 @@ import { focusFirstInvalid } from '@/lib/forms'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition, GameFormat, NewGame } from '@/types/shared/competition'
 import ChoiceCard from './ChoiceCard.vue'
+import FirstRoundPicker from './FirstRoundPicker.vue'
+import OpponentPicker from './OpponentPicker.vue'
+import { freeSides, sideKey, type TablePick } from './firstRound'
 import CheckList from './CheckList.vue'
 import { GAME_FORMATS, canPlay } from '@/components/common/gameFormats'
 import { useSportRules, type SeriesKind } from '@/sports/rules'
@@ -23,19 +26,22 @@ import PairPicker from './PairPicker.vue'
 import TableGrid from './TableGrid.vue'
 import { PLACE_LABELS, placesLabel } from '@/components/common/sports'
 
-type Step = 'format' | 'series' | 'tables' | 'participants' | 'pairs'
+type Step = 'format' | 'series' | 'tables' | 'participants' | 'pairs' | 'firstRound'
 
 /** The sides are made from the participants, or from the pairs in 2x2. */
-type FormValues = Omit<NewGame, 'sides'> & { participants: string[]; pairs: string[][] }
+type FormValues = Omit<NewGame, 'sides' | 'firstRound'> & {
+  participants: string[]
+  pairs: string[][]
+}
 
 const FORMAT_DETAILS: Record<GameFormat, { image: string; text: string }> = {
   '1x1': {
     image: single,
-    text: 'Каждый играет за себя. На последнем шаге вы выберете участников.',
+    text: 'Каждый играет за себя. В первом раунде можно выбрать соперников.',
   },
   '2x2': {
     image: double,
-    text: 'Участники играют по двое. На последнем шаге вы составите пары.',
+    text: 'Участники играют по двое. После выбора участников вы составите пары.',
   },
 }
 
@@ -56,7 +62,7 @@ const form = useTemplateRef('form')
 const heading = useTemplateRef('heading')
 const errorId = useId()
 
-const stepIndex = ref(0)
+const chosenStep = ref(0)
 /** Errors stay hidden until the current step is submitted. */
 const isSubmitted = ref(false)
 const hasFailed = ref(false)
@@ -89,7 +95,10 @@ const steps = computed<Step[]>(() => [
   'tables',
   'participants',
   ...(isPairs.value ? (['pairs'] as const) : []),
+  ...(hasFirstRound.value ? (['firstRound'] as const) : []),
 ])
+// Someone may leave while the dialog is open, and the last step goes away.
+const stepIndex = computed(() => Math.min(chosenStep.value, steps.value.length - 1))
 const step = computed(() => steps.value[stepIndex.value]!)
 const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 const { value: tables, errorMessage: tablesError } = useField<number[]>(
@@ -116,6 +125,66 @@ const { value: pairs, errorMessage: pairsError } = useField<string[][]>(
     made.length * 2 === participants.value.length ||
     'Распределите всех участников по парам',
 )
+const sides = computed(() =>
+  isPairs.value ? pairs.value : participants.value.map((number) => [number]),
+)
+/** Two sides at the only table leave nothing to choose. */
+const hasFirstRound = computed(
+  () => tables.value.length > 1 || participants.value.length !== minParticipants.value,
+)
+const busyTables = computed(
+  () =>
+    new Set(
+      props.competition.games.flatMap(({ rounds }) =>
+        rounds.flatMap(({ matches }) => matches.flatMap(({ table }) => table ?? [])),
+      ),
+    ),
+)
+const allPicks = ref<TablePick[]>([])
+const picks = computed({
+  get: () => {
+    const keys = new Set(sides.value.map(sideKey))
+    return allPicks.value.filter(
+      (pick) =>
+        tables.value.includes(pick.table) &&
+        !busyTables.value.has(pick.table) &&
+        pick.sides.every((side) => keys.has(sideKey(side))),
+    )
+  },
+  set: (value) => (allPicks.value = value),
+})
+
+const openTable = ref<number>()
+const draft = ref<string[][]>([])
+/** The table whose opponents are being chosen. */
+const editedTable = computed(() => {
+  const table = openTable.value
+  return step.value === 'firstRound' &&
+    table !== undefined &&
+    tables.value.includes(table) &&
+    !busyTables.value.has(table)
+    ? table
+    : undefined
+})
+const opponents = computed(() => {
+  if (editedTable.value === undefined) return []
+  const saved = new Set(
+    picks.value.find(({ table }) => table === editedTable.value)?.sides.map(sideKey),
+  )
+  const free = freeSides(sides.value, picks.value, editedTable.value)
+  return [
+    ...free.filter((side) => saved.has(sideKey(side))),
+    ...free.filter((side) => !saved.has(sideKey(side))),
+  ]
+})
+const chosenOpponents = computed({
+  get: () => {
+    const keys = new Set(opponents.value.map(sideKey))
+    return draft.value.filter((side) => keys.has(sideKey(side)))
+  },
+  set: (value) => (draft.value = value),
+})
+
 const chosenParticipants = computed(() =>
   participants.value.flatMap((number) => eligible.value.get(number) ?? []),
 )
@@ -135,7 +204,7 @@ const error = computed(() => {
   if (!isSubmitted.value) return undefined
   if (step.value === 'tables') return tablesError.value
   if (step.value === 'participants') return participantsError.value ?? tablesError.value
-  return step.value === 'pairs'
+  return step.value === 'pairs' || step.value === 'firstRound'
     ? (participantsError.value ?? tablesError.value ?? pairsError.value)
     : undefined
 })
@@ -146,15 +215,17 @@ const message = computed(
       ? "Couldn't create the game. Check your connection and try again."
       : undefined),
 )
-const title = computed(
-  () =>
-    ({
-      format: 'Формат',
-      series: 'Сколько играть',
-      tables: places.value.many,
-      participants: 'Участники',
-      pairs: 'Пары',
-    })[step.value],
+const title = computed(() =>
+  editedTable.value === undefined
+    ? {
+        format: 'Формат',
+        series: 'Сколько играть',
+        tables: places.value.many,
+        participants: 'Участники',
+        pairs: 'Пары',
+        firstRound: 'Первый раунд',
+      }[step.value]
+    : `${places.value.one} ${editedTable.value}`,
 )
 
 watch(format, (chosen) => {
@@ -174,18 +245,49 @@ watch(participants, (chosen) => {
 })
 
 async function goTo(index: number) {
-  stepIndex.value = index
+  chosenStep.value = index
+  openTable.value = undefined
   isSubmitted.value = false
   hasFailed.value = false
   await nextTick()
   heading.value?.focus()
 }
 
-const create = handleSubmit(async ({ participants, pairs, ...options }) => {
+async function editTable(table: number) {
+  draft.value = picks.value.find((pick) => pick.table === table)?.sides ?? []
+  openTable.value = table
+  await nextTick()
+  heading.value?.focus()
+}
+
+async function closeTable() {
+  const table = openTable.value
+  openTable.value = undefined
+  await nextTick()
+  const place = form.value?.querySelector<HTMLElement>(`[data-table="${table}"]`)
+  place?.focus()
+}
+
+async function saveTable(table: number) {
+  if (chosenOpponents.value.length !== 2) return
+  picks.value = [
+    ...picks.value.filter((pick) => pick.table !== table),
+    { table, sides: chosenOpponents.value },
+  ]
+  await closeTable()
+}
+
+const create = handleSubmit(async (values) => {
   hasFailed.value = false
-  const sides = isPairs.value ? pairs : participants.map((number) => [number])
+  const { format, series, tables } = values
+  const keys = sides.value.map(sideKey)
+  const firstRound = picks.value.map(({ table, sides: [a = [], b = []] }) => ({
+    table,
+    sides: [keys.indexOf(sideKey(a)), keys.indexOf(sideKey(b))] satisfies [number, number],
+  }))
   try {
-    emit('created', await creatorStore.createGame({ ...options, sides }))
+    const game = { format, series, tables, sides: sides.value, firstRound }
+    emit('created', await creatorStore.createGame(game))
   } catch {
     hasFailed.value = true
   }
@@ -193,10 +295,11 @@ const create = handleSubmit(async ({ participants, pairs, ...options }) => {
 
 async function submit(event: Event) {
   event.preventDefault()
+  if (editedTable.value !== undefined) return saveTable(editedTable.value)
   if (isLastStep.value) {
     isSubmitted.value = true
     await create(event)
-  } else {
+  } else if (step.value !== 'firstRound') {
     const { valid } = await validateField(step.value)
     if (valid) return goTo(stepIndex.value + 1)
     isSubmitted.value = true
@@ -267,7 +370,24 @@ async function submit(event: Event) {
     </div>
 
     <div
-      :key="step"
+      v-else-if="editedTable !== undefined"
+      class="mt-2 flex items-baseline justify-between gap-x-2"
+    >
+      <p class="font-bold">{{ isPairs ? 'Выберите две пары' : 'Выберите двух соперников' }}</p>
+      <p class="text-[0.9375rem] font-bold text-muted-foreground" aria-live="polite">
+        {{ chosenOpponents.length }} из 2
+      </p>
+    </div>
+    <p
+      v-else-if="step === 'firstRound'"
+      class="mt-2 text-[0.9375rem]/snug text-pretty text-muted-foreground"
+    >
+      {{ isPairs ? 'Укажите, какие пары уже играют.' : 'Укажите, кто уже играет.' }}
+      Остальных распределим по жребию.
+    </p>
+
+    <div
+      :key="`${step}-${editedTable}`"
       class="-mx-1.5 mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-1"
     >
       <template v-if="step === 'format'">
@@ -358,15 +478,37 @@ async function submit(event: Event) {
         :disabled="isSubmitting"
         :error-id="error && errorId"
       />
+      <OpponentPicker
+        v-else-if="editedTable !== undefined"
+        v-model="chosenOpponents"
+        :sides="opponents"
+        :participants="eligible"
+      />
+      <FirstRoundPicker
+        v-else-if="step === 'firstRound'"
+        v-model="picks"
+        :tables="tables"
+        :busy-tables="busyTables"
+        :side-count="sides.length"
+        :participants="eligible"
+        :sport="competition.sport"
+        :disabled="isSubmitting"
+        @edit="editTable"
+      />
       <p v-else class="text-muted-foreground">Принятых участников пока нет.</p>
     </div>
 
     <p
-      v-if="isLastStep"
+      v-if="isLastStep && editedTable === undefined"
       class="mt-2 border-t pt-2 text-center text-sm text-balance text-muted-foreground"
     >
       <b class="text-foreground">{{ GAME_FORMATS[format].label }}</b>
-      · {{ rules.series[series]?.label }} · {{ placesLabel(competition.sport, tables) }}
+      · {{ rules.series[series]?.label }} ·
+      {{
+        step === 'firstRound'
+          ? `Участники: ${participants.length}`
+          : placesLabel(competition.sport, tables)
+      }}
     </p>
     <p
       v-if="message"
@@ -385,7 +527,7 @@ async function submit(event: Event) {
         variant="outline"
         class="min-w-0 px-1 has-[>svg]:px-1"
         :disabled="isSubmitting"
-        @click="goTo(stepIndex - 1)"
+        @click="editedTable === undefined ? goTo(stepIndex - 1) : closeTable()"
       >
         <BackIcon class="size-4.5" />
         Назад
@@ -394,12 +536,13 @@ async function submit(event: Event) {
         type="submit"
         size="lg"
         class="min-w-0 px-1 only:col-span-2 has-[>svg]:px-1"
-        :disabled="isSubmitting"
+        :disabled="isSubmitting || (editedTable !== undefined && chosenOpponents.length !== 2)"
       >
         <template v-if="isSubmitting">
           <LoadingIcon class="size-4.5 motion-safe:animate-spin" />
           Создаём
         </template>
+        <template v-else-if="editedTable !== undefined">Готово</template>
         <template v-else-if="isLastStep">Создать</template>
         <template v-else>
           Далее
