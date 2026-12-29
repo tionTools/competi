@@ -5,9 +5,12 @@ import CheckIcon from '@/components/icons/CheckIcon.vue'
 import CloseIcon from '@/components/icons/CloseIcon.vue'
 import { Button } from '@/components/ui/button'
 import type { Participant } from '@/types/shared/competition'
+import ParticipantGames from './ParticipantGames.vue'
 
 const props = defineProps<{
   participants: Participant[]
+  /** The names of the games each one is in, to show them to those without a pair. */
+  playing?: Map<string, string[]>
   disabled?: boolean
   /** The id of the error's element while there is an error. */
   errorId?: string
@@ -62,7 +65,13 @@ function split(index: number) {
           >
             <CheckIcon v-if="participant.number === first?.number" class="size-4" />
           </span>
-          <ParticipantName :participant="participant" class="flex-1 font-bold" />
+          <span class="grid min-w-0 flex-1 gap-0.5 py-1">
+            <ParticipantName :participant="participant" class="font-bold" />
+            <ParticipantGames
+              v-if="playing?.has(participant.number)"
+              :names="playing.get(participant.number) ?? []"
+            />
+          </span>
         </button>
       </div>
     </div>

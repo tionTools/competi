@@ -20,9 +20,10 @@ import FirstRoundPicker from './FirstRoundPicker.vue'
 import OpponentPicker from './OpponentPicker.vue'
 import { freeSides, sideKey, type TablePick } from './firstRound'
 import CheckList from './CheckList.vue'
-import { GAME_FORMATS, canPlay } from '@/components/common/gameFormats'
+import { GAME_FORMATS, canPlay, gameNamesBy } from '@/components/common/gameFormats'
 import { useSportRules, type SeriesKind } from '@/sports/rules'
 import PairPicker from './PairPicker.vue'
+import ParticipantGames from './ParticipantGames.vue'
 import TableGrid from './TableGrid.vue'
 import { PLACE_LABELS, placesLabel } from '@/components/common/sports'
 
@@ -73,6 +74,8 @@ const isEveryTable = computed(() => tables.value.length === allTables.value.leng
 const eligible = computed(
   () => new Map(props.competition.participants.filter(canPlay).map((p) => [p.number, p])),
 )
+
+const playing = computed(() => gameNamesBy(props.competition.games, (game) => game.sides.flat()))
 
 const { handleSubmit, isSubmitting, validateField } = useForm<FormValues>({
   initialValues: {
@@ -468,7 +471,10 @@ async function submit(event: Event) {
         :error-id="error && errorId"
       >
         <template #default="{ option }">
-          <ParticipantName :participant="eligible.get(option)!" class="flex-1 font-bold" />
+          <span class="grid min-w-0 flex-1 gap-0.5 py-1">
+            <ParticipantName :participant="eligible.get(option)!" class="font-bold" />
+            <ParticipantGames v-if="playing.has(option)" :names="playing.get(option) ?? []" />
+          </span>
         </template>
       </CheckList>
       <PairPicker

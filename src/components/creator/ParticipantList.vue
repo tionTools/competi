@@ -9,8 +9,8 @@ import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/component
 import { useCreatorStore } from '@/stores/creator'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import AddParticipantDialog from './AddParticipantDialog.vue'
-import GameBadges from './GameBadges.vue'
 import { gameNamesBy } from '@/components/common/gameFormats'
+import ParticipantGames from './ParticipantGames.vue'
 import ParticipantMenu from './ParticipantMenu.vue'
 import ReachBadge from './ReachBadge.vue'
 import WaitingActions from './WaitingActions.vue'
@@ -81,13 +81,10 @@ const groups = computed(() => [
           <div class="grid min-w-0 flex-1 gap-0.5 py-1">
             <ParticipantName :participant="participant" class="font-bold" />
             <p v-if="participant.hasLeft" class="pl-6.5 text-sm">Больше не участвует</p>
-            <div
+            <ParticipantGames
               v-else-if="playing.has(participant.number)"
-              class="flex flex-wrap items-center gap-1 pl-6.5 text-sm text-muted-foreground"
-            >
-              <span>{{ playing.get(participant.number)?.length === 1 ? 'Игра' : 'Игры' }}</span>
-              <GameBadges :names="playing.get(participant.number) ?? []" />
-            </div>
+              :names="playing.get(participant.number) ?? []"
+            />
           </div>
           <template v-if="!participant.hasLeft">
             <ReachBadge :participant="participant" />

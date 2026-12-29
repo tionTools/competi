@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
-import { canPlay } from '@/components/common/gameFormats'
+import { canPlay, gameNamesBy } from '@/components/common/gameFormats'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -9,6 +9,7 @@ import { useCreatorStore } from '@/stores/creator'
 import type { Competition, Game } from '@/types/shared/competition'
 import CheckList from './CheckList.vue'
 import PairPicker from './PairPicker.vue'
+import ParticipantGames from './ParticipantGames.vue'
 
 const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ added: [] }>()
@@ -25,6 +26,7 @@ const eligible = computed(() => {
       .map((participant) => [participant.number, participant]),
   )
 })
+const playing = computed(() => gameNamesBy(props.competition.games, (game) => game.sides.flat()))
 const isEnough = computed(() => eligible.value.size >= (isPairs.value ? 2 : 1))
 
 const { handleSubmit, isSubmitting } = useForm<{ sides: string[][] }>({
@@ -76,6 +78,7 @@ const add = handleSubmit(async ({ sides }) => {
         v-if="isPairs"
         v-model="sides"
         :participants="[...eligible.values()]"
+        :playing="playing"
         :disabled="isSubmitting"
       />
       <CheckList
@@ -86,7 +89,10 @@ const add = handleSubmit(async ({ sides }) => {
         :disabled="isSubmitting"
       >
         <template #default="{ option }">
-          <ParticipantName :participant="eligible.get(option)!" class="flex-1 font-bold" />
+          <span class="grid min-w-0 flex-1 gap-0.5 py-1">
+            <ParticipantName :participant="eligible.get(option)!" class="font-bold" />
+            <ParticipantGames v-if="playing.has(option)" :names="playing.get(option) ?? []" />
+          </span>
         </template>
       </CheckList>
     </div>
