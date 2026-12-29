@@ -47,7 +47,7 @@ watch(labels, () => {
           :number="competition.number"
           :sport="competition.sport"
         />
-        <CompetitionMenu :competition="competition" :is-full="isFull" />
+        <CompetitionMenu :competition="competition" />
       </div>
       <TableBadges :competition="competition" />
     </div>
