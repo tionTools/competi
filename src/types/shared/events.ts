@@ -4,6 +4,7 @@ import type {
   Competition,
   CompetitionSettings,
   CreationResult,
+  CreatorAccess,
   CreatorCredentials,
   GameAddition,
   GameTables,
@@ -38,6 +39,13 @@ export interface ClientToServerEvents {
   ) => void;
   "creator:set-join-closed": (isClosed: boolean) => void;
   "creator:finish": () => void;
+  /** Acknowledges the token of a new `CreatorAccess`; the one before it stops working. */
+  "creator:share-access": (ack: (token: string) => void) => void;
+  /** Acknowledges null when it has been used or is out of date. */
+  "creator:take-access": (
+    payload: CreatorAccess,
+    ack: (credentials: CreatorCredentials | null) => void,
+  ) => void;
   "creator:confirm": (participant: string) => void;
   "creator:rename": (
     payload: { participant: string; name: string },
@@ -93,6 +101,8 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   "creator:competition": (competition: Competition) => void;
   "creator:finished": () => void;
+  /** Another device runs the competition too from now on. */
+  "creator:access-taken": () => void;
   "participant:participation": (participation: Participation) => void;
   "participant:removed": () => void;
   "participant:left": () => void;

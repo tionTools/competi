@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MonitorSmartphone } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
 import LanguageLabel from '@/components/common/LanguageLabel.vue'
@@ -15,6 +16,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { canInstall, install } from '@/lib/install'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition } from '@/types/shared/competition'
+import AccessDialog from './AccessDialog.vue'
 import AddParticipantDialog from './AddParticipantDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 
@@ -23,6 +25,7 @@ const props = defineProps<{ competition: Competition; isFull: boolean }>()
 const creatorStore = useCreatorStore()
 const isAdding = ref(false)
 const isEditing = ref(false)
+const isSharingAccess = ref(false)
 const isSplittingBill = ref(false)
 const isFinishing = ref(false)
 
@@ -34,6 +37,11 @@ const actions = computed<MenuAction[]>(() => [
     run: () => (isAdding.value = true),
   },
   { label: 'Настройки', icon: SettingsIcon, run: () => (isEditing.value = true) },
+  {
+    label: 'Управлять с другого устройства',
+    icon: MonitorSmartphone,
+    run: () => (isSharingAccess.value = true),
+  },
   { label: 'Разделить счёт', icon: ReceiptIcon, run: () => (isSplittingBill.value = true) },
   props.competition.isJoinClosed
     ? {
@@ -69,6 +77,7 @@ const actions = computed<MenuAction[]>(() => [
   </ActionsMenu>
   <AddParticipantDialog v-model:open="isAdding" :sport="competition.sport" />
   <SettingsDialog v-model:open="isEditing" :competition="competition" />
+  <AccessDialog v-model:open="isSharingAccess" :number="competition.number" />
   <SplitBillDialog v-model:open="isSplittingBill" :competition="competition" />
   <ConfirmDialog
     v-model:open="isFinishing"

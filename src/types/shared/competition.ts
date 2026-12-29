@@ -149,6 +149,12 @@ export interface CreatorCredentials {
   secret: string;
 }
 
+/** From a link made on one of the creator's devices: it works once, on another one, and not for long. */
+export interface CreatorAccess {
+  number: string;
+  token: string;
+}
+
 /** `too-many`: there are several competitions from the same network, and all of them are in use. */
 export type CreationResult =
   | { credentials: CreatorCredentials; competition: Competition }

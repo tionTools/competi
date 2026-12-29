@@ -5,6 +5,7 @@ import { useSocketStore } from './socket'
 import type {
   Competition,
   CompetitionSettings,
+  CreatorAccess,
   CreatorCredentials,
   GameAddition,
   GameTables,
@@ -28,6 +29,8 @@ export const useCreatorStore = defineStore('creator', () => {
   /** The last competition's name: the next one starts with it. */
   const savedName = useLocalStorage('creator-name', '')
   const isFinished = ref(false)
+  /** How many times another device has got access while this page is open. */
+  const takenAccesses = ref(0)
   const isRestoring = computed(() => !!credentials.value && !competition.value)
 
   function open() {
@@ -37,6 +40,9 @@ export const useCreatorStore = defineStore('creator', () => {
       (socket) => {
         socket.on('creator:competition', (received) => {
           competition.value = received
+        })
+        socket.on('creator:access-taken', () => {
+          takenAccesses.value++
         })
         socket.on('creator:finished', () => {
           credentials.value = null
@@ -60,6 +66,21 @@ export const useCreatorStore = defineStore('creator', () => {
     competition.value = result.competition
     savedName.value = input.name
     isFinished.value = false
+    return true
+  }
+
+  /** For a link that opens the competition on another device. Rejects when the server doesn't answer in time. */
+  function shareAccess() {
+    return socketStore.request().emitWithAck('creator:share-access')
+  }
+
+  /** Replaces this device's own competition. False when the link doesn't work any more. Rejects when the server doesn't answer in time. */
+  async function takeAccess(access: CreatorAccess) {
+    const received = await socketStore.request().emitWithAck('creator:take-access', access)
+    if (!received) return false
+    credentials.value = received
+    competition.value = null
+    open()
     return true
   }
 
@@ -146,10 +167,13 @@ export const useCreatorStore = defineStore('creator', () => {
     isJoinSoundOn,
     savedName,
     isFinished,
+    takenAccesses,
     isRestoring,
     open,
     close,
     create,
+    shareAccess,
+    takeAccess,
     updateSettings,
     renumberTable,
     setJoinClosed,
