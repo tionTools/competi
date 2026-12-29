@@ -472,7 +472,7 @@ async function submit(event: Event) {
       >
         <template #default="{ option }">
           <span class="grid min-w-0 flex-1 gap-0.5 py-1">
-            <ParticipantName :participant="eligible.get(option)!" is-in-game class="font-bold" />
+            <ParticipantName :participant="eligible.get(option)!" class="font-bold" />
             <ParticipantGames v-if="playing.has(option)" :names="playing.get(option) ?? []" />
           </span>
         </template>

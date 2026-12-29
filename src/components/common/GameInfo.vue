@@ -66,7 +66,6 @@ const winners = computed(() =>
             v-for="participant in side"
             :key="participant.number"
             :participant="participant"
-            is-in-game
             is-whole
             class="font-bold"
           />

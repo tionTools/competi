@@ -194,7 +194,6 @@
   --color-badge-8: var(--badge-8);
   --color-badge-8-foreground: var(--badge-8-foreground);
   --animate-ringing: ringing 0.36s ease-in-out infinite;
-  --animate-breath: breath 2s ease-in-out infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -208,12 +207,6 @@
   }
   50% {
     transform: rotate(13deg);
-  }
-}
-
-@keyframes breath {
-  50% {
-    transform: scale(0.85);
   }
 }
 

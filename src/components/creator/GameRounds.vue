@@ -83,7 +83,6 @@ watch(
               v-for="participant in membersOf(side)"
               :key="participant.number"
               :participant="participant"
-              is-in-game
               is-whole
               class="font-bold"
             />

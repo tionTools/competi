@@ -14,12 +14,11 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   events. No stores or sockets. Static files come from `src/assets/`.
 - **`src/components/common/`** — presentation pieces that know the app's types, shared by the
   features, such as `ParticipantName.vue`: a participant in any list, table or
-  match is drawn only with it (status, name, number). It truncates to the parent's width, so give the
-  parent `min-w-0`; its `size` is `sm`, `md` or `lg`. On a game's tab and where a game's players are chosen it is `is-in-game`: no status, and a square number for
-  whoever was added by hand.
-  In a game's table, its match window and on the participant's page a name is drawn with `common/PlayerName.vue` instead, whose
-  `marks-manual` (the same square number) is only for the creator:
-  participants never see who was added by hand, only who has left.
+  match is drawn only with it (name, number; a square one for whoever was added by hand). It truncates to the parent's width, so give the
+  parent `min-w-0`; its `size` is `sm`, `md` or `lg`.
+  In the creator's list of participants, a game's table, its match window and on the participant's page a name is drawn with
+  `common/PlayerName.vue` instead, the number first. Its `marks-manual` (the same square number) and `has-presence` (the dot) are only for
+  the creator: participants never see who was added by hand or is online, only who has left.
 - **`src/sports/<sport>/`** — a sport's own names and rules, each loaded lazily. Sports repeat the same
   rules on purpose; don't merge them. Components get the rules with `useSportRules()`, inside
   `SportRulesProvider`; the points and places come from the server. A new sport also needs its entries in

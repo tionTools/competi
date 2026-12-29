@@ -3,7 +3,7 @@ import { EllipsisVertical } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
 import { fullParticipantLabel, participantLabel } from '@/components/common/labels'
-import ParticipantName from '@/components/common/ParticipantName.vue'
+import PlayerName from '@/components/common/PlayerName.vue'
 import ParticipantRenameDialog from '@/components/common/ParticipantRenameDialog.vue'
 import EditIcon from '@/components/icons/EditIcon.vue'
 import RemovePersonIcon from '@/components/icons/RemovePersonIcon.vue'
@@ -65,7 +65,7 @@ const actions = computed(() => {
     :actions="actions"
   >
     <template #header>
-      <ParticipantName :participant="participant" is-whole />
+      <PlayerName :player="participant" marks-manual has-presence />
     </template>
   </ActionsMenu>
   <SummonDialog

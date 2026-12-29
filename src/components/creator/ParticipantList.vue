@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { participantLabel } from '@/components/common/labels'
-import ParticipantName from '@/components/common/ParticipantName.vue'
+import PlayerName from '@/components/common/PlayerName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
@@ -79,12 +79,12 @@ const groups = computed(() => [
           :class="{ 'bg-muted text-muted-foreground': participant.hasLeft }"
         >
           <div class="grid min-w-0 flex-1 gap-0.5 py-1">
-            <ParticipantName :participant="participant" class="font-bold" />
-            <p v-if="participant.hasLeft" class="pl-6.5 text-sm">Больше не участвует</p>
+            <PlayerName :player="participant" marks-manual has-presence has-door />
+            <p v-if="participant.hasLeft" class="pl-9.75 text-sm">Больше не участвует</p>
             <ParticipantGames
               v-else-if="playing.has(participant.number)"
               :names="playing.get(participant.number) ?? []"
-              class="pl-6.5"
+              class="pl-9.75"
             />
           </div>
           <template v-if="!participant.hasLeft">
