@@ -72,6 +72,16 @@ const action = computed(() => {
   return reported ? `Подтвердить ${scoreLabel(reported)}` : 'Ввести счёт'
 })
 
+/** What each side has said, once either has. Null when there is nobody to wait for. */
+const reports = computed(() => {
+  if (state.value !== 'reported' && state.value !== 'disputed') return []
+  return props.match.reports.map((score, index) => {
+    if (score) return { icon: CheckIcon, text: `Указан счёт ${scoreLabel(score)}` }
+    const canReport = props.members[index]?.some(({ isManual, hasLeft }) => !isManual && !hasLeft)
+    return canReport ? { icon: ClockIcon, text: 'Счёт ещё не указан' } : null
+  })
+})
+
 /** Someone has to be there to see the warning. */
 const canPrepare = computed(
   () =>
@@ -128,6 +138,13 @@ const canPrepare = computed(
           is-in-game
           class="font-bold"
         />
+        <span
+          v-if="reports[index]"
+          class="flex items-center gap-1.5 text-[0.9375rem] text-muted-foreground"
+        >
+          <component :is="reports[index].icon" class="size-4 shrink-0" />
+          {{ reports[index].text }}
+        </span>
       </span>
       <span v-if="match.score" class="min-w-6 text-right text-xl font-bold tabular-nums">
         {{ match.score[index] }}
