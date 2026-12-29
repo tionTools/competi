@@ -66,7 +66,7 @@ function split(index: number) {
             <CheckIcon v-if="participant.number === first?.number" class="size-4" />
           </span>
           <span class="grid min-w-0 flex-1 gap-0.5 py-1">
-            <ParticipantName :participant="participant" class="font-bold" />
+            <ParticipantName :participant="participant" is-in-game class="font-bold" />
             <ParticipantGames
               v-if="playing?.has(participant.number)"
               :names="playing.get(participant.number) ?? []"
@@ -90,6 +90,7 @@ function split(index: number) {
               v-for="participant in members(pair)"
               :key="participant.number"
               :participant="participant"
+              is-in-game
               class="font-bold"
             />
           </span>

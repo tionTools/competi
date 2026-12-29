@@ -84,6 +84,7 @@ const groups = computed(() => [
             <ParticipantGames
               v-else-if="playing.has(participant.number)"
               :names="playing.get(participant.number) ?? []"
+              class="pl-6.5"
             />
           </div>
           <template v-if="!participant.hasLeft">

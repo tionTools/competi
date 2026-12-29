@@ -78,7 +78,12 @@ function clear(number: number) {
               :key="side.map((member) => member.number).join()"
               class="grid gap-1 py-1.5 last:pb-0"
             >
-              <PlayerName v-for="member in side" :key="member.number" :player="member" />
+              <PlayerName
+                v-for="member in side"
+                :key="member.number"
+                :player="member"
+                marks-manual
+              />
             </span>
           </span>
         </button>

@@ -73,6 +73,7 @@ function toggle(side: string[], isChosen: boolean) {
             v-for="member in members"
             :key="member.number"
             :participant="member"
+            is-in-game
             class="font-bold"
           />
         </span>
