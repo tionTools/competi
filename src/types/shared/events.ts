@@ -3,7 +3,7 @@
 import type {
   Competition,
   CompetitionSettings,
-  CreatedCompetition,
+  CreationResult,
   CreatorCredentials,
   GameAddition,
   GameTables,
@@ -25,7 +25,7 @@ import type {
 export interface ClientToServerEvents {
   "creator:create": (
     payload: NewCompetition,
-    ack: (created: CreatedCompetition) => void,
+    ack: (result: CreationResult) => void,
   ) => void;
   "creator:update-settings": (
     payload: CompetitionSettings,

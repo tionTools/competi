@@ -9,6 +9,7 @@ import SettingsForm from '@/components/creator/SettingsForm.vue'
 import { toast } from '@/lib/toasts'
 import { playSound, unlockSounds } from '@/lib/sounds'
 import { useCreatorStore } from '@/stores/creator'
+import type { NewCompetition } from '@/types/shared/competition'
 
 const creatorStore = useCreatorStore()
 
@@ -32,6 +33,11 @@ watch(
     if (isFinished) toast.success('Прошлый турнир завершён')
   },
 )
+
+async function create(input: NewCompetition) {
+  if (await creatorStore.create(input)) return
+  return 'Из вашей сети уже создано пять турниров, и все они идут. Завершите один из них или попробуйте позже.'
+}
 </script>
 
 <template>
@@ -47,7 +53,7 @@ watch(
   </p>
   <SettingsForm
     v-else
-    :save="creatorStore.create"
+    :save="create"
     submit-label="Создать турнир"
     failure-message="Couldn't create the competition."
   >

@@ -149,7 +149,7 @@ export interface CreatorCredentials {
   secret: string;
 }
 
-export interface CreatedCompetition {
-  credentials: CreatorCredentials;
-  competition: Competition;
-}
+/** `too-many`: there are several competitions from the same network, and all of them are in use. */
+export type CreationResult =
+  | { credentials: CreatorCredentials; competition: Competition }
+  | { error: "too-many" };

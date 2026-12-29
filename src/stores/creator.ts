@@ -52,13 +52,15 @@ export const useCreatorStore = defineStore('creator', () => {
     competition.value = null
   }
 
-  /** Rejects when the server doesn't answer in time. */
+  /** False when there are too many competitions from this network. Rejects when the server doesn't answer in time. */
   async function create(input: NewCompetition) {
-    const created = await socketStore.request().emitWithAck('creator:create', input)
-    credentials.value = created.credentials
-    competition.value = created.competition
+    const result = await socketStore.request().emitWithAck('creator:create', input)
+    if ('error' in result) return false
+    credentials.value = result.credentials
+    competition.value = result.competition
     savedName.value = input.name
     isFinished.value = false
+    return true
   }
 
   /** Rejects when the server doesn't answer in time. */

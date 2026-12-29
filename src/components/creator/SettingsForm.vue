@@ -7,6 +7,7 @@ import GeneratedTextField from '@/components/form/GeneratedTextField.vue'
 import TimeField from '@/components/form/TimeField.vue'
 import MinusIcon from '@/components/icons/MinusIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
+import WarningIcon from '@/components/icons/WarningIcon.vue'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -29,7 +30,8 @@ const MAX_TABLES = 6
 const props = defineProps<{
   /** Without it the form is for a new competition: it asks for the sport too and takes the whole page. */
   initial?: NewCompetition
-  save: (settings: NewCompetition) => Promise<void>
+  /** Resolves to the reason when the server refuses. */
+  save: (settings: NewCompetition) => Promise<string | void>
   submitLabel: string
   failureMessage: string
 }>()
@@ -38,7 +40,7 @@ const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
 const tablesLabelId = useId()
 const gameId = useId()
-const hasFailed = ref(false)
+const failure = ref<string>()
 
 const { handleSubmit, isSubmitting } = useForm<NewCompetition>({
   initialValues: {
@@ -57,11 +59,11 @@ const generate = computed(() => {
 })
 
 const saveValues = handleSubmit(async ({ name, startTime, tableCount, sport }) => {
-  hasFailed.value = false
+  failure.value = undefined
   try {
-    await props.save({ name, startTime, tableCount, sport })
+    failure.value = (await props.save({ name, startTime, tableCount, sport })) ?? undefined
   } catch {
-    hasFailed.value = true
+    failure.value = `${props.failureMessage} Check your connection and try again.`
   }
 })
 
@@ -159,8 +161,13 @@ async function submit(event: Event) {
 
       <template v-if="$slots.warning" #warning><slot name="warning" /></template>
       <template #action>
-        <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
-          {{ failureMessage }} Check your connection and try again.
+        <p
+          v-if="failure"
+          role="alert"
+          class="flex gap-2 rounded-md border border-alert-foreground/30 bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
+        >
+          <WarningIcon class="size-5 shrink-0" />
+          {{ failure }}
         </p>
         <Button type="submit" size="lg" :disabled="isSubmitting">
           {{ submitLabel }}
