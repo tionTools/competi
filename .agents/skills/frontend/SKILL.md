@@ -30,6 +30,7 @@ Installed; use these and don't add an alternative.
 | toasts | `toast.success()`, `toast.error()` from `src/lib/toasts.ts`: two at once, the rest wait; the `Toaster` is in `src/App.vue` |
 | animation classes | `tw-animate-css` |
 | forms | `vee-validate` |
+| translations | `vue-i18n` |
 | server | `socket.io-client`; there is no HTTP client |
 
 ## Modern web guidance
@@ -43,10 +44,13 @@ commands serve the latest version, which may differ from the pinned one.
 
 ## Must-knows
 
-- **One language, Russian, and one light look**, by the user's decision: no i18n library, no dark
-  theme. Text is written straight in the components. Only system messages are in English, also by the
-  user's decision: connecting, reconnecting, loading and failed requests. Refusals by the
-  competition's rules (admission closed, no places left) and form hints stay in Russian.
+- **One light look**, by the user's decision: no dark theme.
+- **Six languages, through `vue-i18n`**: texts are in `src/i18n/messages/`, one file per language, `ru.ts` sets the keys of the
+  others; components use `useI18n()`. The app is being translated page by page: a component not reached yet still has Russian
+  text inside. New text on a translated page goes into all six files. The language is never in the address
+  (`src/stores/language.ts`). Only system messages stay in English in every language, by the user's decision, and are written
+  straight in the components: connecting, reconnecting, loading and failed requests. Refusals by the competition's rules
+  (admission closed, no places left) and form hints are translated.
 - **No support for screen readers**, by the user's decision: no `aria-*`, `role`, `sr-only` text or image descriptions, whatever a
   guide says. Only what something else needs stays: `aria-invalid` and `aria-pressed` for styles, a `DialogTitle` in every dialog and
   `:aria-describedby="undefined"` in one without a description, or reka-ui warns.

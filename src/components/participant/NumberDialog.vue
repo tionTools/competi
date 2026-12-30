@@ -2,6 +2,7 @@
 import { CircleX, LoaderCircle, WifiOff } from '@lucide/vue'
 import { promiseTimeout } from '@vueuse/core'
 import { onUnmounted, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,27 +17,20 @@ import { Label } from '@/components/ui/label'
 import { useParticipantStore } from '@/stores/participant'
 import { useSocketStore } from '@/stores/socket'
 
-const TITLES = [
-  'Залетаем в игру?',
-  'Ну что, сыграем?',
-  'Вы с нами?',
-  'Присоединяйтесь!',
-  'Время показать класс!',
-  'Компания в сборе?',
-  'Пора в игру!',
-]
+const TITLE_COUNT = 7
 const NUMBER_LENGTH = 4
 /** The answer comes at once: without a pause nobody would notice the search. */
 const MIN_SEARCH_MS = 600
 
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
 const participantStore = useParticipantStore()
 const socketStore = useSocketStore()
 const router = useRouter()
 const id = useId()
 const number = ref('')
-const title = ref('')
+const titleIndex = ref(Math.floor(Math.random() * TITLE_COUNT))
 
 const search = ref<'idle' | 'pending' | 'not-found' | 'failed'>('idle')
 
@@ -56,8 +50,8 @@ function closeSocket() {
 
 /** Another one each time the dialog opens. */
 function changeTitle() {
-  const others = TITLES.filter((other) => other !== title.value)
-  title.value = others[Math.floor(Math.random() * others.length)] ?? ''
+  const step = 1 + Math.floor(Math.random() * (TITLE_COUNT - 1))
+  titleIndex.value = (titleIndex.value + step) % TITLE_COUNT
 }
 
 watch(open, (isOpen) => {
@@ -105,13 +99,13 @@ function startCorrecting() {
   <Dialog v-model:open="open">
     <DialogContent class="gap-6 pb-4">
       <DialogHeader>
-        <DialogTitle>{{ title }}</DialogTitle>
-        <DialogDescription
-          >Введите код из четырёх цифр.<br />Его подскажет организатор.</DialogDescription
-        >
+        <DialogTitle>{{ t(`numberDialog.titles[${titleIndex}]`) }}</DialogTitle>
+        <DialogDescription class="whitespace-pre-line">{{
+          t('numberDialog.hint')
+        }}</DialogDescription>
       </DialogHeader>
       <div class="grid justify-items-center gap-3">
-        <Label :for="id" class="text-[1.0625rem]">Код турнира</Label>
+        <Label :for="id" class="text-[1.0625rem]">{{ t('numberDialog.label') }}</Label>
         <div
           @pointerdown="startCorrecting"
           @keydown.left="startCorrecting"
@@ -136,11 +130,11 @@ function startCorrecting() {
         <div class="flex h-6 items-center justify-center gap-2 whitespace-nowrap">
           <template v-if="search === 'pending'">
             <LoaderCircle class="size-5 shrink-0 animate-spin" />
-            Ищем турнир…
+            {{ t('numberDialog.searching') }}
           </template>
           <template v-else-if="search === 'not-found'">
             <CircleX class="size-5 shrink-0 text-destructive" />
-            <span class="font-bold text-destructive">Такого турнира нет</span>
+            <span class="font-bold text-destructive">{{ t('numberDialog.notFound') }}</span>
           </template>
           <template v-else-if="search === 'failed'">
             <WifiOff class="size-5 shrink-0" />

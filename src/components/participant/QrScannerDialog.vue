@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import {
   Dialog,
@@ -12,6 +13,7 @@ import QrScanner from './QrScanner.vue'
 const emit = defineEmits<{ giveUp: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
 const router = useRouter()
 
 async function enter(number: string) {
@@ -29,10 +31,8 @@ function giveUp() {
   <Dialog v-model:open="open">
     <DialogContent class="gap-5 pb-4">
       <DialogHeader>
-        <DialogTitle>Сканировать QR-код</DialogTitle>
-        <DialogDescription
-          >Наведите камеру на QR-код турнира.<br />Его покажет организатор.</DialogDescription
-        >
+        <DialogTitle>{{ t('scanner.title') }}</DialogTitle>
+        <DialogDescription class="whitespace-pre-line">{{ t('scanner.hint') }}</DialogDescription>
       </DialogHeader>
       <QrScanner @found="enter" @give-up="giveUp" />
     </DialogContent>

@@ -2,8 +2,10 @@
 import { LoaderCircle } from '@lucide/vue'
 import { until } from '@vueuse/core'
 import { onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import logo from '@/assets/logo.svg'
+import LanguagePicker from '@/components/common/LanguagePicker.vue'
 import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import QrIcon from '@/components/icons/QrIcon.vue'
@@ -17,6 +19,7 @@ import { useParticipantStore } from '@/stores/participant'
 
 const ANSWER_TIMEOUT_MS = 5000
 
+const { t } = useI18n()
 const creatorStore = useCreatorStore()
 const participantStore = useParticipantStore()
 const router = useRouter()
@@ -50,7 +53,8 @@ async function participate() {
 
 <template>
   <div class="-my-6 grid flex-1 auto-rows-fr text-center">
-    <div class="grid place-items-center band-primary pt-3 pb-6">
+    <div class="grid grid-rows-[auto_1fr] place-items-center band-primary pt-3 pb-6">
+      <div class="justify-self-end"><LanguagePicker /></div>
       <img
         :src="logo"
         alt=""
@@ -61,9 +65,9 @@ async function participate() {
       />
     </div>
     <div class="grid content-end gap-2 pt-4 pb-7">
-      <h1 class="heading text-[1.8125rem]">Кто сегодня в&nbsp;игре?</h1>
+      <h1 class="heading text-[1.8125rem]">{{ t('home.title') }}</h1>
       <p class="text-lg/[1.39] text-balance">
-        Играйте с друзьями. Мы&nbsp;составим пары и&nbsp;посчитаем очки.
+        {{ t('home.text') }}
       </p>
     </div>
     <div class="grid grid-cols-1 content-start gap-5 pb-6">
@@ -75,7 +79,7 @@ async function participate() {
           :disabled="isChecking"
           @click="participate"
         >
-          {{ participantStore.credentials ? 'Вернуться в турнир' : 'Войти по коду' }}
+          {{ t(participantStore.credentials ? 'home.backToCompetition' : 'home.enterCode') }}
           <LoaderCircle v-if="isChecking" data-icon="end" class="size-6 animate-spin" />
           <NextIcon v-else data-icon="end" class="size-6" />
         </Button>
@@ -91,18 +95,16 @@ async function participate() {
         </Button>
       </div>
       <p class="text-muted-foreground">
-        Собираете друзей?
+        {{ t('home.invitation') }}
         <RouterLink
           :to="{ name: 'creator' }"
           class="ml-1 inline-block py-2.5 font-bold text-foreground underline underline-offset-6"
-          >{{
-            creatorStore.credentials ? 'Вернуться в управление турниром' : 'Создать турнир'
-          }}</RouterLink
+          >{{ t(creatorStore.credentials ? 'home.backToManaging' : 'home.create') }}</RouterLink
         >
       </p>
       <Button v-if="canInstall()" type="button" variant="outline" @click="install">
         <DownloadIcon data-icon="start" class="size-5" />
-        Установить приложение
+        {{ t('home.install') }}
       </Button>
     </div>
     <NumberDialog v-model:open="isEnteringNumber" />

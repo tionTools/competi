@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import { createQrReader } from '@/lib/qrReader'
@@ -8,6 +9,7 @@ const READ_INTERVAL_MS = 150
 
 const emit = defineEmits<{ found: [number: string]; giveUp: [] }>()
 
+const { t } = useI18n()
 const router = useRouter()
 const video = useTemplateRef('video')
 const state = ref<'starting' | 'scanning' | 'foreign' | 'denied' | 'failed'>('starting')
@@ -76,10 +78,10 @@ onUnmounted(() => {
 <template>
   <div v-if="state === 'denied' || state === 'failed'" class="grid gap-4 text-center">
     <p v-if="state === 'denied'">
-      Нет доступа к камере. Разрешите его в настройках браузера или введите код вручную.
+      {{ t('scanner.denied') }}
     </p>
     <p v-else>Couldn't start the camera.</p>
-    <Button type="button" size="lg" @click="emit('giveUp')">Ввести код</Button>
+    <Button type="button" size="lg" @click="emit('giveUp')">{{ t('scanner.enterCode') }}</Button>
   </div>
   <div v-else class="grid gap-3 text-center">
     <video
@@ -91,7 +93,7 @@ onUnmounted(() => {
     <p class="min-h-6">
       <template v-if="state === 'starting'">Starting the camera…</template>
       <span v-else-if="state === 'foreign'" class="font-bold text-destructive">
-        Это не QR-код турнира
+        {{ t('scanner.foreign') }}
       </span>
     </p>
   </div>
