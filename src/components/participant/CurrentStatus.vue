@@ -2,6 +2,7 @@
 import { Table2 } from '@lucide/vue'
 import { useTitle } from '@vueuse/core'
 import { computed } from 'vue'
+import { SITE } from '@/components/common/labels'
 import { Button } from '@/components/ui/button'
 import { useParticipantStore } from '@/stores/participant'
 import type { Participation } from '@/types/shared/participation'
@@ -10,8 +11,6 @@ import { currentMatch, currentStep } from './roadmap'
 import { participantStatus, summonsTitle } from './status'
 import StatusCard from './StatusCard.vue'
 import SummonsDialog from './SummonsDialog.vue'
-
-const SITE = 'competi.tion'
 
 const props = defineProps<{ participation: Participation; gameLabels: Map<string, string> }>()
 const emit = defineEmits<{ openTable: [] }>()

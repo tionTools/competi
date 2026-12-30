@@ -1,5 +1,7 @@
 import type { Score } from '@/types/shared/competition'
 
+export const SITE = 'competi.tion'
+
 interface Named {
   name: string
   number: string

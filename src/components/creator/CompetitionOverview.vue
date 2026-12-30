@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useTitle } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import defaultEmblem from '@/assets/icons/game-default.svg'
 import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
+import { SITE, competitionLabel } from '@/components/common/labels'
 import StickyAction from '@/components/common/StickyAction.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
@@ -40,6 +42,10 @@ const waitingCount = computed(
 const canCreateGame = computed(
   () => (props.competition?.participants.filter(canPlay).length ?? 0) >= MIN_PARTICIPANTS,
 )
+
+useTitle(() => (props.competition ? `${competitionLabel(props.competition)} · ${SITE}` : SITE), {
+  restoreOnUnmount: () => SITE,
+})
 
 watch(labels, () => {
   if (!labels.value.has(tab.value)) tab.value = PARTICIPANTS_TAB
