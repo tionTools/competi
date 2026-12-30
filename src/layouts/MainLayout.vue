@@ -9,7 +9,7 @@ const socketStore = useSocketStore()
     <p
       v-if="socketStore.isLost"
       role="status"
-      class="sticky top-2 z-10 mb-4 rounded-md bg-destructive px-4 py-2 text-center text-sm text-white"
+      class="pointer-events-none fixed inset-x-4 top-[max(0.5rem,env(safe-area-inset-top))] z-10 mx-auto max-w-md rounded-md bg-destructive px-4 py-2 text-center text-sm text-white"
     >
       Connection lost. Reconnecting…
     </p>

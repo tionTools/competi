@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import BookIcon from '@/components/icons/BookIcon.vue'
 import TrophyIcon from '@/components/icons/TrophyIcon.vue'
+import { Skeleton } from '@/components/ui/skeleton'
 import { plural } from '@/lib/plural'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
@@ -14,7 +15,7 @@ import { placesLabel } from './sports'
 const props = defineProps<{ game: Game; sport: Sport; participants: Participant[] }>()
 
 const rules = useSportRules()
-const series = computed(() => rules.series[props.game.series])
+const series = computed(() => rules.value?.series[props.game.series])
 const progress = computed(() => gameProgress(props.game))
 const winners = computed(() =>
   progress.value.winners.map((side) =>
@@ -47,9 +48,11 @@ const winners = computed(() =>
     <div class="mt-3 border-t pt-3 text-[0.9375rem]/snug">
       <h3 class="flex items-center gap-2 text-base font-bold">
         <BookIcon class="size-5 shrink-0" />
-        {{ series?.label }}
+        <Skeleton v-if="!rules" class="h-5 w-40" />
+        <template v-else>{{ series?.label }}</template>
       </h3>
-      <p class="mt-1 text-muted-foreground">{{ series?.description }}</p>
+      <Skeleton v-if="!rules" class="mt-1 h-5" />
+      <p v-else class="mt-1 text-muted-foreground">{{ series?.description }}</p>
     </div>
 
     <div

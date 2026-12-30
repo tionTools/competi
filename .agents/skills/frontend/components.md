@@ -21,7 +21,7 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   the creator: participants never see who was added by hand or is online, only who has left.
 - **`src/sports/<sport>/`** — a sport's own names and rules, each loaded lazily. Sports repeat the same
   rules on purpose; don't merge them. Components get the rules with `useSportRules()`, inside
-  `SportRulesProvider`; the points and places come from the server. A new sport also needs its entries in
+  `SportRulesProvider`: undefined until loaded, so draw a `Skeleton` where they are needed; the points and places come from the server. A new sport also needs its entries in
   `sports/rules.ts`, `sports/generateName.ts` and `components/common/sports.ts` (icons, what a table is
   called: these load at once), and leaves `components/common/upcomingSports.ts`.
 - **`src/components/icons/`** — the design's own icons, from `../design/assets/`; Lucide only for what it lacks. In a
@@ -45,6 +45,9 @@ relative imports.
 
 - **Every confirmation is a `ConfirmDialog`** (`components/ui/confirm-dialog`), never inline or a native
   `confirm()`.
+- **While data loads, the page itself is shown**, with a `Skeleton` in place of each component that lacks its data,
+  by the user's decision: no loading text and no copy of the page made of skeletons. With a saved key it is always
+  the competition's page, never the form to create or join one.
 - **Names may be empty**: show them only through `components/common/labels.ts`, never `.name` itself.
 - **What a participant must not miss is their status card** (`participant/status.ts`, `StatusCard.vue`), with a sound from
   `ParticipantLayout.vue`, never a dialog over it. For what has no such place there is a notice: `showNotice()` from `composables/useNotice.ts`, an

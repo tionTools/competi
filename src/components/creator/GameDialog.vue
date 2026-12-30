@@ -7,6 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useSportRules } from '@/sports/rules'
 import type { Competition } from '@/types/shared/competition'
 import GameForm from './GameForm.vue'
 
@@ -14,6 +16,7 @@ defineProps<{ competition: Competition }>()
 const emit = defineEmits<{ created: [id: string] }>()
 const open = defineModel<boolean>('open', { required: true })
 const form = useTemplateRef('form')
+const rules = useSportRules()
 
 // Closed while the game is being created, it would not open the game's tab.
 function setOpen(value: boolean) {
@@ -37,7 +40,16 @@ function finish(id: string) {
           Выберите формат, сколько играть, где играть и кто участвует.
         </DialogDescription>
       </DialogHeader>
-      <GameForm ref="form" :competition="competition" @created="finish" />
+      <GameForm
+        v-if="rules"
+        ref="form"
+        :competition="competition"
+        :rules="rules"
+        @created="finish"
+      />
+      <div v-else class="grid content-start gap-3">
+        <Skeleton v-for="index in 2" :key="index" class="h-32 rounded-xl" />
+      </div>
     </DialogContent>
   </Dialog>
 </template>

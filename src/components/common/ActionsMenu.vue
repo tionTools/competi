@@ -21,7 +21,12 @@ export interface MenuAction {
 }
 
 /** Without an `icon` it is the page's own menu. */
-defineProps<{ label: string; actions: MenuAction[]; icon?: Component }>()
+defineProps<{
+  label: string
+  actions: MenuAction[]
+  icon?: Component
+  isDisabled?: boolean
+}>()
 defineSlots<{
   header?(): unknown
   /** A group of its own, above the destructive actions. */
@@ -51,6 +56,7 @@ function runChosen(event: Event) {
         variant="ghost"
         size="icon"
         :aria-label="label"
+        :disabled="isDisabled"
         :class="{ 'rounded-full border border-border bg-card': !icon }"
       >
         <component :is="icon ?? MenuIcon" class="size-6" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { until, useEventListener } from '@vueuse/core'
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BackHeader from '@/components/common/BackHeader.vue'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
@@ -23,10 +23,16 @@ const roleStore = useRoleStore()
 const route = useRoute()
 const router = useRouter()
 
-const isTakingAccess = ref(false)
+/** The competition a link is opening. */
+const openingNumber = ref<string>()
 /** Waits for the creator's consent: this device already runs another competition. */
 const offeredAccess = ref<CreatorAccess>()
 const isAsking = ref(false)
+
+/** Known before the server answers, so the page is not created anew when it does. */
+const number = computed(
+  () => creatorStore.competition?.number ?? creatorStore.credentials?.number ?? openingNumber.value,
+)
 
 creatorStore.open()
 // Not `onUnmounted`: by then the participant's page has opened its own connection.
@@ -70,7 +76,7 @@ watch(
 )
 
 async function receiveAccess(access: CreatorAccess) {
-  isTakingAccess.value = true
+  openingNumber.value = access.number
   await until(() => creatorStore.isRestoring).toBe(false, { timeout: ANSWER_TIMEOUT_MS })
   const current = creatorStore.competition?.number
   // Without an answer it isn't known whether there is a competition to lose.
@@ -80,7 +86,7 @@ async function receiveAccess(access: CreatorAccess) {
     offeredAccess.value = access
     isAsking.value = true
   }
-  isTakingAccess.value = false
+  openingNumber.value = undefined
 }
 
 async function takeAccess(access: CreatorAccess) {
@@ -99,20 +105,9 @@ async function create(input: NewCompetition) {
 </script>
 
 <template>
-  <SportRulesProvider
-    v-if="creatorStore.competition"
-    :key="creatorStore.competition.number"
-    :sport="creatorStore.competition.sport"
-  >
-    <CompetitionOverview :competition="creatorStore.competition" />
+  <SportRulesProvider v-if="number" :key="number" :sport="creatorStore.competition?.sport">
+    <CompetitionOverview :number="number" :competition="creatorStore.competition" />
   </SportRulesProvider>
-  <p
-    v-else-if="creatorStore.isRestoring || isTakingAccess"
-    role="status"
-    class="text-muted-foreground"
-  >
-    Connecting to the competition…
-  </p>
   <SettingsForm
     v-else
     :save="create"

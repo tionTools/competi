@@ -4,6 +4,7 @@ import CheckIcon from '@/components/icons/CheckIcon.vue'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useSportRules } from '@/sports/rules'
 import type { Participant, Score, Series } from '@/types/shared/competition'
 import { scoreLabel } from './labels'
@@ -27,7 +28,8 @@ const emit = defineEmits<{ saved: [] }>()
 
 const rules = useSportRules()
 const scores = computed(
-  () => new Map(rules.series[props.series]?.scores.map((score) => [scoreLabel(score), score])),
+  () =>
+    new Map(rules.value?.series[props.series]?.scores.map((score) => [scoreLabel(score), score])),
 )
 const chosen = ref(props.score ? scoreLabel(props.score) : undefined)
 const savedKey = computed(() => props.saved && scoreLabel(props.saved))
@@ -96,7 +98,11 @@ async function submit() {
       <p>Вы выиграли</p>
       <p>Вы проиграли</p>
     </div>
+    <div v-if="!rules" class="mt-2.5 grid grid-cols-2 gap-2.5">
+      <Skeleton v-for="index in 4" :key="index" class="h-14" />
+    </div>
     <RadioGroup
+      v-else
       v-model="chosen"
       aria-label="Счёт"
       class="mt-2.5 grid-cols-2 gap-2.5"

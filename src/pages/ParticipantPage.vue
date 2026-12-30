@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
 import NameForm from '@/components/participant/NameForm.vue'
@@ -10,6 +10,11 @@ const props = defineProps<{ number: string }>()
 
 const participantStore = useParticipantStore()
 const router = useRouter()
+
+/** Known before the server answers, so the page is not created anew when it does. */
+const joined = computed(
+  () => participantStore.participation?.competition ?? participantStore.credentials?.competition,
+)
 
 // Not before the server confirms it: the saved competition may be over.
 watch(
@@ -24,15 +29,8 @@ watch(
 </script>
 
 <template>
-  <SportRulesProvider
-    v-if="participantStore.participation"
-    :key="participantStore.participation.competition"
-    :sport="participantStore.participation.sport"
-  >
+  <SportRulesProvider v-if="joined" :key="joined" :sport="participantStore.participation?.sport">
     <ParticipationStatus :participation="participantStore.participation" />
   </SportRulesProvider>
-  <p v-else-if="participantStore.isRestoring" role="status" class="text-muted-foreground">
-    Connecting to the competition…
-  </p>
   <NameForm v-else :key="number" :competition="number" />
 </template>

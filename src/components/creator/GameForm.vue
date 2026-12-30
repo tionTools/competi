@@ -21,7 +21,7 @@ import OpponentPicker from './OpponentPicker.vue'
 import { freeSides, sideKey, type TablePick } from './firstRound'
 import CheckList from './CheckList.vue'
 import { GAME_FORMATS, canPlay, gameNamesBy } from '@/components/common/gameFormats'
-import { useSportRules, type SeriesKind } from '@/sports/rules'
+import type { SeriesKind, SportRules } from '@/sports/rules'
 import PairPicker from './PairPicker.vue'
 import ParticipantGames from './ParticipantGames.vue'
 import TableGrid from './TableGrid.vue'
@@ -51,12 +51,11 @@ const SERIES_KINDS: Record<SeriesKind, string> = {
   matches: 'Фиксированное число матчей',
 }
 
-const props = defineProps<{ competition: Competition }>()
+const props = defineProps<{ competition: Competition; rules: SportRules }>()
 const emit = defineEmits<{ created: [id: string] }>()
 
-const rules = useSportRules()
-const formats = Object.keys(rules.formats) as GameFormat[]
-const seriesOf = (format: GameFormat) => rules.formats[format] ?? []
+const formats = Object.keys(props.rules.formats) as GameFormat[]
+const seriesOf = (format: GameFormat) => props.rules.formats[format] ?? []
 
 const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
@@ -198,7 +197,7 @@ const seriesGroups = computed(() =>
   (Object.keys(SERIES_KINDS) as SeriesKind[])
     .map((kind) => ({
       kind,
-      options: seriesOf(format.value).filter((value) => rules.series[value]?.kind === kind),
+      options: seriesOf(format.value).filter((value) => props.rules.series[value]?.kind === kind),
     }))
     .filter(({ options }) => options.length > 0),
 )

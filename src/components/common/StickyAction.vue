@@ -6,7 +6,7 @@
 </script>
 
 <template>
-  <div data-sticky-action class="sticky bottom-0 z-1 -mb-6 grid gap-2 bg-background pt-2 pb-6">
+  <div data-sticky-action class="sticky bottom-0 z-1 -mb-6 grid gap-2 bg-background pt-2 pb-3">
     <slot />
   </div>
 </template>

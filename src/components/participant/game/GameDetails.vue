@@ -14,6 +14,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { plural } from '@/lib/plural'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Sport } from '@/types/shared/competition'
@@ -27,7 +28,7 @@ const props = defineProps<{ game: Game; sport: Sport }>()
 defineEmits<{ save: [] }>()
 
 const rules = useSportRules()
-const series = computed(() => rules.series[props.game.series])
+const series = computed(() => rules.value?.series[props.game.series])
 const scores = computed(() =>
   new Intl.ListFormat('ru', { type: 'disjunction' }).format(
     series.value?.scores.filter(([first, second]) => first >= second).map(scoreLabel) ?? [],
@@ -111,15 +112,19 @@ const status = computed(() => {
         <AccordionTrigger class="items-center gap-2 py-2.75 text-base font-bold hover:no-underline">
           <span class="flex items-center gap-2">
             <BookIcon class="size-5 shrink-0" />
-            {{ series?.label }}
+            <Skeleton v-if="!rules" class="h-5 w-40" />
+            <template v-else>{{ series?.label }}</template>
           </span>
           <template #icon>
             <ChevronIcon class="size-5 shrink-0 transition-transform duration-200" />
           </template>
         </AccordionTrigger>
         <AccordionContent class="grid gap-1.5 pb-3.5 text-base/snug">
-          <p class="text-muted-foreground">{{ series?.description }}</p>
-          <p>Возможный счёт — {{ scores }}.</p>
+          <Skeleton v-if="!rules" class="h-12" />
+          <template v-else>
+            <p class="text-muted-foreground">{{ series?.description }}</p>
+            <p>Возможный счёт — {{ scores }}.</p>
+          </template>
         </AccordionContent>
       </AccordionItem>
     </Accordion>

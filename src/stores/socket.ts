@@ -1,3 +1,4 @@
+import { useTimeoutFn } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { io } from 'socket.io-client'
 import { ref, shallowRef } from 'vue'
@@ -5,11 +6,19 @@ import type { SocketAuth } from '@/types/shared/events'
 import type { AppSocket } from '@/types/socket'
 
 const ACK_TIMEOUT_MS = 5000
+/** A shorter break mends itself before anyone needs to know. */
+const LOSS_DELAY_MS = 5000
 
 export const useSocketStore = defineStore('socket', () => {
   const socket = shallowRef<AppSocket | null>(null)
-  /** A connection that was there has dropped; false while connecting for the first time. */
+  /** A connection that was there has been down for a while; false while connecting for the first time. */
   const isLost = ref(false)
+  const lossTimer = useTimeoutFn(() => (isLost.value = true), LOSS_DELAY_MS, { immediate: false })
+
+  function clearLoss() {
+    lossTimer.stop()
+    isLost.value = false
+  }
 
   /** `getAuth` runs on every reconnect. `attach` adds the listeners before the socket connects. */
   function connect(getAuth: () => SocketAuth, attach: (socket: AppSocket) => void) {
@@ -18,12 +27,8 @@ export const useSocketStore = defineStore('socket', () => {
       autoConnect: false,
       auth: (send) => send(getAuth()),
     })
-    created.on('connect', () => {
-      isLost.value = false
-    })
-    created.on('disconnect', () => {
-      isLost.value = true
-    })
+    created.on('connect', clearLoss)
+    created.on('disconnect', () => lossTimer.start())
     attach(created)
     socket.value = created
     created.connect()
@@ -32,7 +37,7 @@ export const useSocketStore = defineStore('socket', () => {
   function disconnect() {
     socket.value?.disconnect()
     socket.value = null
-    isLost.value = false
+    clearLoss()
   }
 
   /** For `emitWithAck`: rejects when the server doesn't answer in time. */

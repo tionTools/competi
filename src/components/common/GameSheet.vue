@@ -39,7 +39,10 @@ const fontSize = computed(() => {
   <Teleport to="body">
     <article class="print-sheet hidden print:block">
       <h1 class="text-2xl font-semibold">{{ competitionName }}</h1>
-      <p class="mt-1">{{ label }}, {{ rules.series[game.series]?.label.toLowerCase() }}</p>
+      <p class="mt-1">
+        {{ label
+        }}<template v-if="rules">, {{ rules.series[game.series]?.label.toLowerCase() }}</template>
+      </p>
       <p class="mt-3 mb-5">
         <template v-if="progress.isOver">
           {{ progress.winners.flat().length > 1 ? 'Победители' : 'Победитель' }}:

@@ -1,4 +1,4 @@
-import { inject, type InjectionKey } from 'vue'
+import { inject, type InjectionKey, type ShallowRef } from 'vue'
 import type { GameFormat, Score, Series, Sport } from '@/types/shared/competition'
 
 /** Played until someone has enough wins, or always the same number of matches. */
@@ -26,9 +26,11 @@ const RULES: Record<Sport, () => Promise<{ default: SportRules }>> = {
 /** Rejects when the rules could not be loaded. */
 export const loadRules = async (sport: Sport) => (await RULES[sport]()).default
 
-export const RULES_KEY: InjectionKey<SportRules> = Symbol('sport rules')
+type LoadedRules = Readonly<ShallowRef<SportRules | undefined>>
 
-/** Only inside `SportRulesProvider`. */
+export const RULES_KEY: InjectionKey<LoadedRules> = Symbol('sport rules')
+
+/** Only inside `SportRulesProvider`. Undefined until the rules have loaded. */
 export function useSportRules() {
   const rules = inject(RULES_KEY)
   if (!rules) throw new Error('No SportRulesProvider above')

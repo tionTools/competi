@@ -7,6 +7,7 @@ import EditIcon from '@/components/icons/EditIcon.vue'
 import ScorecardIcon from '@/components/icons/ScorecardIcon.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useSportRules } from '@/sports/rules'
 import { useParticipantStore } from '@/stores/participant'
 import type { Score } from '@/types/shared/competition'
@@ -49,7 +50,9 @@ const report = (score: Score) =>
   <div class="grid gap-4 px-4 pb-4.5" :class="!isReported && 'bg-card pt-3.5'">
     <div v-if="!isReported" class="grid gap-3">
       <p class="text-muted-foreground">
-        {{ gameLabel }} · {{ rules.series[match.series]?.label.toLowerCase() }}
+        {{ gameLabel }} ·
+        <Skeleton v-if="!rules" class="inline-block h-4 w-28 align-middle" />
+        <template v-else>{{ rules.series[match.series]?.label.toLowerCase() }}</template>
       </p>
       <div v-for="{ member, role } in people" :key="member.number" class="flex items-center gap-3">
         <Badge :color="participantColor(member.number)" class="size-10.5 text-xl font-bold">

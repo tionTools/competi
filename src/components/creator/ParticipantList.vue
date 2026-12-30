@@ -5,9 +5,10 @@ import PlayerName from '@/components/common/PlayerName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsBadge, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCreatorStore } from '@/stores/creator'
-import type { Game, Participant, Sport } from '@/types/shared/competition'
+import type { Competition } from '@/types/shared/competition'
 import AddParticipantDialog from './AddParticipantDialog.vue'
 import { gameNamesBy } from '@/components/common/gameFormats'
 import ParticipantGames from './ParticipantGames.vue'
@@ -16,10 +17,8 @@ import ReachBadge from './ReachBadge.vue'
 import WaitingActions from './WaitingActions.vue'
 
 const props = defineProps<{
-  participants: Participant[]
-  sport: Sport
-  tables: number[]
-  games: Game[]
+  /** Null until the server has sent it. */
+  competition: Competition | null
   isFull: boolean
 }>()
 
@@ -27,10 +26,13 @@ const creatorStore = useCreatorStore()
 const tab = ref('active')
 const isAdding = ref(false)
 
-const playing = computed(() => gameNamesBy(props.games, (game) => game.sides.flat()))
+const playing = computed(() =>
+  gameNamesBy(props.competition?.games ?? [], (game) => game.sides.flat()),
+)
 
-const active = computed(() => props.participants.filter((p) => p.isConfirmed))
-const waiting = computed(() => props.participants.filter((p) => !p.isConfirmed))
+const participants = computed(() => props.competition?.participants ?? [])
+const active = computed(() => participants.value.filter((p) => p.isConfirmed))
+const waiting = computed(() => participants.value.filter((p) => !p.isConfirmed))
 const groups = computed(() => [
   { id: 'active', title: 'Активные', participants: active.value, empty: 'Участников пока нет' },
   {
@@ -49,6 +51,7 @@ const groups = computed(() => [
         <TabsTrigger v-for="group in groups" :key="group.id" :value="group.id">
           {{ group.title }}
           <TabsBadge
+            v-if="competition"
             :count="group.participants.length"
             :highlighted="group.id === 'waiting' && group.participants.length > 0"
           />
@@ -60,7 +63,7 @@ const groups = computed(() => [
         variant="outline"
         size="icon"
         aria-label="Добавить участника"
-        :disabled="isFull"
+        :disabled="!competition || isFull"
         @click="isAdding = true"
       >
         <PlusIcon class="size-5" />
@@ -68,7 +71,10 @@ const groups = computed(() => [
     </div>
     <WaitingActions v-if="tab === 'waiting'" :participants="waiting" />
     <TabsContent v-for="group in groups" :key="group.id" :value="group.id" aria-live="polite">
-      <p v-if="group.participants.length === 0" class="py-6 text-center text-muted-foreground">
+      <div v-if="!competition" class="grid gap-1.5">
+        <Skeleton v-for="index in 4" :key="index" class="h-12.5" />
+      </div>
+      <p v-else-if="group.participants.length === 0" class="py-6 text-center text-muted-foreground">
         {{ group.empty }}
       </p>
       <ul v-else class="divide-y overflow-hidden rounded-xl border bg-card">
@@ -101,14 +107,14 @@ const groups = computed(() => [
             </Button>
             <ParticipantMenu
               :participant="participant"
-              :sport="sport"
-              :tables="tables"
+              :sport="competition.sport"
+              :tables="competition.tables"
               :can-remove="!playing.has(participant.number)"
             />
           </template>
         </li>
       </ul>
     </TabsContent>
-    <AddParticipantDialog v-model:open="isAdding" :sport="sport" />
+    <AddParticipantDialog v-if="competition" v-model:open="isAdding" :sport="competition.sport" />
   </Tabs>
 </template>

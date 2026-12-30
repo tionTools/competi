@@ -24,7 +24,7 @@ import type { Participation } from '@/types/shared/participation'
 const ITEM =
   'flex min-h-14 w-full items-center gap-4 rounded-md px-1.5 text-left text-lg/tight font-bold outline-offset-[-3px] focus-visible:outline-3 focus-visible:outline-ring active:bg-accent'
 
-const props = defineProps<{ participation: Participation }>()
+const props = defineProps<{ participation: Participation | null }>()
 
 const participantStore = useParticipantStore()
 const notificationStore = useNotificationStore()
@@ -49,8 +49,8 @@ const notificationAction = computed(() => {
 })
 
 const leavingText = computed(() => {
-  const { competitionName } = props.participation
-  return `Турнир${competitionName && ` «${competitionName}»`} продолжится без вас.`
+  const competitionName = props.participation?.competitionName
+  return `Турнир${competitionName ? ` «${competitionName}»` : ''} продолжится без вас.`
 })
 
 function openCreatorPage() {
@@ -82,6 +82,7 @@ function runChosen(event: Event) {
         variant="ghost"
         size="icon"
         aria-label="Меню участника"
+        :disabled="!participation"
         class="rounded-full border border-border bg-card"
       >
         <Menu class="size-6" />
@@ -93,7 +94,7 @@ function runChosen(event: Event) {
       @close-auto-focus="runChosen"
     >
       <DialogTitle class="sr-only">Меню участника</DialogTitle>
-      <div class="flex items-center gap-3 border-b pt-2 pr-9 pb-4">
+      <div v-if="participation" class="flex items-center gap-3 border-b pt-2 pr-9 pb-4">
         <Badge :color="participantColor(participation.number)" class="size-12 text-xl font-bold">
           {{ participation.number }}
         </Badge>
@@ -151,6 +152,7 @@ function runChosen(event: Event) {
     </DialogContent>
   </Dialog>
   <ParticipantRenameDialog
+    v-if="participation"
     v-model:open="isRenaming"
     :name="participation.name"
     :sport="participation.sport"

@@ -7,11 +7,18 @@ import LockIcon from '@/components/icons/LockIcon.vue'
 import QrIcon from '@/components/icons/QrIcon.vue'
 import UnlockIcon from '@/components/icons/UnlockIcon.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/lib/toasts'
 import { useCreatorStore } from '@/stores/creator'
+import type { Competition } from '@/types/shared/competition'
 import QrCodeDialog from './QrCodeDialog.vue'
 
-const props = defineProps<{ number: string; isJoinClosed: boolean; isFull: boolean }>()
+const props = defineProps<{
+  number: string
+  /** Null until the server has sent it. */
+  competition: Competition | null
+  isFull: boolean
+}>()
 
 const SHARE_BUTTON =
   'border-input disabled:border-input/50 disabled:bg-transparent disabled:text-muted-foreground/60'
@@ -20,9 +27,10 @@ const creatorStore = useCreatorStore()
 const router = useRouter()
 const { copy, copied } = useClipboard({ legacy: true })
 const isShowingCode = ref(false)
+const isJoinClosed = computed(() => !!props.competition?.isJoinClosed)
 
 const hint = computed(() => {
-  if (props.isJoinClosed) return 'Приём участников закрыт'
+  if (isJoinClosed.value) return 'Приём участников закрыт'
   return props.isFull ? 'Сейчас войти нельзя' : 'Назовите код участникам'
 })
 
@@ -45,7 +53,8 @@ async function copyLink() {
   >
     <div class="flex min-h-7 flex-wrap items-center justify-between gap-1">
       <h2 class="font-bold">Код турнира</h2>
-      <LockIcon v-if="isJoinClosed" class="size-5.5" />
+      <Skeleton v-if="!competition" class="h-7 w-32 rounded-full" />
+      <LockIcon v-else-if="isJoinClosed" class="size-5.5" />
       <p
         v-else
         class="flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold"
@@ -61,14 +70,18 @@ async function copyLink() {
     >
       {{ number }}
     </p>
+    <Skeleton v-if="!competition" class="mx-auto mt-0.5 h-5.5 w-52" />
     <p
+      v-else
       class="mt-0.5 text-center text-[0.9375rem]"
       :class="isJoinClosed || isFull ? 'font-bold' : 'text-muted-foreground'"
     >
       {{ hint }}
     </p>
     <div class="mt-3 flex gap-2">
+      <Skeleton v-if="!competition" class="mr-auto h-11 w-40" />
       <Button
+        v-else
         type="button"
         variant="outline"
         class="mr-auto text-[0.9375rem] max-[369px]:gap-1.5 max-[369px]:has-[>svg]:px-2"
@@ -84,7 +97,7 @@ async function copyLink() {
         size="icon"
         aria-label="Скопировать ссылку"
         :class="SHARE_BUTTON"
-        :disabled="isJoinClosed"
+        :disabled="!competition || isJoinClosed"
         @click="copyLink"
       >
         <LinkIcon class="size-5.5" />
@@ -95,7 +108,7 @@ async function copyLink() {
         size="icon"
         aria-label="Показать QR-код"
         :class="SHARE_BUTTON"
-        :disabled="isJoinClosed"
+        :disabled="!competition || isJoinClosed"
         @click="isShowingCode = true"
       >
         <QrIcon class="size-5.5" />

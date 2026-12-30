@@ -18,7 +18,7 @@ import type { Competition } from '@/types/shared/competition'
 import AccessDialog from './AccessDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 
-defineProps<{ competition: Competition }>()
+defineProps<{ competition: Competition | null }>()
 
 const creatorStore = useCreatorStore()
 const roleStore = useRoleStore()
@@ -46,7 +46,7 @@ const actions: MenuAction[] = [
 </script>
 
 <template>
-  <ActionsMenu label="Меню турнира" :actions="actions">
+  <ActionsMenu label="Меню турнира" :actions="actions" :is-disabled="!competition">
     <template #more>
       <DropdownMenuItem
         v-if="roleStore.participantPage"
@@ -64,9 +64,11 @@ const actions: MenuAction[] = [
       </DropdownMenuItem>
     </template>
   </ActionsMenu>
-  <SettingsDialog v-model:open="isEditing" :competition="competition" />
-  <AccessDialog v-model:open="isSharingAccess" :number="competition.number" />
-  <SplitBillDialog v-model:open="isSplittingBill" :competition="competition" />
+  <template v-if="competition">
+    <SettingsDialog v-model:open="isEditing" :competition="competition" />
+    <AccessDialog v-model:open="isSharingAccess" :number="competition.number" />
+    <SplitBillDialog v-model:open="isSplittingBill" :competition="competition" />
+  </template>
   <ConfirmDialog
     v-model:open="isFinishing"
     title="Завершить турнир?"

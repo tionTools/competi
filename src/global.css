@@ -117,6 +117,9 @@
   --alert-glow: #ffd7dd;
   --alert-foreground: #a31f44;
 
+  --ct-skeleton-base: #e3d3d6;
+  --ct-skeleton-highlight: #f2e7e6;
+
   /* Eight badge colours that differ only in hue: red, orange, yellow, green, teal, blue, violet, pink. */
   --badge-1: oklch(0.9 0.07 25);
   --badge-1-foreground: oklch(0.4 0.1 25);
@@ -177,6 +180,8 @@
   --color-alert: var(--alert);
   --color-alert-glow: var(--alert-glow);
   --color-alert-foreground: var(--alert-foreground);
+  --color-skeleton-base: var(--ct-skeleton-base);
+  --color-skeleton-highlight: var(--ct-skeleton-highlight);
   --color-badge-1: var(--badge-1);
   --color-badge-1-foreground: var(--badge-1-foreground);
   --color-badge-2: var(--badge-2);
@@ -194,6 +199,7 @@
   --color-badge-8: var(--badge-8);
   --color-badge-8-foreground: var(--badge-8-foreground);
   --animate-ringing: ringing 0.36s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -207,6 +213,16 @@
   }
   50% {
     transform: rotate(13deg);
+  }
+}
+
+/* For a band 30% as wide as its parent: from just outside the left edge to just outside the right one. */
+@keyframes shimmer {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: calc(100% / 0.3);
   }
 }
 
