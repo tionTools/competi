@@ -40,6 +40,7 @@ export const useCreatorStore = defineStore('creator', () => {
       (socket) => {
         socket.on('creator:competition', (received) => {
           competition.value = received
+          savedName.value = received.name
         })
         socket.on('creator:access-taken', () => {
           takenAccesses.value++
@@ -80,6 +81,7 @@ export const useCreatorStore = defineStore('creator', () => {
     if (!received) return false
     credentials.value = received
     competition.value = null
+    savedName.value = ''
     open()
     return true
   }

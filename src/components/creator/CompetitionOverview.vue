@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useTitle } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
-import defaultEmblem from '@/assets/icons/game-default.svg'
 import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
 import { SITE, competitionLabel } from '@/components/common/labels'
 import StickyAction from '@/components/common/StickyAction.vue'
@@ -9,6 +8,7 @@ import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsBadge, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
+import { useCreatorStore } from '@/stores/creator'
 import type { Competition } from '@/types/shared/competition'
 import CompetitionMenu from './CompetitionMenu.vue'
 import GameCard from './GameCard.vue'
@@ -28,6 +28,15 @@ const props = defineProps<{
   competition: Competition | null
 }>()
 
+const creatorStore = useCreatorStore()
+
+/** Until the server answers it is the saved name, which another device may have changed since. */
+const label = computed(() => {
+  if (props.competition) return competitionLabel(props.competition)
+  // Without credentials a link is being opened, and the saved name is another competition's.
+  return (creatorStore.credentials && creatorStore.savedName) || undefined
+})
+
 const tab = ref(PARTICIPANTS_TAB)
 const isCreatingGame = ref(false)
 const labels = computed(() => gameLabels(props.competition?.games ?? []))
@@ -43,9 +52,7 @@ const canCreateGame = computed(
   () => (props.competition?.participants.filter(canPlay).length ?? 0) >= MIN_PARTICIPANTS,
 )
 
-useTitle(() => (props.competition ? `${competitionLabel(props.competition)} · ${SITE}` : SITE), {
-  restoreOnUnmount: () => SITE,
-})
+useTitle(() => (label.value ? `${label.value} · ${SITE}` : SITE), { restoreOnUnmount: () => SITE })
 
 watch(labels, () => {
   if (!labels.value.has(tab.value)) tab.value = PARTICIPANTS_TAB
@@ -57,22 +64,11 @@ watch(labels, () => {
     <p v-if="!competition" role="status" class="sr-only">Loading the competition…</p>
     <div class="grid gap-3">
       <div class="flex items-start justify-between gap-2">
-        <CompetitionHeader
-          v-if="competition"
-          :name="competition.name"
-          :number="competition.number"
-          :sport="competition.sport"
-        />
-        <div v-else class="flex flex-1 items-center gap-2.5">
-          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent"
-            ><img :src="defaultEmblem" alt="" class="size-6"
-          /></span>
-          <Skeleton class="h-7 w-3/5" />
-        </div>
+        <CompetitionHeader :label="label" :sport="competition?.sport" />
         <CompetitionMenu :competition="competition" />
       </div>
       <TableBadges v-if="competition" :competition="competition" />
-      <Skeleton v-else class="h-8 w-4/5" />
+      <Skeleton v-else class="h-11 w-4/5" />
     </div>
 
     <Tabs v-model="tab" :unmount-on-hide="false" class="flex-1 gap-4">

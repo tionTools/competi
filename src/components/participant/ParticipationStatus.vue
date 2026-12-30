@@ -8,6 +8,7 @@ import { participantColor } from '@/components/common/participantColor'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
+import { useParticipantStore } from '@/stores/participant'
 import type { Participation } from '@/types/shared/participation'
 import { changedGame } from './changedGame'
 import CompetitionTitle from './CompetitionTitle.vue'
@@ -30,6 +31,16 @@ const props = defineProps<{
 const tab = ref(MAIN_TAB)
 const tabs = useTemplateRef('tabs')
 const motion = usePreferredReducedMotion()
+
+const participantStore = useParticipantStore()
+/** The saved name may be old: the creator can change it too. */
+const own = computed(
+  () =>
+    props.participation ?? {
+      number: participantStore.credentials?.number ?? '',
+      name: participantStore.savedName,
+    },
+)
 const labels = computed(() => gameLabels(props.participation?.gameFormats ?? []))
 
 watch(
@@ -102,18 +113,8 @@ watch(
           class="grid justify-items-center gap-4 rounded-xl border bg-card px-4 py-5 text-center"
         >
           <h2 class="text-muted-foreground">Ваш номер и имя</h2>
-          <template v-if="participation">
-            <Badge :color="participantColor(participation.number)" size="xl">
-              {{ participation.number }}
-            </Badge>
-            <p class="text-[1.0625rem]/snug font-bold wrap-anywhere">
-              {{ participantLabel(participation) }}
-            </p>
-          </template>
-          <template v-else>
-            <Skeleton class="size-22 rounded-full" />
-            <Skeleton class="h-6 w-40" />
-          </template>
+          <Badge :color="participantColor(own.number)" size="xl">{{ own.number }}</Badge>
+          <p class="text-[1.0625rem]/snug font-bold wrap-anywhere">{{ participantLabel(own) }}</p>
         </section>
 
         <ParticipationRoadmap v-if="participation" :participation="participation" />
