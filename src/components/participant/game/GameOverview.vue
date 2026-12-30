@@ -114,7 +114,6 @@ const view = ref<View>('table')
           увидеть имена.
         </p>
         <ResultsTable
-          :label="`Таблица: ${label}`"
           :game="game"
           :sport="sport"
           :own-side="own?.side"

@@ -5,11 +5,16 @@ import type { Sport } from '@/types/shared/competition'
 import { MAX_PARTICIPANT_NAME_LENGTH } from '@/types/participant'
 import { generateName } from '@/sports/generateName'
 
-const props = defineProps<{ label: string; sport: Sport; hint?: string }>()
+const props = defineProps<{
+  label: string
+  /** Names are made up for it: undefined until known. */
+  sport: Sport | undefined
+  hint?: string
+}>()
 
 const generate = computed(() => {
   const { sport } = props
-  return (current: string) => generateName(sport, 'participant', current)
+  return sport && ((current: string) => generateName(sport, 'participant', current))
 })
 </script>
 
@@ -21,7 +26,6 @@ const generate = computed(() => {
     :max-length="MAX_PARTICIPANT_NAME_LENGTH"
     placeholder="Введите имя"
     :generate="generate"
-    generate-label="Придумать имя"
   >
     <slot />
   </GeneratedTextField>

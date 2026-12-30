@@ -81,7 +81,7 @@ onUnmounted(() => {
       Нажмите на колокольчик, чтобы послушать сигнал.
     </p>
     <ol>
-      <li v-for="step in steps" :key="step.id" :aria-current="step.isCurrent ? 'step' : undefined">
+      <li v-for="step in steps" :key="step.id">
         <p
           v-if="step.id === 'waiting'"
           class="mt-1 flex items-center gap-2 border-t px-2 pt-3.5 pb-2 font-bold"
@@ -104,8 +104,6 @@ onUnmounted(() => {
           <span class="grid size-6 shrink-0 place-items-center">
             <span
               v-if="step.isDone"
-              role="img"
-              aria-label="Пройдено"
               class="grid size-6 place-items-center rounded-full bg-done text-white"
             >
               <CheckIcon class="size-4" />
@@ -129,7 +127,6 @@ onUnmounted(() => {
           </p>
           <SoundButton
             v-if="step.sound"
-            :label="step.title"
             :is-playing="playing === step.sound"
             @click="listen(step.sound)"
           />
@@ -144,11 +141,7 @@ onUnmounted(() => {
           Возможен в любой момент
         </span>
       </p>
-      <SoundButton
-        label="Личный вызов"
-        :is-playing="playing === 'summon'"
-        @click="listen('summon')"
-      />
+      <SoundButton :is-playing="playing === 'summon'" @click="listen('summon')" />
     </div>
   </section>
 </template>

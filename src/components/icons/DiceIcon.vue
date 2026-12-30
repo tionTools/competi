@@ -6,7 +6,6 @@
     stroke-width="1.8"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
   >
     <g transform="rotate(28 15 9)">
       <rect x="9" y="2.8" width="12" height="12" rx="3" class="fill-card" />

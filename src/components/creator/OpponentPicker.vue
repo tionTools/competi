@@ -44,12 +44,11 @@ function toggle(side: string[], isChosen: boolean) {
 
 <template>
   <div class="grid grid-cols-1 gap-2.5">
-    <div v-if="sides.length > LONG_LIST" role="search" class="sticky top-0 z-1 bg-card pt-1">
+    <div v-if="sides.length > LONG_LIST" class="sticky top-0 z-1 bg-card pt-1">
       <Input
         v-model="query"
         type="search"
         placeholder="Имя или номер"
-        aria-label="Поиск по имени или номеру"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"

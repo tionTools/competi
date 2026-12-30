@@ -12,7 +12,6 @@ const isFull = computed(() => props.count >= props.max)
 <template>
   <WarningMessage
     v-if="count >= max * WARNING_SHARE"
-    role="alert"
     :title="isFull ? 'Мест больше нет' : 'Места заканчиваются'"
   >
     Участников: {{ count }} из {{ max }}.

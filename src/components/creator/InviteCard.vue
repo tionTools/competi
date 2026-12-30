@@ -85,7 +85,6 @@ async function copyLink() {
         type="button"
         variant="outline"
         class="mr-auto text-[0.9375rem] max-[369px]:gap-1.5 max-[369px]:has-[>svg]:px-2"
-        :aria-label="isJoinClosed ? 'Открыть приём участников' : 'Закрыть приём участников'"
         @click="creatorStore.setJoinClosed(!isJoinClosed)"
       >
         <component :is="isJoinClosed ? UnlockIcon : LockIcon" class="size-5" />
@@ -95,7 +94,6 @@ async function copyLink() {
         type="button"
         variant="outline"
         size="icon"
-        aria-label="Скопировать ссылку"
         :class="SHARE_BUTTON"
         :disabled="!competition || isJoinClosed"
         @click="copyLink"
@@ -106,7 +104,6 @@ async function copyLink() {
         type="button"
         variant="outline"
         size="icon"
-        aria-label="Показать QR-код"
         :class="SHARE_BUTTON"
         :disabled="!competition || isJoinClosed"
         @click="isShowingCode = true"

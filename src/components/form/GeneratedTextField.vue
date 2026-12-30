@@ -8,15 +8,14 @@ import TextField from './TextField.vue'
 
 /**
  * An optional text field with a button that makes up a value.
- * A new `generate` replaces a value it made up, never one the user typed. Other attributes go to the input.
+ * The button waits while there is no `generate` yet. A new one replaces a value it made up, never one the user typed. Other attributes go to the input.
  */
 const props = defineProps<{
   name: string
   label: string
   maxLength: number
   hint?: string
-  generate: (current: string) => Promise<string>
-  generateLabel: string
+  generate: ((current: string) => Promise<string>) | undefined
 }>()
 
 const value = useFieldValue<string>(() => props.name)
@@ -27,6 +26,7 @@ const generated = ref('')
 /** False when it could not be made up. */
 async function fill() {
   const { generate } = props
+  if (!generate) return true
   const before = value.value ?? ''
   try {
     const result = await generate(before)
@@ -58,8 +58,7 @@ watch(
       variant="outline"
       size="icon"
       class="size-14 bg-accent"
-      :aria-label="generateLabel"
-      :disabled="isSubmitting"
+      :disabled="isSubmitting || !generate"
       @click="regenerate"
     >
       <DiceIcon class="size-7" />

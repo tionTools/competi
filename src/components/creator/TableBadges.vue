@@ -33,7 +33,7 @@ const matches = computed(() => {
       <component :is="PLACE_ICONS[competition.sport]" class="size-5.5 shrink-0" />
       {{ PLACE_LABELS[competition.sport].many }}
     </p>
-    <ul role="list" :aria-label="PLACE_LABELS[competition.sport].many" class="contents">
+    <ul class="contents">
       <li v-for="(table, index) in competition.tables" :key="index">
         <TableBadge
           :table="table"

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" role="img" aria-label="competi.tion">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28">
   <g stroke="#43022D" stroke-linejoin="round" stroke-linecap="round">
     <path fill="#FECA02" stroke-width="1.9" d="M9.5 10C6 9 6.2 6.8 2 6.6 5 3.1 9.8 5.4 12.2 8.6L8.4 13Q5 15.8 1.4 14.9L2.6 12.6 1 9.8Q4 10.8 6.1 9.7Q8 9 9.5 10Z"/>
     <circle cx="17.4" cy="16.2" r="12.45" fill="white" stroke-width="2.35"/>

@@ -7,7 +7,6 @@ import { matchGridOf, outcomeOf, type SideMatch } from './sideMatches'
 import { PLACE_LABELS } from './sports'
 
 const props = defineProps<{
-  label: string
   game: Game
   sport: Sport
   /** The side of whoever is looking. */
@@ -22,12 +21,11 @@ defineEmits<{ open: [match: SideMatch] }>()
 function cellOf(match: SideMatch) {
   const { table, score, isForfeit } = match
   if (table !== null) {
-    const label = `${PLACE_LABELS[props.sport].one} ${table}`
-    return { match, isPlaying: true, text: label, label }
+    return { match, isPlaying: true, text: `${PLACE_LABELS[props.sport].one} ${table}` }
   }
-  if (!score) return { match, isPlaying: false, text: '', label: 'Впереди' }
+  if (!score) return { match, isPlaying: false, text: '' }
   const { value, label } = outcomeOf({ score, isForfeit })
-  return { match, isPlaying: false, text: value || label, label: value || label }
+  return { match, isPlaying: false, text: value || label }
 }
 
 const rows = computed(() =>
@@ -45,8 +43,6 @@ const rows = computed(() =>
 
 <template>
   <div
-    role="region"
-    :aria-label="label"
     tabindex="0"
     class="isolate max-h-[min(65svh,32rem)] scroll-pt-11 scroll-pl-11 overflow-auto rounded-md border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
   >
@@ -113,7 +109,6 @@ const rows = computed(() =>
                         : 'font-medium',
                     ]
               "
-              :aria-label="`Строка ${side + 1}, столбец ${column + 1}. ${cell.label}`"
               @click="$emit('open', cell.match)"
             >
               <LiveIcon v-if="cell.isPlaying" class="mb-0.5 size-5 text-primary" />

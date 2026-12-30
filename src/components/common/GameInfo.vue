@@ -81,7 +81,7 @@ const winners = computed(() =>
         <span class="font-bold">Сыграно {{ progress.played }} из {{ progress.total }}</span>
         <span class="text-muted-foreground">Осталось {{ progress.total - progress.played }}</span>
       </div>
-      <div aria-hidden="true" class="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+      <div class="mt-2 h-2 overflow-hidden rounded-full bg-muted">
         <div
           class="h-full rounded-full bg-done motion-safe:transition-[width]"
           :style="{ width: `${(progress.played / progress.total) * 100}%` }"

@@ -47,7 +47,6 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-md focus-visible:outline-3 focus-visible:outline-ring active:bg-accent"
       >
         <CloseIcon class="size-6" />
-        <span class="sr-only">Закрыть</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

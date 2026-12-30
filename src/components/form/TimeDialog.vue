@@ -27,15 +27,11 @@ const minutes = ref(0)
 const parts = computed(() => [
   {
     label: 'Часы',
-    more: 'Больше часов',
-    less: 'Меньше часов',
     value: hours.value,
     step: stepHours,
   },
   {
     label: 'Минуты',
-    more: 'Больше минут',
-    less: 'Меньше минут',
     value: minutes.value,
     step: stepMinutes,
   },
@@ -78,14 +74,13 @@ function save(time: string) {
       </DialogHeader>
       <div class="flex items-center justify-center gap-3">
         <template v-for="(part, index) in parts" :key="part.label">
-          <span v-if="index" aria-hidden="true" class="text-5xl font-bold">:</span>
-          <div role="group" :aria-label="part.label" class="grid justify-items-center gap-3">
+          <span v-if="index" class="text-5xl font-bold">:</span>
+          <div class="grid justify-items-center gap-3">
             <Button
               type="button"
               variant="outline"
               size="icon"
               class="h-13 w-20"
-              :aria-label="part.more"
               @click="part.step(1)"
             >
               <PlusIcon class="size-6" />
@@ -96,7 +91,6 @@ function save(time: string) {
               variant="outline"
               size="icon"
               class="h-13 w-20"
-              :aria-label="part.less"
               @click="part.step(-1)"
             >
               <MinusIcon class="size-6" />

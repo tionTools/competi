@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { participantLabel } from '@/components/common/labels'
 import PlayerName from '@/components/common/PlayerName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
@@ -62,7 +61,6 @@ const groups = computed(() => [
         type="button"
         variant="outline"
         size="icon"
-        aria-label="Добавить участника"
         :disabled="!competition || isFull"
         @click="isAdding = true"
       >
@@ -70,7 +68,7 @@ const groups = computed(() => [
       </Button>
     </div>
     <WaitingActions v-if="tab === 'waiting'" :participants="waiting" />
-    <TabsContent v-for="group in groups" :key="group.id" :value="group.id" aria-live="polite">
+    <TabsContent v-for="group in groups" :key="group.id" :value="group.id">
       <div v-if="!competition" class="grid gap-1.5">
         <Skeleton v-for="index in 4" :key="index" class="h-12.5" />
       </div>
@@ -100,7 +98,6 @@ const groups = computed(() => [
               type="button"
               size="icon"
               class="ml-1"
-              :aria-label="`Подтвердить: ${participantLabel(participant)}`"
               @click="creatorStore.confirm(participant.number)"
             >
               <CheckIcon class="size-5" />

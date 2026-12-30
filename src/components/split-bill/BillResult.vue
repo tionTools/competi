@@ -65,17 +65,14 @@ async function copyBill() {
         >
           <li>
             <component :is="PLACE_ICONS[sport]" class="size-4.5 shrink-0" />
-            <span class="sr-only">{{ places.many }}</span>
             {{ bill.tables.join(', ') }}
           </li>
           <li>
             <ClockIcon class="size-4.5 shrink-0" />
-            <span class="sr-only">Время по чеку</span>
             {{ formatRentTime(bill) }}
           </li>
           <li>
             <PeopleIcon class="size-4.5 shrink-0" />
-            <span class="sr-only">Участников</span>
             {{ bill.shares.length }}
           </li>
         </ul>
@@ -123,12 +120,10 @@ async function copyBill() {
 
     <p
       v-if="hasFailed"
-      role="alert"
       class="mt-2.5 rounded-md border border-alert-foreground/30 bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
     >
       Couldn't copy. Try again.
     </p>
-    <p role="status" class="sr-only">{{ copied ? 'Расчёт скопирован' : '' }}</p>
     <Button type="button" size="lg" class="mt-3 mb-0.75 px-2 has-[>svg]:px-2" @click="copyBill">
       <component :is="copied ? CheckIcon : CopyIcon" class="size-5.5" />
       {{ copied ? 'Расчёт скопирован' : 'Скопировать расчёт' }}

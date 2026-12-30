@@ -19,7 +19,6 @@ const COLUMNS = 'grid w-full grid-cols-[4rem_minmax(0,1fr)_3.25rem_1.75rem] item
 <template>
   <div class="overflow-hidden rounded-xl border bg-card">
     <div
-      aria-hidden="true"
       class="min-h-11 bg-muted/40 text-[0.9375rem] font-bold text-muted-foreground"
       :class="COLUMNS"
     >
@@ -36,7 +35,6 @@ const COLUMNS = 'grid w-full grid-cols-[4rem_minmax(0,1fr)_3.25rem_1.75rem] item
           @click="$emit('open', side)"
         >
           <span class="text-center text-xl font-bold tabular-nums">
-            <span class="sr-only">Место</span>
             {{ place ?? '–' }}
           </span>
           <span class="grid gap-2">
@@ -44,7 +42,6 @@ const COLUMNS = 'grid w-full grid-cols-[4rem_minmax(0,1fr)_3.25rem_1.75rem] item
             <PlayerName v-for="player in membersOf(side)" :key="player.number" :player="player" />
           </span>
           <span class="text-center text-xl font-bold tabular-nums">
-            <span class="sr-only">Очки</span>
             {{ isStarted ? points : '–' }}
           </span>
           <NextIcon class="size-4.5 text-muted-foreground" />

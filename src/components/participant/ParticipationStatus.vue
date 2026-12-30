@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
-import defaultEmblem from '@/assets/icons/game-default.svg'
 import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -72,25 +71,14 @@ watch(
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-5" :aria-busy="!participation">
-    <p v-if="!participation" role="status" class="sr-only">Loading the competition…</p>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5">
     <div class="flex items-start justify-between gap-2">
       <CompetitionTitle
-        v-if="participation"
-        :name="participation.competitionName"
-        :number="participation.competition"
-        :sport="participation.sport"
-        :start-time="participation.startTime"
+        :name="participation?.competitionName"
+        :number="participation?.competition ?? participantStore.credentials?.competition ?? ''"
+        :sport="participation?.sport"
+        :start-time="participation?.startTime"
       />
-      <div v-else class="flex flex-1 items-start gap-3">
-        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-accent"
-          ><img :src="defaultEmblem" alt="" class="size-6.5"
-        /></span>
-        <div class="grid flex-1 gap-1.5 pt-1.5">
-          <Skeleton class="h-7 w-4/5" />
-          <Skeleton class="h-6 w-3/5" />
-        </div>
-      </div>
       <ParticipationMenu :participation="participation" />
     </div>
 

@@ -21,7 +21,6 @@ const emit = defineEmits<{ saved: [] }>()
 const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
 const inputId = useId()
-const messageId = useId()
 const hasFailed = ref(false)
 
 const { handleSubmit, isSubmitting, submitCount } = useForm({
@@ -68,14 +67,13 @@ async function submit(event: Event) {
         autocomplete="off"
         class="h-12.5 w-18 text-center tabular-nums"
         :aria-invalid="!!error"
-        :aria-describedby="messageId"
         @focus="($event.target as HTMLInputElement).select()"
       />
       <Button type="submit" class="h-12.5 flex-1 text-[1.0625rem]" :disabled="isSubmitting"
         >Сохранить</Button
       >
     </div>
-    <p :id="messageId" class="text-[0.9375rem]" aria-live="polite">
+    <p class="text-[0.9375rem]">
       <span v-if="error" class="text-destructive">{{ error }}</span>
       <span v-else-if="hasFailed" class="text-destructive">
         Couldn't change the number. Check your connection and try again.

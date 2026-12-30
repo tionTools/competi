@@ -75,10 +75,10 @@ onUnmounted(() => {
 
 <template>
   <div v-if="state === 'denied' || state === 'failed'" class="grid gap-4 text-center">
-    <p v-if="state === 'denied'" role="alert">
+    <p v-if="state === 'denied'">
       Нет доступа к камере. Разрешите его в настройках браузера или введите код вручную.
     </p>
-    <p v-else role="alert">Couldn't start the camera.</p>
+    <p v-else>Couldn't start the camera.</p>
     <Button type="button" size="lg" @click="emit('giveUp')">Ввести код</Button>
   </div>
   <div v-else class="grid gap-3 text-center">
@@ -86,10 +86,9 @@ onUnmounted(() => {
       ref="video"
       muted
       playsinline
-      aria-label="Изображение с камеры"
       class="aspect-square w-full rounded-xl bg-foreground object-cover"
     />
-    <p role="status" class="min-h-6">
+    <p class="min-h-6">
       <template v-if="state === 'starting'">Starting the camera…</template>
       <span v-else-if="state === 'foreign'" class="font-bold text-destructive">
         Это не QR-код турнира

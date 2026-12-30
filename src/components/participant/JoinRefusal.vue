@@ -19,7 +19,7 @@ defineProps<{ title: string; number: string; competition: FoundCompetition }>()
         :start-time="competition.startTime"
       />
     </BackHeader>
-    <div role="alert" class="my-auto grid justify-items-center gap-2 text-center">
+    <div class="my-auto grid justify-items-center gap-2 text-center">
       <img
         :src="picture"
         alt=""

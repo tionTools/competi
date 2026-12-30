@@ -59,11 +59,7 @@ const actions = computed(() => {
 </script>
 
 <template>
-  <ActionsMenu
-    :label="`Действия: ${participantLabel(participant)}`"
-    :icon="EllipsisVertical"
-    :actions="actions"
-  >
+  <ActionsMenu :icon="EllipsisVertical" :actions="actions">
     <template #header>
       <PlayerName :player="participant" marks-manual has-presence />
     </template>

@@ -60,8 +60,7 @@ watch(labels, () => {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col gap-4" :aria-busy="!competition">
-    <p v-if="!competition" role="status" class="sr-only">Loading the competition…</p>
+  <div class="flex min-w-0 flex-1 flex-col gap-4">
     <div class="grid gap-3">
       <div class="flex items-start justify-between gap-2">
         <CompetitionHeader :label="label" :sport="competition?.sport" />
@@ -77,14 +76,12 @@ watch(labels, () => {
           Участники
           <template v-if="waitingCount > 0">
             <TabsBadge :count="waitingCount" highlighted />
-            <span class="sr-only">в ожидании</span>
           </template>
         </TabsTrigger>
         <TabsTrigger v-for="game in competition?.games" :key="game.id" :value="game.id">
           {{ labels.get(game.id) }}
           <template v-if="tab !== game.id && needsCreator(game)">
             <span class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-success" />
-            <span class="sr-only">Нужно проверить счёт</span>
           </template>
         </TabsTrigger>
       </TabsBar>

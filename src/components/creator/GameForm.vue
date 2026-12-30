@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import double from '@/assets/game-double.svg'
 import single from '@/assets/game-single.svg'
 import ParticipantName from '@/components/common/ParticipantName.vue'
@@ -60,7 +60,6 @@ const seriesOf = (format: GameFormat) => props.rules.formats[format] ?? []
 const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
 const heading = useTemplateRef('heading')
-const errorId = useId()
 
 const chosenStep = ref(0)
 /** Errors stay hidden until the current step is submitted. */
@@ -312,7 +311,7 @@ async function submit(event: Event) {
 
 <template>
   <form ref="form" class="flex min-h-0 min-w-0 flex-col" novalidate @submit="submit">
-    <div class="flex gap-1.25" aria-hidden="true">
+    <div class="flex gap-1.25">
       <span
         v-for="(name, index) in steps"
         :key="name"
@@ -339,7 +338,7 @@ async function submit(event: Event) {
       v-if="step === 'tables'"
       class="-mb-1 flex min-h-11 items-center justify-between gap-2 text-[0.9375rem]"
     >
-      <p aria-live="polite">Выбрано {{ tables.length }} из {{ allTables.length }}</p>
+      <p>Выбрано {{ tables.length }} из {{ allTables.length }}</p>
       <Button
         v-if="allTables.length > 1"
         type="button"
@@ -353,7 +352,6 @@ async function submit(event: Event) {
     <div
       v-else-if="step === 'participants' || step === 'pairs'"
       class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2"
-      aria-live="polite"
     >
       <template v-if="step === 'participants'">
         <p class="font-bold">Выбрано {{ participants.length }} из {{ eligible.size }}</p>
@@ -376,7 +374,7 @@ async function submit(event: Event) {
       class="mt-2 flex items-baseline justify-between gap-x-2"
     >
       <p class="font-bold">{{ isPairs ? 'Выберите две пары' : 'Выберите двух соперников' }}</p>
-      <p class="text-[0.9375rem] font-bold text-muted-foreground" aria-live="polite">
+      <p class="text-[0.9375rem] font-bold text-muted-foreground">
         {{ chosenOpponents.length }} из 2
       </p>
     </div>
@@ -393,7 +391,7 @@ async function submit(event: Event) {
       class="-mx-1.5 mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-1"
     >
       <template v-if="step === 'format'">
-        <RadioGroup v-model="format" aria-label="Формат" class="grid-cols-2 gap-2.5">
+        <RadioGroup v-model="format" class="grid-cols-2 gap-2.5">
           <ChoiceCard
             v-for="value in formats"
             :key="value"
@@ -414,19 +412,16 @@ async function submit(event: Event) {
             <span class="ml-auto rounded-sm bg-muted px-2 py-1 text-sm">Скоро</span>
           </ChoiceCard>
         </RadioGroup>
-        <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug" aria-live="polite">
+        <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug">
           <BookIcon class="mt-px size-5 shrink-0" />
           {{ FORMAT_DETAILS[format].text }}
         </p>
       </template>
 
       <template v-else-if="step === 'series'">
-        <RadioGroup v-model="series" aria-label="Сколько играть" class="grid-cols-2 gap-2.5">
+        <RadioGroup v-model="series" class="grid-cols-2 gap-2.5">
           <template v-for="{ kind, options } in seriesGroups" :key="kind">
-            <p
-              class="col-span-2 text-[0.9375rem] font-bold text-muted-foreground not-first:mt-2"
-              aria-hidden="true"
-            >
+            <p class="col-span-2 text-[0.9375rem] font-bold text-muted-foreground not-first:mt-2">
               {{ SERIES_KINDS[kind] }}
             </p>
             <ChoiceCard
@@ -439,7 +434,7 @@ async function submit(event: Event) {
             </ChoiceCard>
           </template>
         </RadioGroup>
-        <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug" aria-live="polite">
+        <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug">
           <BookIcon class="mt-px size-5 shrink-0" />
           {{ rules.series[series]?.description }}
         </p>
@@ -449,9 +444,8 @@ async function submit(event: Event) {
         <TableGrid
           v-model="tables"
           :tables="allTables"
-          :label="places.one"
           :games="competition.games"
-          :error-id="error && errorId"
+          :is-invalid="!!error"
         />
         <p
           v-if="competition.games.length > 0"
@@ -467,7 +461,7 @@ async function submit(event: Event) {
         :options="[...eligible.keys()]"
         all-label="Все участники"
         :disabled="isSubmitting"
-        :error-id="error && errorId"
+        :is-invalid="!!error"
       >
         <template #default="{ option }">
           <span class="grid min-w-0 flex-1 gap-0.5 py-1">
@@ -481,7 +475,7 @@ async function submit(event: Event) {
         v-model="pairs"
         :participants="chosenParticipants"
         :disabled="isSubmitting"
-        :error-id="error && errorId"
+        :is-invalid="!!error"
       />
       <OpponentPicker
         v-else-if="editedTable !== undefined"
@@ -517,8 +511,6 @@ async function submit(event: Event) {
     </p>
     <p
       v-if="message"
-      :id="errorId"
-      role="alert"
       class="mt-2.5 flex gap-2 rounded-md border border-alert-foreground/30 bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
     >
       <WarningIcon class="size-5 shrink-0" />

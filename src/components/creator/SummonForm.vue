@@ -61,7 +61,7 @@ async function send() {
 
 <template>
   <form class="grid gap-6" novalidate @submit.prevent="send">
-    <RadioGroup v-if="!isUnnoticed" v-model="to" aria-label="Сообщение" :disabled="isSending">
+    <RadioGroup v-if="!isUnnoticed" v-model="to" :disabled="isSending">
       <RadioGroupCard
         v-for="{ value, label } in options"
         :key="value"
@@ -72,13 +72,8 @@ async function send() {
       </RadioGroupCard>
     </RadioGroup>
     <div v-if="to === 'table' && !isUnnoticed" class="grid gap-2">
-      <p class="font-bold" aria-hidden="true">{{ PLACE_LABELS[sport].one }}</p>
-      <RadioGroup
-        v-model="table"
-        :aria-label="PLACE_LABELS[sport].one"
-        class="grid-cols-6 gap-2"
-        :disabled="isSending"
-      >
+      <p class="font-bold">{{ PLACE_LABELS[sport].one }}</p>
+      <RadioGroup v-model="table" class="grid-cols-6 gap-2" :disabled="isSending">
         <RadioGroupCard
           v-for="number in tables"
           :key="number"
@@ -89,12 +84,12 @@ async function send() {
         </RadioGroupCard>
       </RadioGroup>
     </div>
-    <WarningMessage v-if="isUnnoticed" role="alert" title="Участник может не заметить сообщение">
+    <WarningMessage v-if="isUnnoticed" title="Участник может не заметить сообщение">
       Страница турнира у участника свёрнута, а уведомления выключены. Сообщение появится, если
       участник вернётся в течение 5 минут. Лучше позвать голосом.
     </WarningMessage>
     <div class="grid gap-2">
-      <p v-if="failure" role="alert" class="text-sm text-destructive">{{ failure }}</p>
+      <p v-if="failure" class="text-sm text-destructive">{{ failure }}</p>
       <Button type="submit" size="lg" :disabled="isSending || !summons">
         {{ isUnnoticed ? 'Закрыть' : 'Отправить' }}
       </Button>

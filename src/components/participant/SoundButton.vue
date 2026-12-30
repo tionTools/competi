@@ -2,14 +2,12 @@
 import BellIcon from '@/components/icons/BellIcon.vue'
 import RingingIcon from '@/components/icons/RingingIcon.vue'
 
-defineProps<{ label: string; isPlaying: boolean }>()
+defineProps<{ isPlaying: boolean }>()
 </script>
 
 <template>
   <button
     type="button"
-    :aria-label="`Послушать сигнал «${label}»`"
-    :aria-pressed="isPlaying"
     class="grid size-11.5 shrink-0 place-items-center rounded-md border-[1.5px] outline-offset-3 focus-visible:outline-3 focus-visible:outline-ring"
     :class="
       isPlaying

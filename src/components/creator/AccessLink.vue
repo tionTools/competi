@@ -55,21 +55,15 @@ async function copyLink() {
 
 <template>
   <div v-if="hasFailed" class="grid grid-cols-1 gap-4 text-center">
-    <p role="alert" class="font-bold text-destructive">
+    <p class="font-bold text-destructive">
       Couldn't create the link. Check your connection and try again.
     </p>
     <Button type="button" size="lg" @click="renew">Try again</Button>
   </div>
   <div v-else class="grid grid-cols-1 gap-4">
-    <img
-      v-if="image"
-      :src="image"
-      alt="QR-код со ссылкой на управление турниром"
-      class="mx-auto aspect-square w-full max-w-64"
-    />
+    <img v-if="image" :src="image" alt="" class="mx-auto aspect-square w-full max-w-64" />
     <p
       v-else
-      role="status"
       class="mx-auto grid aspect-square w-full max-w-64 place-items-center text-muted-foreground"
     >
       Creating the link…

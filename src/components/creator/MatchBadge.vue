@@ -13,26 +13,22 @@ const props = defineProps<{ match: Match }>()
 /** The rows of the game's table, in the same order as in the match's card and its score. */
 const label = computed(() => props.match.sides.map((side) => side + 1).join('–'))
 
-const STATES: Record<MatchState, { label: string; icon?: Component; class: string }> = {
-  waiting: { label: 'ожидает', class: 'bg-card' },
-  preparing: { label: 'готовятся', icon: BellIcon, class: 'border-foreground/30 bg-accent' },
+const STATES: Record<MatchState, { icon?: Component; class: string }> = {
+  waiting: { class: 'bg-card' },
+  preparing: { icon: BellIcon, class: 'border-foreground/30 bg-accent' },
   playing: {
-    label: 'играют',
     icon: LiveIcon,
     class: 'border-success/50 bg-celebration text-celebration-foreground',
   },
   reported: {
-    label: 'счёт не подтверждён',
     icon: ReportIcon,
     class: 'border-foreground bg-foreground text-white',
   },
   disputed: {
-    label: 'счёт не совпал',
     icon: ConflictIcon,
     class: 'border-destructive/60 bg-alert text-alert-foreground',
   },
   over: {
-    label: 'закончен',
     icon: CheckIcon,
     class: 'border-transparent bg-muted text-muted-foreground',
   },
@@ -46,6 +42,6 @@ const state = computed(() => STATES[matchState(props.match)])
     :class="state.class"
   >
     <component :is="state.icon" v-if="state.icon" class="size-3.5 shrink-0" />
-    {{ label }}<span class="sr-only"> {{ state.label }}</span>
+    {{ label }}
   </span>
 </template>

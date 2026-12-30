@@ -32,7 +32,7 @@ async function submit(event: Event) {
   <form ref="form" class="grid gap-6" novalidate @submit="submit">
     <ParticipantNameField label="Имя" :sport="sport" />
     <div class="grid gap-2">
-      <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
+      <p v-if="hasFailed" class="text-sm text-destructive">
         Couldn't save the name. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSubmitting">Сохранить</Button>

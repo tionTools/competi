@@ -3,7 +3,7 @@ import { useId } from 'vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-defineProps<{ label: string; isInvalid: boolean; errorId: string }>()
+defineProps<{ label: string; isInvalid: boolean }>()
 const amount = defineModel<string>({ required: true })
 const id = useId()
 </script>
@@ -20,7 +20,6 @@ const id = useId()
       placeholder="0"
       class="h-13 bg-card text-[1.3125rem] font-bold tabular-nums"
       :aria-invalid="isInvalid"
-      :aria-describedby="isInvalid ? errorId : undefined"
     />
   </div>
 </template>

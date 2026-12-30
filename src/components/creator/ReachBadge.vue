@@ -20,13 +20,7 @@ const label = computed(() => {
 </script>
 
 <template>
-  <span
-    v-if="label"
-    role="img"
-    :aria-label="label"
-    :title="label"
-    class="relative shrink-0 text-muted-foreground"
-  >
+  <span v-if="label" :title="label" class="relative shrink-0 text-muted-foreground">
     <component :is="participant.hasNotifications ? BellIcon : SendIcon" class="size-4.75" />
     <span
       v-if="participant.summonsState"

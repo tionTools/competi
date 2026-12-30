@@ -99,7 +99,6 @@ const status = computed(() => {
         type="button"
         variant="outline"
         class="border-input/60 px-2.5 text-base font-bold"
-        aria-label="Сохранить результаты в PDF"
         @click="$emit('save')"
       >
         <FileDown class="size-5" />
@@ -133,7 +132,7 @@ const status = computed(() => {
       <p class="font-bold">{{ status.now }}</p>
       <p class="text-muted-foreground">{{ status.rest }}</p>
     </div>
-    <div aria-hidden="true" class="mt-2 h-2.25 overflow-hidden rounded-full bg-muted">
+    <div class="mt-2 h-2.25 overflow-hidden rounded-full bg-muted">
       <div
         class="h-full rounded-full bg-done motion-safe:transition-[width]"
         :style="{ width: `${(progress.played / progress.total) * 100}%` }"

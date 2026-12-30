@@ -12,8 +12,7 @@ const props = defineProps<{
   /** The names of the games each one is in, to show them to those without a pair. */
   playing?: Map<string, string[]>
   disabled?: boolean
-  /** The id of the error's element while there is an error. */
-  errorId?: string
+  isInvalid?: boolean
 }>()
 
 const pairs = defineModel<string[][]>({ required: true })
@@ -45,7 +44,7 @@ function split(index: number) {
 <template>
   <div class="grid grid-cols-1 gap-4">
     <div v-if="remaining.length > 0" class="grid grid-cols-1">
-      <p class="sticky top-0 z-1 bg-card pb-2 font-bold" aria-live="polite">
+      <p class="sticky top-0 z-1 bg-card pb-2 font-bold">
         {{ first ? `Выберите напарника для № ${first.number}` : 'Выберите двоих для пары' }}
       </p>
       <div class="divide-y overflow-hidden rounded-md border">
@@ -56,8 +55,7 @@ function split(index: number) {
           class="group flex min-h-13 w-full items-center gap-2.5 px-3 py-1 text-left -outline-offset-3 focus-visible:outline-3 focus-visible:outline-ring disabled:opacity-50 aria-pressed:bg-warning"
           :disabled="disabled"
           :aria-pressed="participant.number === first?.number"
-          :aria-invalid="!!errorId"
-          :aria-describedby="errorId"
+          :aria-invalid="isInvalid"
           @click="choose(participant.number)"
         >
           <span
@@ -98,7 +96,6 @@ function split(index: number) {
             variant="ghost"
             size="icon"
             :disabled="disabled"
-            :aria-label="`Разделить пару ${index + 1}`"
             @click="split(index)"
           >
             <CloseIcon class="size-6" />

@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSportRules } from '@/sports/rules'
 import type { Competition } from '@/types/shared/competition'
@@ -32,13 +26,11 @@ function finish(id: string) {
 <template>
   <Dialog :open="open" @update:open="setOpen">
     <DialogContent
+      :aria-describedby="undefined"
       class="h-[min(39rem,calc(100dvh-1rem))] max-w-[min(calc(100%-1.5rem),var(--container-md))] grid-rows-[auto_minmax(0,1fr)] gap-3 p-4 max-[23rem]:px-3"
     >
       <DialogHeader>
         <DialogTitle>Новая игра</DialogTitle>
-        <DialogDescription class="sr-only">
-          Выберите формат, сколько играть, где играть и кто участвует.
-        </DialogDescription>
       </DialogHeader>
       <GameForm
         v-if="rules"

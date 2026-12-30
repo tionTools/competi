@@ -70,7 +70,6 @@ function clear(number: number) {
             <img :src="PICTURES[sport]" alt="" class="h-6 w-6.5" />
             {{ name }}
             <EditIcon class="size-4" />
-            <span class="sr-only">Изменить</span>
           </span>
           <span class="grid divide-y divide-dashed divide-success/40 border-t border-success/30">
             <span
@@ -93,7 +92,6 @@ function clear(number: number) {
           size="icon"
           class="absolute top-0 right-0.5"
           :disabled="disabled"
-          :aria-label="`${name}: убрать соперников`"
           @click="clear(number)"
         >
           <CloseIcon class="size-5" />

@@ -97,7 +97,7 @@ const add = handleSubmit(async ({ sides }) => {
       </CheckList>
     </div>
     <div class="grid gap-2">
-      <p v-if="hasFailed" role="alert" class="font-bold text-destructive">
+      <p v-if="hasFailed" class="font-bold text-destructive">
         Couldn't add to the game. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSubmitting || sides.length === 0">

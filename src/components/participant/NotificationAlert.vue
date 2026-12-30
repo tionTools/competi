@@ -35,7 +35,6 @@ useEventListener(document, 'visibilitychange', () => {
       type="button"
       class="mt-3 w-full"
       :disabled="notificationStore.isSaving"
-      :aria-busy="notificationStore.isSaving"
       @click="enable"
     >
       <LoaderCircle v-if="notificationStore.isSaving" class="animate-spin" />

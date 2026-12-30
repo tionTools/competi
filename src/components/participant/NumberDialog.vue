@@ -127,18 +127,13 @@ function startCorrecting() {
             push-password-manager-strategy="none"
             autocomplete="off"
             :aria-invalid="search === 'not-found' || undefined"
-            :aria-describedby="`${id}-search`"
           >
             <InputOTPGroup>
               <InputOTPSlot v-for="index in NUMBER_LENGTH" :key="index" :index="index - 1" />
             </InputOTPGroup>
           </InputOTP>
         </div>
-        <div
-          :id="`${id}-search`"
-          aria-live="polite"
-          class="flex h-6 items-center justify-center gap-2 whitespace-nowrap"
-        >
+        <div class="flex h-6 items-center justify-center gap-2 whitespace-nowrap">
           <template v-if="search === 'pending'">
             <LoaderCircle class="size-5 shrink-0 animate-spin" />
             Ищем турнир…

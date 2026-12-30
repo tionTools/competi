@@ -81,7 +81,6 @@ function runChosen(event: Event) {
         type="button"
         variant="ghost"
         size="icon"
-        aria-label="Меню участника"
         :disabled="!participation"
         class="rounded-full border border-border bg-card"
       >

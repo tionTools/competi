@@ -62,19 +62,12 @@ async function save({ name, startTime, tableCount }: CompetitionSettings) {
             <Label :for="soundId" class="min-h-14 gap-3">
               <img :src="isSoundOn ? soundOn : soundOff" alt="" class="size-6 shrink-0" />
               <span class="grid min-w-0 flex-1 gap-1">
-                <span :id="`${soundId}-title`" class="text-[1.0625rem]/tight">
-                  Звук при новой заявке
-                </span>
+                <span class="text-[1.0625rem]/tight"> Звук при новой заявке </span>
                 <span class="text-base/tight font-normal text-muted-foreground">
                   {{ isSoundOn ? 'Включён' : 'Выключен' }}
                 </span>
               </span>
-              <Switch
-                :id="soundId"
-                :model-value="isSoundOn"
-                :aria-labelledby="`${soundId}-title`"
-                @update:model-value="switchSound"
-              />
+              <Switch :id="soundId" :model-value="isSoundOn" @update:model-value="switchSound" />
             </Label>
           </div>
         </template>

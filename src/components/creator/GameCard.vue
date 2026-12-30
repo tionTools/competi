@@ -71,11 +71,7 @@ const actions = (save: () => void): MenuAction[] => [
       :participants="competition.participants"
     >
       <template #actions="{ save }">
-        <ActionsMenu
-          :label="`Действия: ${label}`"
-          :icon="EllipsisVertical"
-          :actions="actions(save)"
-        />
+        <ActionsMenu :icon="EllipsisVertical" :actions="actions(save)" />
       </template>
       <CurrentMatches
         :game="game"

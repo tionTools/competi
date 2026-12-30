@@ -8,7 +8,7 @@ defineProps<{ title: string }>()
 <template>
   <header class="flex items-start gap-1">
     <Button as-child variant="ghost" size="icon" class="-ml-2.5">
-      <RouterLink :to="{ name: 'home' }" replace aria-label="На главную">
+      <RouterLink :to="{ name: 'home' }" replace>
         <BackIcon class="size-6" />
       </RouterLink>
     </Button>

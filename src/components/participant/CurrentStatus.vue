@@ -34,7 +34,6 @@ useTitle(() => `${pageTitle.value} · ${SITE}`, { restoreOnUnmount: () => SITE }
 
 <template>
   <div>
-    <p role="status" class="sr-only">{{ status.title }}. {{ status.text }}</p>
     <StatusCard :status="status">
       <CurrentMatch
         v-if="match"

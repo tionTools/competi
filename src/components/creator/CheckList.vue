@@ -8,8 +8,7 @@ const props = defineProps<{
   options: T[]
   allLabel: string
   disabled?: boolean
-  /** The id of the error's element while there is an error. */
-  errorId?: string
+  isInvalid?: boolean
 }>()
 
 const selected = defineModel<T[]>({ required: true })
@@ -40,8 +39,7 @@ function toggleAll() {
       <Checkbox
         :model-value="isPartial ? 'indeterminate' : isAllSelected"
         :disabled="disabled"
-        :aria-invalid="!!errorId"
-        :aria-describedby="errorId"
+        :aria-invalid="isInvalid"
         class="aria-invalid:border-input"
         @update:model-value="toggleAll"
       >

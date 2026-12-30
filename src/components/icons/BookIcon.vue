@@ -6,7 +6,6 @@
     stroke-width="1.9"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
   >
     <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14" />
   </svg>

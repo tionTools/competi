@@ -26,7 +26,7 @@ const image = computed(
           >Наведите камеру телефона на QR-код, чтобы войти в турнир.</DialogDescription
         >
       </DialogHeader>
-      <img :src="image" alt="QR-код со ссылкой на турнир" class="aspect-square w-full" />
+      <img :src="image" alt="" class="aspect-square w-full" />
     </DialogContent>
   </Dialog>
 </template>

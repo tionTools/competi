@@ -36,7 +36,6 @@ function focusContent(event: Event) {
 <template>
   <Popover v-model:open="isOpen">
     <PopoverTrigger
-      :aria-label="`${labels.one} ${table}${match ? ', идёт матч' : ''}`"
       class="relative grid size-11 place-items-center rounded-full text-[1.0625rem] font-bold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       :class="
         match ? 'border-2 border-success bg-success/15' : 'border-[1.5px] border-input bg-card'
@@ -51,7 +50,6 @@ function focusContent(event: Event) {
     <PopoverContent
       align="start"
       :collision-padding="12"
-      :aria-label="`${labels.one} ${table}`"
       class="grid w-87 gap-4"
       @open-auto-focus="focusContent"
     >

@@ -22,7 +22,6 @@ export interface MenuAction {
 
 /** Without an `icon` it is the page's own menu. */
 defineProps<{
-  label: string
   actions: MenuAction[]
   icon?: Component
   isDisabled?: boolean
@@ -55,7 +54,6 @@ function runChosen(event: Event) {
         type="button"
         variant="ghost"
         size="icon"
-        :aria-label="label"
         :disabled="isDisabled"
         :class="{ 'rounded-full border border-border bg-card': !icon }"
       >

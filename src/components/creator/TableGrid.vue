@@ -7,11 +7,8 @@ import { gameNamesBy } from '@/components/common/gameFormats'
 
 const props = defineProps<{
   tables: number[]
-  /** What a table is called in this sport. */
-  label: string
   games: Game[]
-  /** The id of the error's element while there is an error. */
-  errorId?: string
+  isInvalid?: boolean
 }>()
 
 const selected = defineModel<number[]>({ required: true })
@@ -26,18 +23,16 @@ function toggle(table: number) {
 </script>
 
 <template>
-  <div role="group" :aria-label="label" class="grid grid-cols-2 gap-2.5">
+  <div class="grid grid-cols-2 gap-2.5">
     <CheckboxCard
       v-for="table in tables"
       :key="table"
       :model-value="selected.includes(table)"
-      :aria-invalid="!!errorId"
-      :aria-describedby="errorId"
+      :aria-invalid="isInvalid"
       class="min-h-22 aria-invalid:border-input"
       @update:model-value="toggle(table)"
     >
       <span class="text-[1.75rem]/tight font-bold tabular-nums">
-        <span class="sr-only">{{ label }}</span>
         {{ table }}
       </span>
       <span v-if="names.has(table)" class="flex flex-wrap justify-center gap-1">

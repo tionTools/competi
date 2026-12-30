@@ -47,12 +47,6 @@ const sideLabels = computed(() => {
   return (props.members[0]?.length ?? 0) > 1 ? ['Ваша пара', 'Соперники'] : ['Вы', 'Соперник']
 })
 
-function spokenLabel([first, second]: Score) {
-  if (!props.isOwn) return undefined
-  if (first === second) return `Ничья ${first} : ${second}`
-  return `Вы ${first > second ? 'выиграли' : 'проиграли'} ${first} : ${second}`
-}
-
 const isSaving = ref(false)
 const hasFailed = ref(false)
 
@@ -90,35 +84,20 @@ async function submit() {
       />
     </div>
 
-    <div
-      v-if="isOwn"
-      class="mt-4.5 grid grid-cols-2 gap-2.5 text-center leading-snug font-bold"
-      aria-hidden="true"
-    >
+    <div v-if="isOwn" class="mt-4.5 grid grid-cols-2 gap-2.5 text-center leading-snug font-bold">
       <p>Вы выиграли</p>
       <p>Вы проиграли</p>
     </div>
     <div v-if="!rules" class="mt-2.5 grid grid-cols-2 gap-2.5">
       <Skeleton v-for="index in 4" :key="index" class="h-14" />
     </div>
-    <RadioGroup
-      v-else
-      v-model="chosen"
-      aria-label="Счёт"
-      class="mt-2.5 grid-cols-2 gap-2.5"
-      :disabled="isSaving"
-    >
+    <RadioGroup v-else v-model="chosen" class="mt-2.5 grid-cols-2 gap-2.5" :disabled="isSaving">
       <template v-for="[key, score] in scores" :key="key">
-        <p
-          v-if="score[0] === score[1]"
-          class="col-span-2 mt-1 text-center leading-snug font-bold"
-          aria-hidden="true"
-        >
+        <p v-if="score[0] === score[1]" class="col-span-2 mt-1 text-center leading-snug font-bold">
           Ничья
         </p>
         <RadioGroupCard
           :value="key"
-          :aria-label="spokenLabel(score)"
           class="relative min-h-14 rounded-md border-[1.5px] border-input py-1 text-[1.75rem]/tight font-bold tabular-nums data-[state=checked]:bg-foreground data-[state=checked]:text-white"
           :class="{ 'col-span-2': score[0] === score[1] }"
         >
@@ -131,7 +110,7 @@ async function submit() {
     </RadioGroup>
 
     <div class="sticky bottom-0 grid gap-2 bg-card pt-4 pb-5">
-      <p v-if="hasFailed" role="alert" class="text-sm text-destructive">
+      <p v-if="hasFailed" class="text-sm text-destructive">
         Couldn't save the score. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSaving || !chosen || chosen === savedKey">

@@ -18,7 +18,7 @@ import type { Competition } from '@/types/shared/competition'
 import AccessDialog from './AccessDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 
-defineProps<{ competition: Competition | null }>()
+const props = defineProps<{ competition: Competition | null }>()
 
 const creatorStore = useCreatorStore()
 const roleStore = useRoleStore()
@@ -27,6 +27,14 @@ const isEditing = ref(false)
 const isSharingAccess = ref(false)
 const isSplittingBill = ref(false)
 const isFinishing = ref(false)
+
+function openParticipantPage() {
+  if (roleStore.participantPage) void router.replace(roleStore.participantPage)
+  // Not `replace`: whoever changes their mind goes back to their competition.
+  else if (props.competition) {
+    void router.push({ name: 'participant', params: { number: props.competition.number } })
+  }
+}
 
 const actions: MenuAction[] = [
   { label: 'Настройки', icon: SettingsIcon, run: () => (isEditing.value = true) },
@@ -46,14 +54,11 @@ const actions: MenuAction[] = [
 </script>
 
 <template>
-  <ActionsMenu label="Меню турнира" :actions="actions" :is-disabled="!competition">
+  <ActionsMenu :actions="actions" :is-disabled="!competition">
     <template #more>
-      <DropdownMenuItem
-        v-if="roleStore.participantPage"
-        @select="router.replace(roleStore.participantPage)"
-      >
+      <DropdownMenuItem @select="openParticipantPage">
         <UserRound />
-        Открыть как участник
+        {{ roleStore.participantPage ? 'Открыть как участник' : 'Стать участником' }}
       </DropdownMenuItem>
       <DropdownMenuItem disabled class="data-disabled:opacity-100">
         <LanguageLabel />

@@ -12,10 +12,12 @@ import QrScannerDialog from '@/components/participant/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
 import { canInstall, install } from '@/lib/install'
 import { canReadQrCodes } from '@/lib/qrReader'
+import { useCreatorStore } from '@/stores/creator'
 import { useParticipantStore } from '@/stores/participant'
 
 const ANSWER_TIMEOUT_MS = 5000
 
+const creatorStore = useCreatorStore()
 const participantStore = useParticipantStore()
 const router = useRouter()
 const isEnteringNumber = ref(false)
@@ -51,7 +53,7 @@ async function participate() {
     <div class="grid place-items-center band-primary pt-3 pb-6">
       <img
         :src="logo"
-        alt="competi.tion"
+        alt=""
         width="1498"
         height="925"
         fetchpriority="high"
@@ -83,7 +85,6 @@ async function participate() {
           variant="outline"
           size="icon"
           class="size-14 rounded-lg"
-          aria-label="Сканировать QR-код"
           @click="isScanning = true"
         >
           <QrIcon class="size-7" />
@@ -94,7 +95,9 @@ async function participate() {
         <RouterLink
           :to="{ name: 'creator' }"
           class="ml-1 inline-block py-2.5 font-bold text-foreground underline underline-offset-6"
-          >Создать турнир</RouterLink
+          >{{
+            creatorStore.credentials ? 'Вернуться в управление турниром' : 'Создать турнир'
+          }}</RouterLink
         >
       </p>
       <Button v-if="canInstall()" type="button" variant="outline" @click="install">

@@ -47,6 +47,9 @@ commands serve the latest version, which may differ from the pinned one.
   theme. Text is written straight in the components. Only system messages are in English, also by the
   user's decision: connecting, reconnecting, loading and failed requests. Refusals by the
   competition's rules (admission closed, no places left) and form hints stay in Russian.
+- **No support for screen readers**, by the user's decision: no `aria-*`, `role`, `sr-only` text or image descriptions, whatever a
+  guide says. Only what something else needs stays: `aria-invalid` and `aria-pressed` for styles, a `DialogTitle` in every dialog and
+  `:aria-describedby="undefined"` in one without a description, or reka-ui warns.
 - **No comments inside `<template>` or at the SFC root**; they go in `<script setup>`, next to
   the code they explain (comment rules: `AGENTS.md` → Comments).
 - **Vue is overridden to the `rc` channel** in `pnpm-workspace.yaml` (Vue 3.6 RC). Check

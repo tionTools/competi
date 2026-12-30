@@ -1,5 +1,5 @@
 <template>
-  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <svg viewBox="0 0 32 32" fill="none">
     <path
       d="M13 4.1a3.5 3.5 0 0 1 6 0L30.6 24.6a3.4 3.4 0 0 1-3 5H4.4a3.4 3.4 0 0 1-3-5Z"
       class="fill-alert-foreground"

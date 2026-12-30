@@ -20,8 +20,6 @@ const props = defineProps<{
 
 const id = useId()
 const input = useTemplateRef('input')
-const errorId = `${id}-error`
-const hintId = `${id}-hint`
 
 const { value, errorMessage: currentError } = useField<string>(
   () => props.name,
@@ -30,10 +28,6 @@ const { value, errorMessage: currentError } = useField<string>(
 const submitCount = useSubmitCount()
 const isSubmitting = useIsSubmitting()
 const error = computed(() => (submitCount.value > 0 ? currentError.value : undefined))
-const description = computed(() => {
-  if (error.value) return errorId
-  return props.hint ? hintId : undefined
-})
 
 function clear() {
   value.value = ''
@@ -54,7 +48,6 @@ function clear() {
           :maxlength="maxLength"
           :disabled="isSubmitting"
           :aria-invalid="!!error"
-          :aria-describedby="description"
           autocomplete="off"
           :required="!!errorMessage"
           :class="!errorMessage && 'pr-12'"
@@ -66,7 +59,6 @@ function clear() {
           variant="ghost"
           size="icon"
           class="absolute inset-y-0 right-0.5 my-auto text-muted-foreground"
-          :aria-label="`Очистить: ${label}`"
           :disabled="isSubmitting"
           @click="clear"
         >
@@ -75,8 +67,8 @@ function clear() {
       </div>
       <slot />
     </div>
-    <p v-if="error" :id="errorId" class="text-sm text-destructive">{{ error }}</p>
-    <p v-else-if="hint" :id="hintId" class="text-[0.9375rem]/snug text-muted-foreground">
+    <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
+    <p v-else-if="hint" class="text-[0.9375rem]/snug text-muted-foreground">
       {{ hint }}
     </p>
   </div>

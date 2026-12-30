@@ -48,8 +48,6 @@ const color = computed(() => participantColor(participant.number))
     <Badge :color="color" :size="size" :shape="participant.isManual ? 'square' : 'round'">{{
       participant.number
     }}</Badge>
-    <span v-if="participant.isManual" class="sr-only">Добавлен вручную</span>
     <DoorOpen v-if="participant.hasLeft" class="size-4.5 shrink-0 text-muted-foreground" />
-    <span v-if="participant.hasLeft" class="sr-only">Не участвует</span>
   </span>
 </template>

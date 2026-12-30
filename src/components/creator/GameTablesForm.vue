@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 import { PLACE_LABELS } from '@/components/common/sports'
 import { Button } from '@/components/ui/button'
 import { useCreatorStore } from '@/stores/creator'
@@ -11,7 +11,6 @@ const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ saved: [] }>()
 
 const creatorStore = useCreatorStore()
-const errorId = useId()
 const hasFailed = ref(false)
 
 const { handleSubmit, isSubmitting } = useForm({
@@ -50,16 +49,15 @@ const save = handleSubmit(async ({ tables }) => {
       <TableGrid
         v-model="tables"
         :tables="competition.tables"
-        :label="PLACE_LABELS[competition.sport].one"
         :games="competition.games"
-        :error-id="errorMessage && errorId"
+        :is-invalid="!!errorMessage"
       />
     </div>
     <div class="grid gap-2">
-      <p v-if="errorMessage" :id="errorId" role="alert" class="font-bold text-destructive">
+      <p v-if="errorMessage" class="font-bold text-destructive">
         {{ errorMessage }}
       </p>
-      <p v-if="hasFailed" role="alert" class="font-bold text-destructive">
+      <p v-if="hasFailed" class="font-bold text-destructive">
         Couldn't save. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSubmitting || tables.length === 0"

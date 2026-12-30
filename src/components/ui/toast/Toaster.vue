@@ -11,8 +11,6 @@ function holdPlace(element: Element) {
 <template>
   <section
     data-slot="toaster"
-    aria-label="Сообщения"
-    aria-live="polite"
     class="pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-60 mx-auto max-w-md"
   >
     <TransitionGroup name="toast" tag="div" class="grid gap-3" @before-leave="holdPlace">

@@ -7,7 +7,7 @@ import { DAY } from './bill'
 
 const STEP = 15
 
-defineProps<{ isInvalid: boolean; errorId: string }>()
+defineProps<{ isInvalid: boolean }>()
 const minutes = defineModel<number>({ required: true })
 const input = useTemplateRef('input')
 
@@ -27,18 +27,10 @@ function enter() {
     class="flex h-12 w-40 shrink-0 items-center rounded-md border border-input bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
     :class="isInvalid && 'border-destructive'"
   >
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label="Убавить 15 минут"
-      :disabled="minutes === 0"
-      @click="add(-STEP)"
-    >
+    <Button type="button" variant="ghost" size="icon" :disabled="minutes === 0" @click="add(-STEP)">
       <MinusIcon class="size-4.5" />
     </Button>
     <label class="flex h-full min-w-0 flex-1 items-center justify-center gap-1 font-bold">
-      <span class="sr-only">Опоздание в минутах</span>
       <input
         ref="input"
         :value="minutes"
@@ -47,21 +39,13 @@ function enter() {
         maxlength="4"
         class="w-[4ch] min-w-0 bg-transparent text-right tabular-nums outline-none"
         :aria-invalid="isInvalid"
-        :aria-describedby="isInvalid ? errorId : undefined"
         @focus="input?.select()"
         @change="enter"
         @keydown.enter.prevent="input?.blur()"
       />
       мин
     </label>
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label="Добавить 15 минут"
-      :disabled="minutes >= DAY"
-      @click="add(STEP)"
-    >
+    <Button type="button" variant="ghost" size="icon" :disabled="minutes >= DAY" @click="add(STEP)">
       <PlusIcon class="size-4.5" />
     </Button>
   </div>

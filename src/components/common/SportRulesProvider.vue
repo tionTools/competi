@@ -29,7 +29,7 @@ watch(
 
 <template>
   <div v-if="hasFailed" class="grid gap-6">
-    <p role="alert">Couldn't load the rules. Check your connection and try again.</p>
+    <p>Couldn't load the rules. Check your connection and try again.</p>
     <Button type="button" size="lg" @click="reload">Try again</Button>
   </div>
   <slot v-else />

@@ -38,7 +38,6 @@ const props = defineProps<{
 
 const creatorStore = useCreatorStore()
 const form = useTemplateRef('form')
-const tablesLabelId = useId()
 const gameId = useId()
 const failure = ref<string>()
 
@@ -113,12 +112,11 @@ async function submit(event: Event) {
         :max-length="MAX_NAME_LENGTH"
         placeholder="Введите название"
         :generate="generate"
-        generate-label="Придумать название"
       />
 
       <div class="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] items-end gap-x-4 gap-y-6">
-        <div role="group" :aria-labelledby="tablesLabelId" class="grid content-start gap-2">
-          <span :id="tablesLabelId" class="text-[1.0625rem]/none font-bold text-balance"
+        <div class="grid content-start gap-2">
+          <span class="text-[1.0625rem]/none font-bold text-balance"
             >Сколько {{ PLACE_LABELS[sport].count }}?</span
           >
           <div class="flex max-w-38 items-center">
@@ -127,7 +125,6 @@ async function submit(event: Event) {
               variant="outline"
               size="icon"
               class="size-13"
-              :aria-label="`Меньше ${PLACE_LABELS[sport].count}`"
               :disabled="isSubmitting || tableCount <= 1"
               @click="tableCount--"
             >
@@ -141,7 +138,6 @@ async function submit(event: Event) {
               variant="outline"
               size="icon"
               class="size-13"
-              :aria-label="`Больше ${PLACE_LABELS[sport].count}`"
               :disabled="isSubmitting || tableCount >= MAX_TABLES"
               @click="tableCount++"
             >
@@ -163,7 +159,6 @@ async function submit(event: Event) {
       <template #action>
         <p
           v-if="failure"
-          role="alert"
           class="flex gap-2 rounded-md border border-alert-foreground/30 bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
         >
           <WarningIcon class="size-5 shrink-0" />

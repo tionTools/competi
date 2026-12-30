@@ -32,8 +32,6 @@ const draft = defineModel<BillDraft>({ required: true })
 
 const form = useTemplateRef('form')
 const id = useId()
-const errorId = `${id}-error`
-const lateErrorId = `${id}-late-error`
 
 const isSubmitted = ref(false)
 /** Whose lateness is being changed. */
@@ -179,25 +177,21 @@ function submit() {
           v-model="draft.total"
           label="Сумма чека"
           :is-invalid="shown?.field === 'total'"
-          :error-id="errorId"
         />
         <AmountField
           v-model="draft.rate"
           :label="`1 ${places.one.toLowerCase()} на час`"
           :is-invalid="shown?.field === 'rate'"
-          :error-id="errorId"
         />
       </div>
 
-      <h3 :id="`${id}-tables`" class="mt-4 mb-1.75 font-bold">{{ places.many }} в счёте</h3>
-      <div role="group" :aria-labelledby="`${id}-tables`" class="flex flex-wrap gap-2">
+      <h3 class="mt-4 mb-1.75 font-bold">{{ places.many }} в счёте</h3>
+      <div class="flex flex-wrap gap-2">
         <CheckboxCard
           v-for="table in competition.tables"
           :key="table"
           :model-value="tables.includes(table)"
-          :aria-label="`${places.one} ${table}`"
           :aria-invalid="shown?.field === 'tables'"
-          :aria-describedby="shown?.field === 'tables' ? errorId : undefined"
           class="h-12 flex-[1_0_26%] rounded-md p-0 text-lg font-bold tabular-nums **:data-[slot=checkbox-card-indicator]:top-1/2 **:data-[slot=checkbox-card-indicator]:-translate-y-1/2"
           @update:model-value="toggleTable(table)"
         >
@@ -206,7 +200,6 @@ function submit() {
       </div>
 
       <p
-        role="status"
         class="mt-3 flex items-center gap-2 rounded-md bg-celebration px-3 py-2.75 font-bold text-celebration-foreground max-[23rem]:gap-1.5 max-[23rem]:px-2 max-[23rem]:text-[0.9375rem]"
       >
         <ClockIcon class="size-5 shrink-0" />
@@ -220,7 +213,7 @@ function submit() {
       </p>
 
       <div class="mt-1.5 flex min-h-11 items-center justify-between gap-2">
-        <h3 :id="`${id}-people`" class="text-[1.0625rem] font-bold">
+        <h3 class="text-[1.0625rem] font-bold">
           Участники
           <span class="ml-1 text-[0.9375rem] font-normal text-muted-foreground">
             {{ payers.length }} из {{ people.length }}
@@ -245,10 +238,7 @@ function submit() {
               : 'Когда появится время по чеку, можно будет отметить опоздания.'
           }}
         </p>
-        <ul
-          :aria-labelledby="`${id}-people`"
-          class="divide-y overflow-hidden rounded-md border bg-card"
-        >
+        <ul class="divide-y overflow-hidden rounded-md border bg-card">
           <li
             v-for="(person, index) in people"
             :key="person.participant.number"
@@ -259,7 +249,6 @@ function submit() {
                 <Checkbox
                   :model-value="person.isIn"
                   :aria-invalid="shown?.field === 'people' && index === 0"
-                  :aria-describedby="shown?.field === 'people' ? errorId : undefined"
                   @update:model-value="togglePerson(person.participant.number)"
                 />
                 <span class="truncate" :class="!person.isIn && 'text-muted-foreground'">
@@ -273,8 +262,6 @@ function submit() {
                 :id="timeId(person.participant.number)"
                 type="button"
                 class="flex min-w-16 shrink-0 items-center justify-end gap-1 rounded-md px-1 text-[0.9375rem] font-bold whitespace-nowrap tabular-nums -outline-offset-3 focus-visible:outline-3 focus-visible:outline-ring disabled:text-muted-foreground"
-                :aria-expanded="opened === person.participant.number"
-                :aria-label="`${participantName(person.participant)}, ${timeLabel(person)}. Изменить время`"
                 :disabled="!person.isIn || !isTimeKnown"
                 @click="open(person.participant.number)"
               >
@@ -305,14 +292,11 @@ function submit() {
                 <LateField
                   :model-value="person.late"
                   :is-invalid="person.isTooLate"
-                  :error-id="lateErrorId"
                   @update:model-value="draft.late[person.participant.number] = $event"
                 />
               </div>
               <p
                 v-if="person.isTooLate"
-                :id="lateErrorId"
-                role="alert"
                 class="mt-2 rounded-md bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
               >
                 Опоздание должно быть меньше времени аренды.
@@ -344,8 +328,6 @@ function submit() {
 
     <p
       v-if="shown && shown.field !== 'late'"
-      :id="errorId"
-      role="alert"
       class="mt-2.5 flex gap-2 rounded-md border border-alert-foreground/30 bg-alert p-2.5 text-[0.9375rem]/snug font-bold text-alert-foreground"
     >
       <WarningIcon class="size-5 shrink-0" />

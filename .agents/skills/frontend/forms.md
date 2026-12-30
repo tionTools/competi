@@ -16,6 +16,6 @@ rules, or ask the user before adding one. Every form follows three rules:
 - A text the user may want to read whole goes into `GrowingInput` (through `TextField`): it grows instead of cutting it off.
 - The `<form>` is `novalidate`: a native constraint would cancel the submit before `handleSubmit`
   counts it, so no error would show.
-- A field points at its error with `aria-describedby` and sets `aria-invalid`.
+- A field with an error sets `aria-invalid`: its red look and `focusFirstInvalid` in `src/lib/forms.ts` depend on it.
 - `isSubmitting` disables the fields while saving. A disabled field can't take focus, so focus the
   first invalid one (`src/lib/forms.ts`) after `handleSubmit` resolves, not in its invalid callback. Dirty state is `meta.dirty`.

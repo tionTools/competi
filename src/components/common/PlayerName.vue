@@ -32,7 +32,6 @@ defineProps<{
         :presence="player.presence"
       />
     </span>
-    <span v-if="marksManual && player.isManual" class="sr-only">Добавлен вручную</span>
     <span class="min-w-0 wrap-anywhere">
       <span :class="player.hasLeft && 'text-muted-foreground line-through'">
         {{ participantName(player) }}
@@ -41,12 +40,6 @@ defineProps<{
         >Выбыл</span
       >
     </span>
-    <DoorOpen
-      v-if="hasDoor && player.hasLeft"
-      role="img"
-      aria-label="Выбыл"
-      :aria-hidden="false"
-      class="size-4.5 shrink-0 text-muted-foreground"
-    />
+    <DoorOpen v-if="hasDoor && player.hasLeft" class="size-4.5 shrink-0 text-muted-foreground" />
   </span>
 </template>

@@ -46,13 +46,7 @@ defineExpose({ save })
   <GameInfo :game="game" :sport="sport" :participants="participants">
     <template #actions>
       <slot name="actions" :save="save">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Сохранить результаты в PDF"
-          @click="save"
-        >
+        <Button type="button" variant="outline" size="icon" @click="save">
           <FileDown />
         </Button>
       </slot>
@@ -62,7 +56,6 @@ defineExpose({ save })
   <slot />
 
   <ResultsTable
-    :label="`Таблица: ${label}`"
     :game="game"
     :sport="sport"
     :is-pair="isPair"

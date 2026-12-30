@@ -56,7 +56,6 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
           class="absolute top-4 right-4 p-0.5 transition-colors rounded-md hover:bg-secondary"
         >
           <X class="size-4" />
-          <span class="sr-only">Закрыть</span>
         </DialogClose>
       </DialogContent>
     </DialogOverlay>
