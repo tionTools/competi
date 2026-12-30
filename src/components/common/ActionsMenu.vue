@@ -54,6 +54,7 @@ function runChosen(event: Event) {
         type="button"
         variant="ghost"
         size="icon"
+        class="data-[state=open]:border-foreground data-[state=open]:bg-primary"
         :disabled="isDisabled"
         :class="{ 'rounded-full border border-border bg-card': !icon }"
       >

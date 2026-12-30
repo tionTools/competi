@@ -82,7 +82,7 @@ function runChosen(event: Event) {
         variant="ghost"
         size="icon"
         :disabled="!participation"
-        class="rounded-full border border-border bg-card"
+        class="rounded-full border border-border bg-card data-[state=open]:border-foreground data-[state=open]:bg-primary"
       >
         <Menu class="size-6" />
       </Button>

@@ -36,7 +36,7 @@ function focusContent(event: Event) {
 <template>
   <Popover v-model:open="isOpen">
     <PopoverTrigger
-      class="relative grid size-11 place-items-center rounded-full text-[1.0625rem] font-bold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      class="relative grid size-11 place-items-center rounded-full text-[1.0625rem] font-bold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-foreground data-[state=open]:bg-primary"
       :class="
         match ? 'border-2 border-success bg-success/15' : 'border-[1.5px] border-input bg-card'
       "
