@@ -1,4 +1,4 @@
-import type { SportNames } from '../generateName'
+import type { SportNames } from '../../generateName'
 
 const names: SportNames = {
   competition: {

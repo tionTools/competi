@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import soundOff from '@/assets/icons/sound-off.svg'
 import soundOn from '@/assets/icons/sound-on.svg'
 import {
@@ -20,6 +21,7 @@ defineProps<{ competition: Competition }>()
 
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
 const creatorStore = useCreatorStore()
 const soundId = useId()
 const isSoundOn = ref(creatorStore.isJoinSoundOn)
@@ -43,8 +45,8 @@ async function save({ name, startTime, tableCount }: CompetitionSettings) {
   <Dialog v-model:open="open">
     <DialogContent class="gap-6 px-4">
       <DialogHeader>
-        <DialogTitle>Настройки</DialogTitle>
-        <DialogDescription>Название и время начала сразу увидят все участники.</DialogDescription>
+        <DialogTitle>{{ t('settings.title') }}</DialogTitle>
+        <DialogDescription>{{ t('settings.hint') }}</DialogDescription>
       </DialogHeader>
       <SettingsForm
         :initial="{
@@ -54,7 +56,7 @@ async function save({ name, startTime, tableCount }: CompetitionSettings) {
           tableCount: competition.tables.length,
         }"
         :save="save"
-        submit-label="Сохранить"
+        :submit-label="t('settings.save')"
         failure-message="Couldn't save the settings."
       >
         <template #more>
@@ -62,9 +64,9 @@ async function save({ name, startTime, tableCount }: CompetitionSettings) {
             <Label :for="soundId" class="min-h-14 gap-3">
               <img :src="isSoundOn ? soundOn : soundOff" alt="" class="size-6 shrink-0" />
               <span class="grid min-w-0 flex-1 gap-1">
-                <span class="text-[1.0625rem]/tight"> Звук при новой заявке </span>
+                <span class="text-[1.0625rem]/tight">{{ t('settings.joinSound') }}</span>
                 <span class="text-base/tight font-normal text-muted-foreground">
-                  {{ isSoundOn ? 'Включён' : 'Выключен' }}
+                  {{ t(isSoundOn ? 'settings.on' : 'settings.off') }}
                 </span>
               </span>
               <Switch :id="soundId" :model-value="isSoundOn" @update:model-value="switchSound" />

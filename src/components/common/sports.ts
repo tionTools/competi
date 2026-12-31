@@ -5,11 +5,6 @@ import type { Sport } from '@/types/shared/competition'
 import CourtIcon from './CourtIcon.vue'
 import TableIcon from './TableIcon.vue'
 
-export const SPORT_LABELS: Record<Sport, string> = {
-  'table-tennis': 'Настольный теннис',
-  badminton: 'Бадминтон',
-}
-
 export const SPORT_EMBLEMS: Record<Sport, Component> = {
   'table-tennis': PaddleIcon,
   badminton: ShuttlecockIcon,

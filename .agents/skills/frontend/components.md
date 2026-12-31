@@ -19,10 +19,11 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   In the creator's list of participants, a game's table, its match window and on the participant's page a name is drawn with
   `common/PlayerName.vue` instead, the number first. Its `marks-manual` (the same square number) and `has-presence` (the dot) are only for
   the creator: participants never see who was added by hand or is online, only who has left.
-- **`src/sports/<sport>/`** — a sport's own names and rules, each loaded lazily. Sports repeat the same
+- **`src/sports/<sport>/`** — a sport's own names and rules, each loaded lazily; the names have a file per
+  language, with jokes of its own. Sports repeat the same
   rules on purpose; don't merge them. Components get the rules with `useSportRules()`, inside
   `SportRulesProvider`: undefined until loaded, so draw a `Skeleton` where they are needed; the points and places come from the server. A new sport also needs its entries in
-  `sports/rules.ts`, `sports/generateName.ts` and `components/common/sports.ts` (icons, what a table is
+  `sports/rules.ts`, `sports/generateName.ts`, `i18n/messages/` (its name and the question about its tables) and `components/common/sports.ts` (icons, what a table is
   called: these load at once), and leaves `components/common/upcomingSports.ts`.
 - **`src/components/icons/`** — the design's own icons, from `../design/assets/`; Lucide only for what it lacks. In a
   `lg` button an icon with `data-icon="end"` stands at the right edge and leaves the label centred.

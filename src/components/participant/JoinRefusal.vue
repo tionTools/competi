@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import picture from '@/assets/icons/registration-closed.svg'
 import BackHeader from '@/components/common/BackHeader.vue'
 import StickyAction from '@/components/common/StickyAction.vue'
@@ -7,11 +8,13 @@ import type { FoundCompetition } from '@/types/shared/participation'
 import CompetitionTitle from './CompetitionTitle.vue'
 
 defineProps<{ title: string; number: string; competition: FoundCompetition }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
   <div class="flex flex-1 flex-col gap-6">
-    <BackHeader title="Вход в турнир">
+    <BackHeader :title="t('joinForm.title')">
       <CompetitionTitle
         :name="competition.name"
         :number="number"
@@ -29,12 +32,12 @@ defineProps<{ title: string; number: string; competition: FoundCompetition }>()
       />
       <h2 class="heading text-[1.8125rem] text-balance">{{ title }}</h2>
       <p class="text-[1.0625rem]/[1.41] text-balance text-muted-foreground">
-        Если хотите принять участие, обратитесь к организатору.
+        {{ t('joinForm.refusalHint') }}
       </p>
     </div>
     <StickyAction>
       <Button as-child size="lg">
-        <RouterLink :to="{ name: 'home' }" replace> На главную </RouterLink>
+        <RouterLink :to="{ name: 'home' }" replace>{{ t('joinForm.home') }}</RouterLink>
       </Button>
     </StickyAction>
   </div>

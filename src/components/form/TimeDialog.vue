@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import MinusIcon from '@/components/icons/MinusIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { Button } from '@/components/ui/button'
@@ -21,17 +22,16 @@ defineProps<{ title: string; description: string }>()
 const value = defineModel<string>({ required: true })
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
 const hours = ref(0)
 const minutes = ref(0)
 
 const parts = computed(() => [
   {
-    label: 'Часы',
     value: hours.value,
     step: stepHours,
   },
   {
-    label: 'Минуты',
     value: minutes.value,
     step: stepMinutes,
   },
@@ -73,7 +73,7 @@ function save(time: string) {
         <DialogDescription>{{ description }}</DialogDescription>
       </DialogHeader>
       <div class="flex items-center justify-center gap-3">
-        <template v-for="(part, index) in parts" :key="part.label">
+        <template v-for="(part, index) in parts" :key="index">
           <span v-if="index" class="text-5xl font-bold">:</span>
           <div class="grid justify-items-center gap-3">
             <Button
@@ -100,10 +100,10 @@ function save(time: string) {
       </div>
       <div class="grid gap-3">
         <Button type="button" size="lg" @click="save(`${twoDigits(hours)}:${twoDigits(minutes)}`)">
-          Установить
+          {{ t('timeField.set') }}
         </Button>
         <Button v-if="value" type="button" variant="link" class="text-base" @click="save('')">
-          Стереть время
+          {{ t('timeField.erase') }}
         </Button>
       </div>
     </DialogContent>

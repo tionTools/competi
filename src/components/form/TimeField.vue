@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useField, useIsSubmitting } from 'vee-validate'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ClockIcon from '@/components/icons/ClockIcon.vue'
 import { Button } from '@/components/ui/button'
 import TimeDialog from './TimeDialog.vue'
@@ -8,6 +9,7 @@ import TimeDialog from './TimeDialog.vue'
 /** An optional time of day, as "18:30", chosen and erased in a dialog. */
 const props = defineProps<{ name: string; label: string; description: string }>()
 
+const { t } = useI18n()
 const { value } = useField<string>(() => props.name)
 const isSubmitting = useIsSubmitting()
 const isChoosing = ref(false)
@@ -24,7 +26,7 @@ const isChoosing = ref(false)
       @click="isChoosing = true"
     >
       <ClockIcon class="size-5" />
-      {{ value || 'Выбрать' }}
+      {{ value || t('timeField.choose') }}
     </Button>
     <TimeDialog
       v-model="value"

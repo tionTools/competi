@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { until, useEventListener } from '@vueuse/core'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import BackHeader from '@/components/common/BackHeader.vue'
 import SportRulesProvider from '@/components/common/SportRulesProvider.vue'
@@ -18,6 +19,7 @@ import type { CreatorAccess, NewCompetition } from '@/types/shared/competition'
 const ANSWER_TIMEOUT_MS = 5000
 const CONNECTION_FAILURE = "Couldn't open the competition. Check your connection and try again."
 
+const { t } = useI18n()
 const creatorStore = useCreatorStore()
 const roleStore = useRoleStore()
 const route = useRoute()
@@ -59,7 +61,7 @@ watch(
 watch(
   () => creatorStore.isFinished,
   (isFinished) => {
-    if (isFinished) toast.success('Прошлый турнир завершён')
+    if (isFinished) toast.success(t('newCompetition.previousFinished'))
   },
 )
 
@@ -92,7 +94,7 @@ async function receiveAccess(access: CreatorAccess) {
 async function takeAccess(access: CreatorAccess) {
   try {
     if (await creatorStore.takeAccess(access)) return
-    toast.error('Ссылка уже использована или устарела. Создайте новую')
+    toast.error(t('access.used'))
   } catch {
     toast.error(CONNECTION_FAILURE)
   }
@@ -100,7 +102,7 @@ async function takeAccess(access: CreatorAccess) {
 
 async function create(input: NewCompetition) {
   if (await creatorStore.create(input)) return
-  return 'Из вашей сети уже создано пять турниров, и все они идут. Завершите один из них или попробуйте позже.'
+  return t('newCompetition.tooMany')
 }
 </script>
 
@@ -111,26 +113,25 @@ async function create(input: NewCompetition) {
   <SettingsForm
     v-else
     :save="create"
-    submit-label="Создать турнир"
+    :submit-label="t('newCompetition.create')"
     failure-message="Couldn't create the competition."
   >
     <template #header>
-      <BackHeader title="Новый турнир" />
+      <BackHeader :title="t('newCompetition.title')" />
     </template>
     <template #warning>
-      <WarningDisclosure title="Управление доступно только здесь" is-open>
-        Возвращайтесь к турниру с этого устройства и в этом же браузере. Если очистить данные сайта,
-        доступ к управлению пропадёт. Добавить другое устройство можно в меню турнира.
+      <WarningDisclosure :title="t('newCompetition.warningTitle')" is-open>
+        {{ t('newCompetition.warning') }}
       </WarningDisclosure>
     </template>
   </SettingsForm>
   <ConfirmDialog
     v-model:open="isAsking"
-    title="Открыть другой турнир?"
-    :description="`Сейчас на этом устройстве ваш турнир №\u00a0${creatorStore.competition?.number}. Он продолжится, но управлять им отсюда вы больше не сможете.`"
-    warning="Если он не открыт на другом устройстве, вернуть управление не получится."
-    cancel-label="Остаться в своём турнире"
-    confirm-label="Открыть другой турнир"
+    :title="t('access.title')"
+    :description="t('access.description', { number: creatorStore.competition?.number ?? '' })"
+    :warning="t('access.warning')"
+    :cancel-label="t('access.cancel')"
+    :confirm-label="t('access.confirm')"
     @confirm="offeredAccess && takeAccess(offeredAccess)"
   />
 </template>

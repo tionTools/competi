@@ -8,6 +8,7 @@ import {
   Volleyball,
 } from '@lucide/vue'
 import type { Component } from 'vue'
+import type { Messages } from '@/i18n/messages/ru'
 
 const TILT = 'translate(-1.5 1.5) rotate(45 12 12)'
 
@@ -51,16 +52,16 @@ const TableFootball = createLucideIcon('table-football', [
 ])
 
 /** Their rules already fit, but they can't be chosen yet. */
-export const UPCOMING_SPORTS: { label: string; icon: Component }[] = [
-  { label: 'Теннис', icon: TennisBall },
-  { label: 'Падел', icon: Padel },
-  { label: 'Пиклбол', icon: Pickleball },
-  { label: 'Сквош', icon: Squash },
-  { label: 'Пляжный теннис', icon: TreePalm },
-  { label: 'Пляжный волейбол', icon: Volleyball },
-  { label: 'Бильярд', icon: Billiards },
-  { label: 'Настольный футбол', icon: TableFootball },
-  { label: 'Аэрохоккей', icon: Disc },
-  { label: 'Дартс', icon: Target },
-  { label: 'Армрестлинг', icon: BicepsFlexed },
+export const UPCOMING_SPORTS: { id: keyof Messages['upcomingSports']; icon: Component }[] = [
+  { id: 'tennis', icon: TennisBall },
+  { id: 'padel', icon: Padel },
+  { id: 'pickleball', icon: Pickleball },
+  { id: 'squash', icon: Squash },
+  { id: 'beachTennis', icon: TreePalm },
+  { id: 'beachVolleyball', icon: Volleyball },
+  { id: 'billiards', icon: Billiards },
+  { id: 'tableFootball', icon: TableFootball },
+  { id: 'airHockey', icon: Disc },
+  { id: 'darts', icon: Target },
+  { id: 'armWrestling', icon: BicepsFlexed },
 ]

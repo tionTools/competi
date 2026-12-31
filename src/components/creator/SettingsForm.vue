@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, useId, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { generateName } from '@/sports/generateName'
 import FormSections from '@/components/form/FormSections.vue'
 import GeneratedTextField from '@/components/form/GeneratedTextField.vue'
@@ -19,8 +20,9 @@ import {
 } from '@/components/ui/select'
 import { focusFirstInvalid } from '@/lib/forms'
 import { useCreatorStore } from '@/stores/creator'
+import { useLanguageStore } from '@/stores/language'
 import type { NewCompetition } from '@/types/shared/competition'
-import { SPORT_EMBLEMS, SPORT_LABELS, PLACE_LABELS } from '@/components/common/sports'
+import { SPORT_EMBLEMS } from '@/components/common/sports'
 import { UPCOMING_SPORTS } from '@/components/common/upcomingSports'
 
 // The server drops anything over these limits: back/src/sockets/features/creator.ts.
@@ -36,7 +38,9 @@ const props = defineProps<{
   failureMessage: string
 }>()
 
+const { t } = useI18n()
 const creatorStore = useCreatorStore()
+const languageStore = useLanguageStore()
 const form = useTemplateRef('form')
 const gameId = useId()
 const failure = ref<string>()
@@ -54,7 +58,8 @@ const { value: sport } = useField<NewCompetition['sport']>('sport')
 
 const generate = computed(() => {
   const chosen = sport.value
-  return (current: string) => generateName(chosen, 'competition', current)
+  const language = languageStore.current
+  return (current: string) => generateName(chosen, language, 'competition', current)
 })
 
 const saveValues = handleSubmit(async ({ name, startTime, tableCount, sport }) => {
@@ -77,7 +82,7 @@ async function submit(event: Event) {
     <FormSections :is-page="!initial">
       <template #header><slot name="header" /></template>
       <div v-if="!initial" class="grid gap-2">
-        <Label :for="gameId" class="text-[1.0625rem]">Во что играем?</Label>
+        <Label :for="gameId" class="text-[1.0625rem]">{{ t('settings.sport') }}</Label>
         <Select v-model="sport" :disabled="isSubmitting">
           <SelectTrigger
             :id="gameId"
@@ -85,22 +90,17 @@ async function submit(event: Event) {
           >
             <SelectValue>
               <component :is="SPORT_EMBLEMS[sport]" class="size-6 text-foreground" />
-              {{ SPORT_LABELS[sport] }}
+              {{ t(`sports.${sport}`) }}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="(label, value) in SPORT_LABELS" :key="value" :value="value">
-              <component :is="SPORT_EMBLEMS[value]" class="size-6 text-foreground" />
-              {{ label }}
+            <SelectItem v-for="(emblem, value) in SPORT_EMBLEMS" :key="value" :value="value">
+              <component :is="emblem" class="size-6 text-foreground" />
+              {{ t(`sports.${value}`) }}
             </SelectItem>
-            <SelectItem
-              v-for="{ label, icon } in UPCOMING_SPORTS"
-              :key="label"
-              :value="label"
-              disabled
-            >
+            <SelectItem v-for="{ id, icon } in UPCOMING_SPORTS" :key="id" :value="id" disabled>
               <component :is="icon" class="size-6" />
-              {{ label }}
+              {{ t(`upcomingSports.${id}`) }}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -108,17 +108,17 @@ async function submit(event: Event) {
 
       <GeneratedTextField
         name="name"
-        label="Название турнира"
+        :label="t('settings.name')"
         :max-length="MAX_NAME_LENGTH"
-        placeholder="Введите название"
+        :placeholder="t('settings.namePlaceholder')"
         :generate="generate"
       />
 
       <div class="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] items-end gap-x-4 gap-y-6">
         <div class="grid content-start gap-2">
-          <span class="text-[1.0625rem]/none font-bold text-balance"
-            >Сколько {{ PLACE_LABELS[sport].count }}?</span
-          >
+          <span class="text-[1.0625rem]/none font-bold text-balance">{{
+            t(`settings.placeCount.${sport}`)
+          }}</span>
           <div class="flex max-w-38 items-center">
             <Button
               type="button"
@@ -148,8 +148,8 @@ async function submit(event: Event) {
 
         <TimeField
           name="startTime"
-          label="Время начала"
-          description="Участники увидят, когда приходить."
+          :label="t('settings.startTime')"
+          :description="t('settings.startTimeHint')"
         />
       </div>
 

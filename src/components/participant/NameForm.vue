@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
 import { computed, onUnmounted, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ParticipantNameField from '@/components/common/ParticipantNameField.vue'
 import BackHeader from '@/components/common/BackHeader.vue'
@@ -17,6 +18,7 @@ import type { FoundCompetition } from '@/types/shared/participation'
 
 const props = defineProps<{ competition: string }>()
 
+const { t } = useI18n()
 const participantStore = useParticipantStore()
 const router = useRouter()
 const form = useTemplateRef('form')
@@ -29,12 +31,8 @@ const { handleSubmit, isSubmitting } = useForm({
   initialValues: { name: participantStore.savedName },
 })
 
-const REFUSALS: Record<Refusal, string> = {
-  closed: 'Приём участников закрыт',
-  full: 'Мест больше нет',
-}
 const refusal = computed(() =>
-  lookup.value === 'closed' || lookup.value === 'full' ? REFUSALS[lookup.value] : null,
+  lookup.value === 'closed' || lookup.value === 'full' ? t(`joinForm.${lookup.value}`) : null,
 )
 const error = computed(() =>
   lookup.value === 'failed' ? 'No connection to the server.' : failure.value,
@@ -47,7 +45,7 @@ onUnmounted(() => (hasLeft = true))
 function goHome() {
   // Someone whose competition has just ended is already told so and sent there.
   if (hasLeft || participantStore.ending) return
-  toast.success('Турнир завершён')
+  toast.success(t('joinForm.finished'))
   router.replace({ name: 'home' })
 }
 
@@ -95,7 +93,7 @@ load()
   <form v-else ref="form" class="flex flex-1 flex-col" novalidate @submit="submit">
     <FormSections is-page>
       <template #header>
-        <BackHeader title="Вход в турнир">
+        <BackHeader :title="t('joinForm.title')">
           <CompetitionTitle
             :name="found?.name"
             :number="competition"
@@ -106,15 +104,14 @@ load()
       </template>
 
       <ParticipantNameField
-        label="Ваше имя в игре"
-        hint="Введите своё имя или нажмите на кубик, чтобы придумать его."
+        :label="t('joinForm.name')"
+        :hint="t('joinForm.nameHint')"
         :sport="found?.sport"
       />
 
       <template #warning>
-        <WarningDisclosure title="Возвращайтесь в игру отсюда" is-open>
-          Для продолжения игры используйте это же устройство и браузер. Не очищайте данные сайта до
-          окончания турнира.
+        <WarningDisclosure :title="t('joinForm.warningTitle')" is-open>
+          {{ t('joinForm.warning') }}
         </WarningDisclosure>
       </template>
 
@@ -128,7 +125,7 @@ load()
         </p>
         <Button v-if="lookup === 'failed'" type="button" size="lg" @click="load">Try again</Button>
         <Button v-else type="submit" size="lg" :disabled="isSubmitting || lookup !== 'found'">
-          Отправить заявку
+          {{ t('joinForm.submit') }}
         </Button>
       </template>
     </FormSections>
