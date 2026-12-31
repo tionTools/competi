@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import PlayerName from '@/components/common/PlayerName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
@@ -21,6 +22,8 @@ const props = defineProps<{
   isFull: boolean
 }>()
 
+const { t } = useI18n()
+
 const creatorStore = useCreatorStore()
 const tab = ref('active')
 const isAdding = ref(false)
@@ -33,12 +36,17 @@ const participants = computed(() => props.competition?.participants ?? [])
 const active = computed(() => participants.value.filter((p) => p.isConfirmed))
 const waiting = computed(() => participants.value.filter((p) => !p.isConfirmed))
 const groups = computed(() => [
-  { id: 'active', title: 'Активные', participants: active.value, empty: 'Участников пока нет' },
+  {
+    id: 'active',
+    title: t('participants.active'),
+    participants: active.value,
+    empty: t('participants.noActive'),
+  },
   {
     id: 'waiting',
-    title: 'Ожидающие',
+    title: t('participants.waiting'),
     participants: waiting.value,
-    empty: 'Нет заявок на участие',
+    empty: t('participants.noWaiting'),
   },
 ])
 </script>
@@ -84,7 +92,7 @@ const groups = computed(() => [
         >
           <div class="grid min-w-0 flex-1 gap-0.5 py-1">
             <PlayerName :player="participant" marks-manual has-presence has-door />
-            <p v-if="participant.hasLeft" class="pl-9.75 text-sm">Больше не участвует</p>
+            <p v-if="participant.hasLeft" class="pl-9.75 text-sm">{{ t('participants.left') }}</p>
             <ParticipantGames
               v-else-if="playing.has(participant.number)"
               :names="playing.get(participant.number) ?? []"

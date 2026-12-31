@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,8 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
+
 async function saveAndClose(name: string) {
   await props.save(name)
   open.value = false
@@ -29,7 +32,7 @@ async function saveAndClose(name: string) {
   <Dialog v-model:open="open">
     <DialogContent class="gap-6">
       <DialogHeader>
-        <DialogTitle>Изменить имя</DialogTitle>
+        <DialogTitle>{{ t('participants.rename') }}</DialogTitle>
         <DialogDescription>{{ description }}</DialogDescription>
       </DialogHeader>
       <ParticipantRenameForm :name="name" :sport="sport" :save="saveAndClose" />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import ChevronIcon from '@/components/icons/ChevronIcon.vue'
 import RestIcon from '@/components/icons/RestIcon.vue'
@@ -10,16 +11,18 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { useCreatorStore } from '@/stores/creator'
-import type { Game, Match, Participant } from '@/types/shared/competition'
+import type { Game, Match, Participant, Sport } from '@/types/shared/competition'
 import MatchBadge from './MatchBadge.vue'
 import MatchCard from './MatchCard.vue'
 
 const props = defineProps<{
   game: Game
   membersOf: (side: number) => Participant[]
-  placeLabel: string
+  sport: Sport
 }>()
 defineEmits<{ open: [match: Match] }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 
@@ -47,7 +50,7 @@ watch(
         class="min-h-14.5 items-center gap-2 py-3 text-[1.0625rem] hover:no-underline"
       >
         <span class="flex min-w-0 items-center gap-2.5 max-[23rem]:gap-1.5">
-          <span class="shrink-0 font-bold">{{ index + 1 }} раунд</span>
+          <span class="shrink-0 font-bold">{{ t('game.round', { round: index + 1 }) }}</span>
           <span class="flex min-w-0 flex-wrap gap-1">
             <MatchBadge v-for="match in round.matches" :key="match.id" :match="match" />
           </span>
@@ -62,7 +65,7 @@ watch(
             <MatchCard
               :match="match"
               :members="match.sides.map(membersOf)"
-              :place-label="placeLabel"
+              :sport="sport"
               :is-started="game.isStarted"
               @open="$emit('open', match)"
               @prepare="creatorStore.prepareMatch({ game: game.id, match: match.id })"
@@ -76,7 +79,7 @@ watch(
         >
           <span class="flex min-h-6.5 shrink-0 items-center gap-1.5 text-muted-foreground">
             <RestIcon class="size-5" />
-            Отдыхает
+            {{ t('game.resting') }}
           </span>
           <span class="grid min-w-0 gap-1">
             <ParticipantName

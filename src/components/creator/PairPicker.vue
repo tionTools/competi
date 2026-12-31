@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import CloseIcon from '@/components/icons/CloseIcon.vue'
@@ -16,6 +17,8 @@ const props = defineProps<{
 }>()
 
 const pairs = defineModel<string[][]>({ required: true })
+
+const { t } = useI18n()
 
 const chosen = ref<string>()
 
@@ -45,7 +48,7 @@ function split(index: number) {
   <div class="grid grid-cols-1 gap-4">
     <div v-if="remaining.length > 0" class="grid grid-cols-1">
       <p class="sticky top-0 z-1 bg-card pb-2 font-bold">
-        {{ first ? `Выберите напарника для № ${first.number}` : 'Выберите двоих для пары' }}
+        {{ first ? t('newGame.choosePartner', { number: first.number }) : t('newGame.chooseTwo') }}
       </p>
       <div class="divide-y overflow-hidden rounded-md border">
         <button
@@ -75,7 +78,9 @@ function split(index: number) {
     </div>
 
     <div v-if="pairs.length > 0" class="grid grid-cols-1 gap-2.5">
-      <p v-if="remaining.length > 0" class="font-bold text-muted-foreground">Готовые пары</p>
+      <p v-if="remaining.length > 0" class="font-bold text-muted-foreground">
+        {{ t('newGame.readyPairs') }}
+      </p>
       <ol class="grid gap-2.5">
         <li
           v-for="(pair, index) in pairs"

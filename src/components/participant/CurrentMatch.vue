@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { participantName, scoreLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
 import ScoreDialog from '@/components/common/ScoreDialog.vue'
@@ -14,6 +15,8 @@ import type { Score } from '@/types/shared/competition'
 import type { ParticipantMatch } from '@/types/shared/participation'
 
 const props = defineProps<{ match: ParticipantMatch; gameLabel: string }>()
+
+const { t } = useI18n()
 
 const rules = useSportRules()
 const participantStore = useParticipantStore()
@@ -52,7 +55,7 @@ const report = (score: Score) =>
       <p class="text-muted-foreground">
         {{ gameLabel }} ·
         <Skeleton v-if="!rules" class="inline-block h-4 w-28 align-middle" />
-        <template v-else>{{ rules.series[match.series]?.label.toLowerCase() }}</template>
+        <template v-else>{{ t(`${rules.series[match.series]?.texts}.inText`) }}</template>
       </p>
       <div v-for="{ member, role } in people" :key="member.number" class="flex items-center gap-3">
         <Badge :color="participantColor(member.number)" class="size-10.5 text-xl font-bold">

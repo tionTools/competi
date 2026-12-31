@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTitle } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CompetitionHeader from '@/components/common/CompetitionHeader.vue'
 import { SITE, competitionLabel } from '@/components/common/labels'
 import StickyAction from '@/components/common/StickyAction.vue'
@@ -27,6 +28,8 @@ const props = defineProps<{
   /** Null until the server has sent it. */
   competition: Competition | null
 }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 
@@ -73,7 +76,7 @@ watch(labels, () => {
     <Tabs v-model="tab" :unmount-on-hide="false" class="flex-1 gap-4">
       <TabsBar is-sticky>
         <TabsTrigger :value="PARTICIPANTS_TAB">
-          Участники
+          {{ t('participants.title') }}
           <template v-if="waitingCount > 0">
             <TabsBadge :count="waitingCount" highlighted />
           </template>
@@ -98,7 +101,7 @@ watch(labels, () => {
         <StickyAction class="mt-auto">
           <Button type="button" size="lg" :disabled="!canCreateGame" @click="isCreatingGame = true">
             <PlusIcon />
-            Новая игра
+            {{ t('newGame.title') }}
           </Button>
         </StickyAction>
       </TabsContent>

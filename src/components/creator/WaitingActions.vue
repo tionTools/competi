@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AcceptAllIcon from '@/components/icons/AcceptAllIcon.vue'
 import CloseIcon from '@/components/icons/CloseIcon.vue'
 import { Button } from '@/components/ui/button'
@@ -10,17 +11,19 @@ import type { Participant } from '@/types/shared/competition'
 
 const props = defineProps<{ participants: Participant[] }>()
 
+const { t } = useI18n()
+
 const creatorStore = useCreatorStore()
 const isRejecting = ref(false)
 
 function confirmAll() {
   props.participants.forEach(({ number }) => creatorStore.confirm(number))
-  toast.success(`Все приняты: ${props.participants.length}`)
+  toast.success(t('participants.accepted', { count: props.participants.length }))
 }
 
 function rejectAll() {
   props.participants.forEach(({ number }) => creatorStore.remove(number))
-  toast.success(`Все отклонены: ${props.participants.length}`)
+  toast.success(t('participants.rejected', { count: props.participants.length }))
 }
 </script>
 
@@ -34,7 +37,7 @@ function rejectAll() {
       @click="isRejecting = true"
     >
       <CloseIcon />
-      Отклонить всех
+      {{ t('participants.rejectAll') }}
     </Button>
     <Button
       type="button"
@@ -44,13 +47,13 @@ function rejectAll() {
       @click="confirmAll"
     >
       <AcceptAllIcon class="size-5" />
-      Принять всех
+      {{ t('participants.acceptAll') }}
     </Button>
     <ConfirmDialog
       v-model:open="isRejecting"
-      title="Отклонить все заявки?"
-      :description="`Заявок на участие: ${participants.length}. Все ожидающие будут удалены из турнира.`"
-      confirm-label="Отклонить все заявки"
+      :title="t('participants.rejectTitle')"
+      :description="t('participants.rejectText', { count: participants.length })"
+      :confirm-label="t('participants.rejectConfirm')"
       @confirm="rejectAll"
     />
   </div>

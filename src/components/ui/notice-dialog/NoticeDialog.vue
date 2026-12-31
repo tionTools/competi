@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,8 +13,10 @@ import { buttonVariants } from '@/components/ui/button'
 
 withDefaults(
   defineProps<{ title: string; description: string; picture?: string; closeLabel?: string }>(),
-  { picture: undefined, closeLabel: 'Понятно' },
+  { picture: undefined, closeLabel: undefined },
 )
+
+const { t } = useI18n()
 
 const open = defineModel<boolean>('open', { required: true })
 </script>
@@ -30,7 +33,7 @@ const open = defineModel<boolean>('open', { required: true })
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogAction :class="buttonVariants({ size: 'lg' })">{{
-          closeLabel
+          closeLabel ?? t('common.understood')
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

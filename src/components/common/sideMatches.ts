@@ -1,4 +1,5 @@
 import { flipScore, scoreLabel } from '@/components/common/labels'
+import { i18n } from '@/i18n'
 import type { Game, Match, Score } from '@/types/shared/competition'
 
 /** A match as one of its sides sees it: their score comes first. */
@@ -50,11 +51,16 @@ export function sideMatchesOf({ rounds }: Game, side: number): SideMatch[] {
 }
 
 export function outcomeOf({ score, isForfeit }: Pick<SideMatch, 'isForfeit'> & { score: Score }) {
+  const { t } = i18n.global
   const [own, other] = score
   if (isForfeit) {
-    if (own === other) return { value: '', label: 'Не играли', isWon: false }
-    return { value: '', label: own > other ? 'Тех. победа' : 'Выбыл', isWon: own > other }
+    if (own === other) return { value: '', label: t('results.notPlayed'), isWon: false }
+    return {
+      value: '',
+      label: t(own > other ? 'results.forfeitWin' : 'results.forfeitLoss'),
+      isWon: own > other,
+    }
   }
-  const label = own > other ? 'Победа' : own < other ? 'Поражение' : 'Ничья'
+  const label = t(own > other ? 'results.win' : own < other ? 'results.loss' : 'results.draw')
   return { value: scoreLabel(score), label, isWon: own > other }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MonitorSmartphone, UserRound } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
 import LanguageLabel from '@/components/common/LanguageLabel.vue'
@@ -20,6 +21,8 @@ import SettingsDialog from './SettingsDialog.vue'
 
 const props = defineProps<{ competition: Competition | null }>()
 
+const { t } = useI18n()
+
 const creatorStore = useCreatorStore()
 const roleStore = useRoleStore()
 const router = useRouter()
@@ -36,21 +39,25 @@ function openParticipantPage() {
   }
 }
 
-const actions: MenuAction[] = [
-  { label: 'Настройки', icon: SettingsIcon, run: () => (isEditing.value = true) },
+const actions = computed<MenuAction[]>(() => [
+  { label: t('settings.title'), icon: SettingsIcon, run: () => (isEditing.value = true) },
   {
-    label: 'Управлять с другого устройства',
+    label: t('competitionMenu.access'),
     icon: MonitorSmartphone,
     run: () => (isSharingAccess.value = true),
   },
-  { label: 'Разделить счёт', icon: ReceiptIcon, run: () => (isSplittingBill.value = true) },
   {
-    label: 'Завершить турнир',
+    label: t('competitionMenu.splitBill'),
+    icon: ReceiptIcon,
+    run: () => (isSplittingBill.value = true),
+  },
+  {
+    label: t('competitionMenu.finish'),
     icon: FlagIcon,
     isDestructive: true,
     run: () => (isFinishing.value = true),
   },
-]
+])
 </script>
 
 <template>
@@ -58,14 +65,20 @@ const actions: MenuAction[] = [
     <template #more>
       <DropdownMenuItem @select="openParticipantPage">
         <UserRound />
-        {{ roleStore.participantPage ? 'Открыть как участник' : 'Стать участником' }}
+        {{
+          t(
+            roleStore.participantPage
+              ? 'competitionMenu.openAsParticipant'
+              : 'competitionMenu.becomeParticipant',
+          )
+        }}
       </DropdownMenuItem>
       <DropdownMenuItem disabled class="data-disabled:opacity-100">
         <LanguageLabel />
       </DropdownMenuItem>
       <DropdownMenuItem v-if="canInstall()" @select="install">
         <DownloadIcon />
-        Установить приложение
+        {{ t('home.install') }}
       </DropdownMenuItem>
     </template>
   </ActionsMenu>
@@ -76,11 +89,11 @@ const actions: MenuAction[] = [
   </template>
   <ConfirmDialog
     v-model:open="isFinishing"
-    title="Завершить турнир?"
-    description="Все участники вернутся на главную страницу."
-    warning="Результаты и другие данные турнира удалятся навсегда."
-    cancel-label="Вернуться к турниру"
-    confirm-label="Завершить и удалить данные"
+    :title="t('competitionMenu.finishTitle')"
+    :description="t('competitionMenu.finishText')"
+    :warning="t('competitionMenu.finishWarning')"
+    :cancel-label="t('competitionMenu.finishCancel')"
+    :confirm-label="t('competitionMenu.finishConfirm')"
     @confirm="creatorStore.finish()"
   />
 </template>

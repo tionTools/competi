@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Game, Match, Participant } from '@/types/shared/competition'
+import { useI18n } from 'vue-i18n'
+import type { Game, Match, Participant, Sport } from '@/types/shared/competition'
 import MatchCard from './MatchCard.vue'
 
 const props = defineProps<{
   game: Game
   membersOf: (side: number) => Participant[]
-  placeLabel: string
+  sport: Sport
 }>()
 defineEmits<{ open: [match: Match] }>()
+
+const { t } = useI18n()
 
 /** By table: the next match takes the place of the one that has ended, and the rest don't move. */
 const matches = computed(() =>
@@ -24,13 +27,13 @@ const matches = computed(() =>
 
 <template>
   <section v-if="matches.length > 0">
-    <h3 class="text-[1.0625rem] font-bold">Сейчас играют</h3>
+    <h3 class="text-[1.0625rem] font-bold">{{ t('game.playingNow') }}</h3>
     <ul class="mt-2.5 grid gap-2.5">
       <li v-for="{ match, round } in matches" :key="match.id">
         <MatchCard
           :match="match"
           :members="match.sides.map(membersOf)"
-          :place-label="placeLabel"
+          :sport="sport"
           :round="round"
           is-started
           @open="$emit('open', match)"

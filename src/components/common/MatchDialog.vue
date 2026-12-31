@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import type { Participant, Sport } from '@/types/shared/competition'
 import OwnMark from './OwnMark.vue'
 import PlayerName from './PlayerName.vue'
 import type { SideMatch } from './sideMatches'
-import { PLACE_LABELS } from './sports'
 
 const props = defineProps<{
   match: SideMatch
@@ -25,6 +25,8 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { required: true })
 
+const { t } = useI18n()
+
 const played = computed(() => (props.match.isForfeit ? null : props.match.score))
 const sides = computed(() => {
   const { side, opponent } = props.match
@@ -37,26 +39,26 @@ const sides = computed(() => {
 
 const title = computed(() => {
   const { table, score, isForfeit } = props.match
-  if (props.isForCreator) return 'Счёт матча'
-  if (table !== null) return `${PLACE_LABELS[props.sport].one} ${table}`
-  if (!score) return 'Матч впереди'
-  if (isForfeit) return 'Без игры'
-  if (score[0] === score[1]) return 'Ничья'
+  if (props.isForCreator) return t('match.score')
+  if (table !== null) return t(`places.${props.sport}.numbered`, { table })
+  if (!score) return t('match.ahead')
+  if (isForfeit) return t('match.unplayed')
+  if (score[0] === score[1]) return t('results.draw')
   const own = sides.value.find(({ side }) => side === props.ownSide)
-  if (!own) return 'Счёт матча'
-  return own.hasWon ? 'Вы выиграли!' : 'Вы проиграли'
+  if (!own) return t('match.score')
+  return t(own.hasWon ? 'match.youWonTitle' : 'match.youLost')
 })
 const text = computed(() => {
   const { table, score, isForfeit } = props.match
   if (table !== null) {
     return props.isForCreator
-      ? `${PLACE_LABELS[props.sport].one} ${table}. Матч идёт.`
-      : 'Матч идёт.'
+      ? t('match.onAt', { place: t(`places.${props.sport}.numbered`, { table }) })
+      : t('match.on')
   }
-  if (!score) return 'Эти соперники ещё не играли.'
+  if (!score) return t('match.neverMet')
   if (!isForfeit) return ''
-  if (score[0] === score[1]) return 'Обе стороны выбыли, победителя нет.'
-  return 'Участник выбыл. Соперникам засчитана победа.'
+  if (score[0] === score[1]) return t('match.bothLeft')
+  return t('match.oneLeft')
 })
 </script>
 

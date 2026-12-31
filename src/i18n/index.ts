@@ -14,7 +14,21 @@ const LOADERS: Record<Language, () => Promise<{ default: Messages }>> = {
   zh: () => import('./messages/zh'),
 }
 
-export const i18n = createI18n({ legacy: false, locale: '', messages: {} })
+/** For texts with forms after "|", in the order one, few, many: the library itself knows only two. */
+const byRules = (language: Language) => {
+  const rules = new Intl.PluralRules(language)
+  return (count: number) => {
+    const form = rules.select(count)
+    return form === 'one' ? 0 : form === 'few' ? 1 : 2
+  }
+}
+
+export const i18n = createI18n({
+  legacy: false,
+  locale: '',
+  messages: {},
+  pluralRules: { ro: byRules('ro'), ru: byRules('ru'), uk: byRules('uk') },
+})
 
 const loaded = new Set<Language>()
 

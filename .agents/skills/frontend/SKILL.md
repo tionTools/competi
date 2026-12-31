@@ -47,7 +47,9 @@ commands serve the latest version, which may differ from the pinned one.
 - **One light look**, by the user's decision: no dark theme.
 - **Six languages, through `vue-i18n`**: texts are in `src/i18n/messages/`, one file per language, `ru.ts` sets the keys of the
   others; components use `useI18n()`. The app is being translated page by page: a component not reached yet still has Russian
-  text inside. New text on a translated page goes into all six files. The language is never in the address
+  text inside. New text on a translated page goes into all six files. Outside a component use
+  `i18n.global.t`, inside a function, never at the module's top: the messages aren't loaded there yet. A text with forms after `|` has as many
+  as its language needs: Russian, Ukrainian and Romanian three, English and German two, Chinese one. The language is never in the address
   (`src/stores/language.ts`). Only system messages stay in English in every language, by the user's decision, and are written
   straight in the components: connecting, reconnecting, loading and failed requests. Refusals by the competition's rules
   (admission closed, no places left) and form hints are translated.

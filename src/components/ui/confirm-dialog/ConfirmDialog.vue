@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import WarningIcon from '@/components/icons/WarningIcon.vue'
 import {
   AlertDialog,
@@ -21,9 +22,11 @@ withDefaults(
     confirmLabel: string
     cancelLabel?: string
   }>(),
-  { warning: undefined, cancelLabel: 'Назад' },
+  { warning: undefined, cancelLabel: undefined },
 )
 defineEmits<{ confirm: [] }>()
+
+const { t } = useI18n()
 
 const open = defineModel<boolean>('open', { required: true })
 </script>
@@ -46,7 +49,7 @@ const open = defineModel<boolean>('open', { required: true })
       </AlertDialogHeader>
       <AlertDialogFooter class="flex-col gap-3">
         <AlertDialogCancel :class="[buttonVariants({ size: 'lg' }), 'whitespace-normal']">{{
-          cancelLabel
+          cancelLabel ?? t('common.back')
         }}</AlertDialogCancel>
         <AlertDialogAction
           :class="[

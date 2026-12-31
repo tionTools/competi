@@ -2,6 +2,7 @@
 import { useIntervalFn } from '@vueuse/core'
 import { renderSVG } from 'uqr'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import WarningMessage from '@/components/common/WarningMessage.vue'
 import LinkIcon from '@/components/icons/LinkIcon.vue'
@@ -14,6 +15,8 @@ import { accessHash } from './access'
 const LIFETIME_MS = 10 * 60_000
 
 const props = defineProps<{ number: string }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 const router = useRouter()
@@ -46,7 +49,7 @@ async function copyLink() {
   if (!link.value) return
   try {
     await navigator.clipboard.writeText(link.value)
-    toast.success('Ссылка скопирована')
+    toast.success(t('common.linkCopied'))
   } catch {
     toast.error("Couldn't copy the link")
   }
@@ -68,12 +71,12 @@ async function copyLink() {
     >
       Creating the link…
     </p>
-    <WarningMessage title="Не показывайте участникам">
-      Кто откроет ссылку, сможет управлять турниром. Она сработает один раз в течение 10 минут.
+    <WarningMessage :title="t('sharedAccess.warningTitle')">
+      {{ t('sharedAccess.warning') }}
     </WarningMessage>
     <Button type="button" size="lg" :disabled="!link" @click="copyLink">
       <LinkIcon class="size-5.5" />
-      Скопировать ссылку
+      {{ t('sharedAccess.copy') }}
     </Button>
   </div>
 </template>

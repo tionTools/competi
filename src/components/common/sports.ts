@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import PaddleIcon from '@/components/icons/PaddleIcon.vue'
 import ShuttlecockIcon from '@/components/icons/ShuttlecockIcon.vue'
+import { i18n } from '@/i18n'
 import type { Sport } from '@/types/shared/competition'
 import CourtIcon from './CourtIcon.vue'
 import TableIcon from './TableIcon.vue'
@@ -15,7 +16,7 @@ export const PLACE_ICONS: Record<Sport, Component> = {
   badminton: CourtIcon,
 }
 
-/** What matches are played at. */
+/** Only for what is not translated yet; the rest takes `places` from the messages. */
 export const PLACE_LABELS: Record<
   Sport,
   { one: string; many: string; count: string; to: string; atLeastOne: string; at: string }
@@ -40,6 +41,8 @@ export const PLACE_LABELS: Record<
 
 /** "Столы 1, 2, 3", or "Стол 1". */
 export function placesLabel(sport: Sport, tables: number[]) {
-  const { one, many } = PLACE_LABELS[sport]
-  return `${tables.length > 1 ? many : one} ${tables.join(', ')}`
+  const { t } = i18n.global
+  return tables.length > 1
+    ? t(`places.${sport}.list`, { tables: tables.join(', ') })
+    : t(`places.${sport}.numbered`, { table: tables[0] })
 }

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { DoorOpen } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
 import { Badge } from '@/components/ui/badge'
 import type { Participant } from '@/types/shared/competition'
 import { participantName } from './labels'
 import { participantColor } from './participantColor'
 import ParticipantStatus from './ParticipantStatus.vue'
+
+const { t } = useI18n()
 
 defineProps<{
   player: Participant
@@ -36,8 +39,10 @@ defineProps<{
       <span :class="player.hasLeft && 'text-muted-foreground line-through'">
         {{ participantName(player) }}
       </span>
-      <span v-if="player.hasLeft && !hasDoor" class="block text-[0.9375rem] text-muted-foreground"
-        >Выбыл</span
+      <span
+        v-if="player.hasLeft && !hasDoor"
+        class="block text-[0.9375rem] text-muted-foreground"
+        >{{ t('participants.dropped') }}</span
       >
     </span>
     <DoorOpen v-if="hasDoor && player.hasLeft" class="size-4.5 shrink-0 text-muted-foreground" />

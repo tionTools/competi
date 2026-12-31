@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -26,6 +27,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ saved: [] }>()
 
+const { t } = useI18n()
+
 const rules = useSportRules()
 const scores = computed(
   () =>
@@ -35,7 +38,7 @@ const chosen = ref(props.score ? scoreLabel(props.score) : undefined)
 const savedKey = computed(() => props.saved && scoreLabel(props.saved))
 
 const liveHeader = computed(() => ({
-  title: props.saved ? 'Изменить счёт' : 'Счёт матча',
+  title: t(props.saved ? 'match.changeScore' : 'match.score'),
   description: props.description,
 }))
 /** The new score arrives before the dialog has closed: its header must not change on the way out. */
@@ -44,7 +47,9 @@ const header = computed(() => keptHeader.value ?? liveHeader.value)
 
 const sideLabels = computed(() => {
   if (!props.isOwn) return []
-  return (props.members[0]?.length ?? 0) > 1 ? ['Ваша пара', 'Соперники'] : ['Вы', 'Соперник']
+  return (props.members[0]?.length ?? 0) > 1
+    ? [t('results.yourPair'), t('match.opponents')]
+    : [t('results.you'), t('match.opponent')]
 })
 
 const isSaving = ref(false)
@@ -85,8 +90,8 @@ async function submit() {
     </div>
 
     <div v-if="isOwn" class="mt-4.5 grid grid-cols-2 gap-2.5 text-center leading-snug font-bold">
-      <p>Вы выиграли</p>
-      <p>Вы проиграли</p>
+      <p>{{ t('match.youWon') }}</p>
+      <p>{{ t('match.youLost') }}</p>
     </div>
     <div v-if="!rules" class="mt-2.5 grid grid-cols-2 gap-2.5">
       <Skeleton v-for="index in 4" :key="index" class="h-14" />
@@ -94,7 +99,7 @@ async function submit() {
     <RadioGroup v-else v-model="chosen" class="mt-2.5 grid-cols-2 gap-2.5" :disabled="isSaving">
       <template v-for="[key, score] in scores" :key="key">
         <p v-if="score[0] === score[1]" class="col-span-2 mt-1 text-center leading-snug font-bold">
-          Ничья
+          {{ t('results.draw') }}
         </p>
         <RadioGroupCard
           :value="key"
@@ -114,7 +119,7 @@ async function submit() {
         Couldn't save the score. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSaving || !chosen || chosen === savedKey">
-        Сохранить {{ chosen ?? 'счёт' }}
+        {{ chosen ? t('match.saveScore', { score: chosen }) : t('match.saveNoScore') }}
       </Button>
     </div>
   </form>

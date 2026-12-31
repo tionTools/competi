@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import court from '@/assets/place-court.svg'
 import table from '@/assets/place-table.svg'
 import PlayerName from '@/components/common/PlayerName.vue'
-import { PLACE_LABELS } from '@/components/common/sports'
 import CloseIcon from '@/components/icons/CloseIcon.vue'
 import EditIcon from '@/components/icons/EditIcon.vue'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
@@ -26,6 +26,8 @@ defineEmits<{ edit: [table: number] }>()
 
 const picks = defineModel<TablePick[]>({ required: true })
 
+const { t } = useI18n()
+
 const isFull = computed(() => picks.value.length >= Math.floor(props.sideCount / 2))
 
 const places = computed(() =>
@@ -33,12 +35,12 @@ const places = computed(() =>
     const isBusy = props.busyTables.has(number)
     return {
       number,
-      name: `${PLACE_LABELS[props.sport].one} ${number}`,
+      name: t(`places.${props.sport}.numbered`, { table: number }),
       sides: picks.value
         .find((pick) => pick.table === number)
         ?.sides.map((side) => side.flatMap((member) => props.participants.get(member) ?? [])),
       isLocked: isBusy || isFull.value,
-      note: isBusy ? 'Сейчас идёт матч' : isFull.value ? 'Без матча в этом раунде' : 'По жребию',
+      note: t(isBusy ? 'newGame.matchOn' : isFull.value ? 'newGame.noMatch' : 'newGame.byLot'),
     }
   }),
 )

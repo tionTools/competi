@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import { computed, ref } from 'vue'
-import { PLACE_LABELS } from '@/components/common/sports'
+import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import { useCreatorStore } from '@/stores/creator'
 import type { Competition, Game } from '@/types/shared/competition'
@@ -9,6 +9,8 @@ import TableGrid from './TableGrid.vue'
 
 const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ saved: [] }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 const hasFailed = ref(false)
@@ -18,8 +20,7 @@ const { handleSubmit, isSubmitting } = useForm({
 })
 const { value: tables, errorMessage } = useField<number[]>(
   'tables',
-  (chosen) =>
-    chosen.length > 0 || `Выберите хотя бы ${PLACE_LABELS[props.competition.sport].atLeastOne}`,
+  (chosen) => chosen.length > 0 || t(`places.${props.competition.sport}.chooseOne`),
 )
 const isEveryTable = computed(() => tables.value.length === props.competition.tables.length)
 
@@ -44,7 +45,7 @@ const save = handleSubmit(async ({ tables }) => {
         class="-mt-2 justify-self-end px-0 text-[0.9375rem] -outline-offset-3"
         @click="tables = isEveryTable ? [] : [...competition.tables]"
       >
-        {{ isEveryTable ? 'Снять все' : 'Выбрать все' }}
+        {{ t(isEveryTable ? 'common.selectNone' : 'common.selectAll') }}
       </Button>
       <TableGrid
         v-model="tables"
@@ -60,9 +61,9 @@ const save = handleSubmit(async ({ tables }) => {
       <p v-if="hasFailed" class="font-bold text-destructive">
         Couldn't save. Check your connection and try again.
       </p>
-      <Button type="submit" size="lg" :disabled="isSubmitting || tables.length === 0"
-        >Сохранить</Button
-      >
+      <Button type="submit" size="lg" :disabled="isSubmitting || tables.length === 0">{{
+        t('common.save')
+      }}</Button>
     </div>
   </form>
 </template>

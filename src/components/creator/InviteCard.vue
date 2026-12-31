@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import LinkIcon from '@/components/icons/LinkIcon.vue'
 import LockIcon from '@/components/icons/LockIcon.vue'
@@ -20,6 +21,8 @@ const props = defineProps<{
   isFull: boolean
 }>()
 
+const { t } = useI18n()
+
 const SHARE_BUTTON =
   'border-input disabled:border-input/50 disabled:bg-transparent disabled:text-muted-foreground/60'
 
@@ -30,8 +33,8 @@ const isShowingCode = ref(false)
 const isJoinClosed = computed(() => !!props.competition?.isJoinClosed)
 
 const hint = computed(() => {
-  if (isJoinClosed.value) return 'Приём участников закрыт'
-  return props.isFull ? 'Сейчас войти нельзя' : 'Назовите код участникам'
+  if (isJoinClosed.value) return t('joinForm.closed')
+  return t(props.isFull ? 'invite.full' : 'invite.hint')
 })
 
 const link = computed(() => {
@@ -41,7 +44,7 @@ const link = computed(() => {
 
 async function copyLink() {
   await copy(link.value).catch(() => {})
-  if (copied.value) toast.success('Ссылка скопирована')
+  if (copied.value) toast.success(t('common.linkCopied'))
   else toast.error("Couldn't copy the link")
 }
 </script>
@@ -52,7 +55,7 @@ async function copyLink() {
     :class="isJoinClosed ? 'bg-muted' : 'bg-card'"
   >
     <div class="flex min-h-7 flex-wrap items-center justify-between gap-1">
-      <h2 class="font-bold">Код турнира</h2>
+      <h2 class="font-bold">{{ t('competitionTitle.fullCode') }}</h2>
       <Skeleton v-if="!competition" class="h-7 w-32 rounded-full" />
       <LockIcon v-else-if="isJoinClosed" class="size-5.5" />
       <p
@@ -61,7 +64,7 @@ async function copyLink() {
         :class="isFull ? 'bg-muted' : 'bg-success/15 text-success'"
       >
         <UnlockIcon class="size-4 shrink-0" />
-        Приём открыт
+        {{ t('invite.isOpen') }}
       </p>
     </div>
     <p
@@ -88,7 +91,7 @@ async function copyLink() {
         @click="creatorStore.setJoinClosed(!isJoinClosed)"
       >
         <component :is="isJoinClosed ? UnlockIcon : LockIcon" class="size-5" />
-        {{ isJoinClosed ? 'Открыть приём' : 'Закрыть приём' }}
+        {{ t(isJoinClosed ? 'invite.open' : 'invite.close') }}
       </Button>
       <Button
         type="button"

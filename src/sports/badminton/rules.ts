@@ -7,9 +7,8 @@ const rules: SportRules = {
   },
   series: {
     'first-to-two': {
-      label: 'До двух побед',
+      texts: 'series.first-to-two',
       kind: 'wins',
-      description: 'Кто первым выиграет два матча, получает 1 очко. За поражение — 0.',
       scores: [
         [2, 0],
         [0, 2],
@@ -18,9 +17,8 @@ const rules: SportRules = {
       ],
     },
     'first-to-three': {
-      label: 'До трёх побед',
+      texts: 'series.first-to-three',
       kind: 'wins',
-      description: 'Кто первым выиграет три матча, получает 1 очко. За поражение — 0.',
       scores: [
         [3, 0],
         [0, 3],
@@ -31,10 +29,8 @@ const rules: SportRules = {
       ],
     },
     'two-matches': {
-      label: 'Два матча',
+      texts: 'series.two-matches',
       kind: 'matches',
-      description:
-        'Играют ровно два матча. Каждая победа даёт 1 очко. Можно набрать от 0 до 2 очков.',
       scores: [
         [2, 0],
         [0, 2],
@@ -42,10 +38,8 @@ const rules: SportRules = {
       ],
     },
     'three-matches': {
-      label: 'Три матча',
+      texts: 'series.three-matches',
       kind: 'matches',
-      description:
-        'Играют ровно три матча. Каждая победа даёт 1 очко. Можно набрать от 0 до 3 очков.',
       scores: [
         [3, 0],
         [0, 3],

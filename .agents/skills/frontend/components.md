@@ -23,8 +23,8 @@ Dependencies point one way: pages → `components/<feature>` → `components/ui`
   language, with jokes of its own. Sports repeat the same
   rules on purpose; don't merge them. Components get the rules with `useSportRules()`, inside
   `SportRulesProvider`: undefined until loaded, so draw a `Skeleton` where they are needed; the points and places come from the server. A new sport also needs its entries in
-  `sports/rules.ts`, `sports/generateName.ts`, `i18n/messages/` (its name and the question about its tables) and `components/common/sports.ts` (icons, what a table is
-  called: these load at once), and leaves `components/common/upcomingSports.ts`.
+  `sports/rules.ts`, `sports/generateName.ts`, `i18n/messages/` (its name, the question about its tables, `places`: whole sentences about a table, never a word put into
+  one; each series' text is found by the rules' `texts`) and `components/common/sports.ts` (icons: these load at once), and leaves `components/common/upcomingSports.ts`.
 - **`src/components/icons/`** — the design's own icons, from `../design/assets/`; Lucide only for what it lacks. In a
   `lg` button an icon with `data-icon="end"` stands at the right edge and leaves the label centred.
 - **`src/components/form/`** — form fields wired to vee-validate, shared by the features.

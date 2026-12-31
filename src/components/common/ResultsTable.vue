@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import PlayerName from './PlayerName.vue'
 import { matchGridOf, outcomeOf, type SideMatch } from './sideMatches'
-import { PLACE_LABELS } from './sports'
 
 const props = defineProps<{
   game: Game
@@ -18,10 +18,12 @@ const props = defineProps<{
 }>()
 defineEmits<{ open: [match: SideMatch] }>()
 
+const { t } = useI18n()
+
 function cellOf(match: SideMatch) {
   const { table, score, isForfeit } = match
   if (table !== null) {
-    return { match, isPlaying: true, text: `${PLACE_LABELS[props.sport].one} ${table}` }
+    return { match, isPlaying: true, text: t(`places.${props.sport}.numbered`, { table }) }
   }
   if (!score) return { match, isPlaying: false, text: '' }
   const { value, label } = outcomeOf({ score, isForfeit })
@@ -53,13 +55,15 @@ const rows = computed(() =>
         class="sticky top-0 z-2 text-sm text-muted-foreground [&_th]:h-11 [&_th]:border-b [&_th]:bg-background [&_th]:font-normal"
       >
         <tr>
-          <th scope="col" class="sticky left-0 z-1 min-w-11">№</th>
-          <th scope="col" class="px-3 text-left">{{ isPair ? 'Пара' : 'Участник' }}</th>
+          <th scope="col" class="sticky left-0 z-1 min-w-11">{{ t('results.number') }}</th>
+          <th scope="col" class="px-3 text-left">
+            {{ t(isPair ? 'results.pair' : 'named.participant') }}
+          </th>
           <th v-for="column in game.sides.length" :key="column" scope="col" class="min-w-12">
             {{ column }}
           </th>
-          <th scope="col" class="px-3">Очки</th>
-          <th scope="col" class="px-3">Место</th>
+          <th scope="col" class="px-3">{{ t('results.points') }}</th>
+          <th scope="col" class="px-3">{{ t('results.place') }}</th>
         </tr>
       </thead>
       <tbody>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { PLACE_LABELS } from '@/components/common/sports'
+import { useI18n } from 'vue-i18n'
 import { summonsLabel } from '@/components/common/summons'
 import WarningMessage from '@/components/common/WarningMessage.vue'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,8 @@ import type { Summons } from '@/types/shared/participation'
 
 const props = defineProps<{ participant: Participant; sport: Sport; tables: number[] }>()
 const emit = defineEmits<{ sent: [] }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 
@@ -25,7 +27,7 @@ const isUnnoticed = ref(false)
 const options = computed<{ value: Summons['to']; label: string }[]>(() => [
   { value: 'referee', label: summonsLabel({ to: 'referee' }, props.sport) },
   { value: 'organizers', label: summonsLabel({ to: 'organizers' }, props.sport) },
-  { value: 'table', label: `Подойдите к ${PLACE_LABELS[props.sport].to}` },
+  { value: 'table', label: t(`places.${props.sport}.summon`) },
 ])
 
 const summons = computed<Summons | null>(() => {
@@ -46,10 +48,10 @@ async function send() {
       const { presence, hasNotifications } = props.participant
       isUnnoticed.value = presence !== 'active' && !hasNotifications
       if (isUnnoticed.value) return
-      toast.success('Сообщение отправлено')
+      toast.success(t('summon.sent'))
       emit('sent')
     } else {
-      failure.value = 'Участник сейчас не на связи и не получит сообщение.'
+      failure.value = t('summon.offline')
     }
   } catch {
     failure.value = "Couldn't send the message. Check your connection and try again."
@@ -72,7 +74,7 @@ async function send() {
       </RadioGroupCard>
     </RadioGroup>
     <div v-if="to === 'table' && !isUnnoticed" class="grid gap-2">
-      <p class="font-bold">{{ PLACE_LABELS[sport].one }}</p>
+      <p class="font-bold">{{ t(`places.${sport}.one`) }}</p>
       <RadioGroup v-model="table" class="grid-cols-6 gap-2" :disabled="isSending">
         <RadioGroupCard
           v-for="number in tables"
@@ -84,14 +86,13 @@ async function send() {
         </RadioGroupCard>
       </RadioGroup>
     </div>
-    <WarningMessage v-if="isUnnoticed" title="Участник может не заметить сообщение">
-      Страница турнира у участника свёрнута, а уведомления выключены. Сообщение появится, если
-      участник вернётся в течение 5 минут. Лучше позвать голосом.
+    <WarningMessage v-if="isUnnoticed" :title="t('summon.unnoticedTitle')">
+      {{ t('summon.unnoticed') }}
     </WarningMessage>
     <div class="grid gap-2">
       <p v-if="failure" class="text-sm text-destructive">{{ failure }}</p>
       <Button type="submit" size="lg" :disabled="isSending || !summons">
-        {{ isUnnoticed ? 'Закрыть' : 'Отправить' }}
+        {{ t(isUnnoticed ? 'common.close' : 'summon.send') }}
       </Button>
     </div>
   </form>

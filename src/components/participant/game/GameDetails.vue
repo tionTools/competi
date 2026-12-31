@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { FileDown } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import { GAME_FORMATS } from '@/components/common/gameFormats'
+import { useI18n } from 'vue-i18n'
 import { gameProgress } from '@/components/common/gameProgress'
 import { scoreLabel } from '@/components/common/labels'
 import { PLACE_ICONS, PLACE_LABELS } from '@/components/common/sports'
@@ -26,6 +26,8 @@ const SHOWN_TABLES = 3
 // In the line of facts each has its divider on the left; the one that starts a line is clipped away.
 const props = defineProps<{ game: Game; sport: Sport }>()
 defineEmits<{ save: [] }>()
+
+const { t } = useI18n()
 
 const rules = useSportRules()
 const series = computed(() => rules.value?.series[props.game.series])
@@ -72,7 +74,7 @@ const status = computed(() => {
   <section class="rounded-xl border bg-card p-4">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="heading text-[1.625rem]">{{ GAME_FORMATS[game.format].description }} игра</h2>
+        <h2 class="heading text-[1.625rem]">{{ t(`formats.${game.format}.game`) }}</h2>
         <div class="mt-1.5 overflow-x-clip text-muted-foreground">
           <div class="ml-[-11px] flex flex-wrap gap-y-1 *:border-l *:border-input/50 *:px-2.5">
             <p class="flex items-start gap-1.5">
@@ -112,7 +114,7 @@ const status = computed(() => {
           <span class="flex items-center gap-2">
             <BookIcon class="size-5 shrink-0" />
             <Skeleton v-if="!rules" class="h-5 w-40" />
-            <template v-else>{{ series?.label }}</template>
+            <template v-else>{{ t(`${series?.texts}.label`) }}</template>
           </span>
           <template #icon>
             <ChevronIcon class="size-5 shrink-0 transition-transform duration-200" />
@@ -121,7 +123,7 @@ const status = computed(() => {
         <AccordionContent class="grid gap-1.5 pb-3.5 text-base/snug">
           <Skeleton v-if="!rules" class="h-12" />
           <template v-else>
-            <p class="text-muted-foreground">{{ series?.description }}</p>
+            <p class="text-muted-foreground">{{ t(`${series?.texts}.description`) }}</p>
             <p>Возможный счёт — {{ scores }}.</p>
           </template>
         </AccordionContent>

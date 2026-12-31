@@ -11,7 +11,7 @@ const LOSS_DELAY_MS = 5000
 
 export const useSocketStore = defineStore('socket', () => {
   const socket = shallowRef<AppSocket | null>(null)
-  /** A connection that was there has been down for a while; false while connecting for the first time. */
+  /** There has been no connection for a while, whether it broke or was never made. */
   const isLost = ref(false)
   const lossTimer = useTimeoutFn(() => (isLost.value = true), LOSS_DELAY_MS, { immediate: false })
 
@@ -31,6 +31,7 @@ export const useSocketStore = defineStore('socket', () => {
     created.on('disconnect', () => lossTimer.start())
     attach(created)
     socket.value = created
+    lossTimer.start()
     created.connect()
   }
 

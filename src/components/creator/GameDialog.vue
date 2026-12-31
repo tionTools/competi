@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSportRules } from '@/sports/rules'
@@ -9,6 +10,8 @@ import GameForm from './GameForm.vue'
 defineProps<{ competition: Competition }>()
 const emit = defineEmits<{ created: [id: string] }>()
 const open = defineModel<boolean>('open', { required: true })
+
+const { t } = useI18n()
 const form = useTemplateRef('form')
 const rules = useSportRules()
 
@@ -30,7 +33,7 @@ function finish(id: string) {
       class="h-[min(39rem,calc(100dvh-1rem))] max-w-[min(calc(100%-1.5rem),var(--container-md))] grid-rows-[auto_minmax(0,1fr)] gap-3 p-4 max-[23rem]:px-3"
     >
       <DialogHeader>
-        <DialogTitle>Новая игра</DialogTitle>
+        <DialogTitle>{{ t('newGame.title') }}</DialogTitle>
       </DialogHeader>
       <GameForm
         v-if="rules"

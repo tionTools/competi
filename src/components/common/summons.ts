@@ -1,14 +1,15 @@
+import { i18n } from '@/i18n'
 import type { Sport } from '@/types/shared/competition'
 import type { Summons } from '@/types/shared/participation'
-import { PLACE_LABELS } from './sports'
 
 export function summonsLabel(summons: Summons, sport: Sport) {
+  const { t } = i18n.global
   switch (summons.to) {
     case 'referee':
-      return 'Подойдите к судье'
+      return t('summon.referee')
     case 'organizers':
-      return 'Подойдите к организаторам'
+      return t('summon.organizers')
     case 'table':
-      return `Подойдите к ${PLACE_LABELS[sport].to} ${summons.table}`
+      return t(`places.${sport}.summonTo`, { table: summons.table })
   }
 }

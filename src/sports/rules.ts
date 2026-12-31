@@ -5,9 +5,9 @@ import type { GameFormat, Score, Series, Sport } from '@/types/shared/competitio
 export type SeriesKind = 'wins' | 'matches'
 
 interface SeriesDetails {
-  label: string
+  /** Where the messages have its `label`, `inText` and `description`. */
+  texts: string
   kind: SeriesKind
-  description: string
   /** The ones a match can end with. The server checks them too: back/src/sports/. */
   scores: Score[]
 }

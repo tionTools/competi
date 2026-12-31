@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import double from '@/assets/game-double.svg'
 import single from '@/assets/game-single.svg'
 import ParticipantName from '@/components/common/ParticipantName.vue'
@@ -25,7 +26,7 @@ import type { SeriesKind, SportRules } from '@/sports/rules'
 import PairPicker from './PairPicker.vue'
 import ParticipantGames from './ParticipantGames.vue'
 import TableGrid from './TableGrid.vue'
-import { PLACE_LABELS, placesLabel } from '@/components/common/sports'
+import { placesLabel } from '@/components/common/sports'
 
 type Step = 'format' | 'series' | 'tables' | 'participants' | 'pairs' | 'firstRound'
 
@@ -35,24 +36,14 @@ type FormValues = Omit<NewGame, 'sides' | 'firstRound'> & {
   pairs: string[][]
 }
 
-const FORMAT_DETAILS: Record<GameFormat, { image: string; text: string }> = {
-  '1x1': {
-    image: single,
-    text: 'Каждый играет за себя. В первом раунде можно выбрать соперников.',
-  },
-  '2x2': {
-    image: double,
-    text: 'Участники играют по двое. После выбора участников вы составите пары.',
-  },
-}
+const PICTURES: Record<GameFormat, string> = { '1x1': single, '2x2': double }
 
-const SERIES_KINDS: Record<SeriesKind, string> = {
-  wins: 'До нужного числа побед',
-  matches: 'Фиксированное число матчей',
-}
+const SERIES_KINDS: SeriesKind[] = ['wins', 'matches']
 
 const props = defineProps<{ competition: Competition; rules: SportRules }>()
 const emit = defineEmits<{ created: [id: string] }>()
+
+const { t } = useI18n()
 
 const formats = Object.keys(props.rules.formats) as GameFormat[]
 const seriesOf = (format: GameFormat) => props.rules.formats[format] ?? []
@@ -66,7 +57,6 @@ const chosenStep = ref(0)
 const isSubmitted = ref(false)
 const hasFailed = ref(false)
 
-const places = computed(() => PLACE_LABELS[props.competition.sport])
 const allTables = computed(() => props.competition.tables)
 const isEveryTable = computed(() => tables.value.length === allTables.value.length)
 const eligible = computed(
@@ -104,27 +94,20 @@ const step = computed(() => steps.value[stepIndex.value]!)
 const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 const { value: tables, errorMessage: tablesError } = useField<number[]>(
   'tables',
-  (chosen) => chosen.length > 0 || `Выберите хотя бы ${places.value.atLeastOne}`,
+  (chosen) => chosen.length > 0 || t(`places.${props.competition.sport}.chooseOne`),
 )
 const { value: participants, errorMessage: participantsError } = useField<string[]>(
   'participants',
   (chosen) => {
     if (chosen.length < minParticipants.value) {
-      return `Выберите хотя бы ${isPairs.value ? 'четырёх' : 'двух'} участников`
+      return t(isPairs.value ? 'newGame.atLeastFour' : 'newGame.atLeastTwo')
     }
-    return (
-      !isPairs.value ||
-      chosen.length % 2 === 0 ||
-      'Для парной игры выберите ещё одного участника или снимите одну отметку'
-    )
+    return !isPairs.value || chosen.length % 2 === 0 || t('newGame.odd')
   },
 )
 const { value: pairs, errorMessage: pairsError } = useField<string[][]>(
   'pairs',
-  (made) =>
-    !isPairs.value ||
-    made.length * 2 === participants.value.length ||
-    'Распределите всех участников по парам',
+  (made) => !isPairs.value || made.length * 2 === participants.value.length || t('newGame.pairAll'),
 )
 const sides = computed(() =>
   isPairs.value ? pairs.value : participants.value.map((number) => [number]),
@@ -193,12 +176,10 @@ const chosenParticipants = computed(() =>
 const unpairedCount = computed(() => participants.value.length - pairs.value.length * 2)
 
 const seriesGroups = computed(() =>
-  (Object.keys(SERIES_KINDS) as SeriesKind[])
-    .map((kind) => ({
-      kind,
-      options: seriesOf(format.value).filter((value) => props.rules.series[value]?.kind === kind),
-    }))
-    .filter(({ options }) => options.length > 0),
+  SERIES_KINDS.map((kind) => ({
+    kind,
+    options: seriesOf(format.value).filter((value) => props.rules.series[value]?.kind === kind),
+  })).filter(({ options }) => options.length > 0),
 )
 
 const error = computed(() => {
@@ -216,18 +197,13 @@ const message = computed(
       ? "Couldn't create the game. Check your connection and try again."
       : undefined),
 )
-const title = computed(() =>
-  editedTable.value === undefined
-    ? {
-        format: 'Формат',
-        series: 'Сколько играть',
-        tables: places.value.many,
-        participants: 'Участники',
-        pairs: 'Пары',
-        firstRound: 'Первый раунд',
-      }[step.value]
-    : `${places.value.one} ${editedTable.value}`,
-)
+const title = computed(() => {
+  const { sport } = props.competition
+  if (editedTable.value !== undefined) {
+    return t(`places.${sport}.numbered`, { table: editedTable.value })
+  }
+  return t(step.value === 'tables' ? `places.${sport}.many` : `newGame.steps.${step.value}`)
+})
 
 watch(format, (chosen) => {
   const offered = seriesOf(chosen)
@@ -330,7 +306,7 @@ async function submit(event: Event) {
         {{ title }}
       </h3>
       <p class="text-[0.9375rem] font-bold whitespace-nowrap text-muted-foreground">
-        Шаг {{ stepIndex + 1 }} из {{ steps.length }}
+        {{ t('newGame.step', { step: stepIndex + 1, total: steps.length }) }}
       </p>
     </div>
 
@@ -338,7 +314,7 @@ async function submit(event: Event) {
       v-if="step === 'tables'"
       class="-mb-1 flex min-h-11 items-center justify-between gap-2 text-[0.9375rem]"
     >
-      <p>Выбрано {{ tables.length }} из {{ allTables.length }}</p>
+      <p>{{ t('common.selected', { count: tables.length, total: allTables.length }) }}</p>
       <Button
         v-if="allTables.length > 1"
         type="button"
@@ -346,7 +322,7 @@ async function submit(event: Event) {
         class="px-0 text-[0.9375rem] -outline-offset-3"
         @click="tables = isEveryTable ? [] : allTables"
       >
-        {{ isEveryTable ? 'Снять все' : 'Выбрать все' }}
+        {{ t(isEveryTable ? 'common.selectNone' : 'common.selectAll') }}
       </Button>
     </div>
     <div
@@ -354,17 +330,28 @@ async function submit(event: Event) {
       class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2"
     >
       <template v-if="step === 'participants'">
-        <p class="font-bold">Выбрано {{ participants.length }} из {{ eligible.size }}</p>
+        <p class="font-bold">
+          {{ t('common.selected', { count: participants.length, total: eligible.size }) }}
+        </p>
         <p class="text-sm text-muted-foreground">
-          {{ isPairs ? 'От 4, чётное число' : 'От 2 участников' }}
+          {{ t(isPairs ? 'newGame.minPairs' : 'newGame.minSingles') }}
         </p>
       </template>
       <template v-else>
         <p class="font-bold">
-          Готово {{ pairs.length }} из {{ Math.floor(participants.length / 2) }}
+          {{
+            t('newGame.pairsReady', {
+              count: pairs.length,
+              total: Math.floor(participants.length / 2),
+            })
+          }}
         </p>
         <p class="text-sm text-muted-foreground">
-          {{ unpairedCount > 0 ? `Без пары — ${unpairedCount}` : 'Все в парах' }}
+          {{
+            unpairedCount > 0
+              ? t('newGame.unpaired', { count: unpairedCount })
+              : t('newGame.allPaired')
+          }}
         </p>
       </template>
     </div>
@@ -373,17 +360,16 @@ async function submit(event: Event) {
       v-else-if="editedTable !== undefined"
       class="mt-2 flex items-baseline justify-between gap-x-2"
     >
-      <p class="font-bold">{{ isPairs ? 'Выберите две пары' : 'Выберите двух соперников' }}</p>
+      <p class="font-bold">{{ t(isPairs ? 'newGame.choosePairs' : 'newGame.chooseOpponents') }}</p>
       <p class="text-[0.9375rem] font-bold text-muted-foreground">
-        {{ chosenOpponents.length }} из 2
+        {{ t('newGame.ofTwo', { count: chosenOpponents.length }) }}
       </p>
     </div>
     <p
       v-else-if="step === 'firstRound'"
       class="mt-2 text-[0.9375rem]/snug text-pretty text-muted-foreground"
     >
-      {{ isPairs ? 'Укажите, какие пары уже играют.' : 'Укажите, кто уже играет.' }}
-      Остальных распределим по жребию.
+      {{ t(isPairs ? 'newGame.playingPairs' : 'newGame.playingSingles') }}
     </p>
 
     <div
@@ -398,9 +384,9 @@ async function submit(event: Event) {
             :value="value"
             class="gap-1 px-1 pt-7 pb-4"
           >
-            <img :src="FORMAT_DETAILS[value].image" alt="" class="h-13 w-27" />
+            <img :src="PICTURES[value]" alt="" class="h-13 w-27" />
             <span class="text-3xl/tight">{{ GAME_FORMATS[value].label }}</span>
-            {{ GAME_FORMATS[value].description }}
+            {{ t(`formats.${value}.name`) }}
           </ChoiceCard>
           <ChoiceCard
             value="team"
@@ -408,13 +394,15 @@ async function submit(event: Event) {
             class="col-span-2 min-h-14 flex-row justify-start gap-2.5 border-border px-3.5 py-2"
           >
             <GroupIcon class="size-6" />
-            Командная
-            <span class="ml-auto rounded-sm bg-muted px-2 py-1 text-sm">Скоро</span>
+            {{ t('formats.team') }}
+            <span class="ml-auto rounded-sm bg-muted px-2 py-1 text-sm">{{
+              t('common.soon')
+            }}</span>
           </ChoiceCard>
         </RadioGroup>
         <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug">
           <BookIcon class="mt-px size-5 shrink-0" />
-          {{ FORMAT_DETAILS[format].text }}
+          {{ t(`formats.${format}.text`) }}
         </p>
       </template>
 
@@ -422,7 +410,7 @@ async function submit(event: Event) {
         <RadioGroup v-model="series" class="grid-cols-2 gap-2.5">
           <template v-for="{ kind, options } in seriesGroups" :key="kind">
             <p class="col-span-2 text-[0.9375rem] font-bold text-muted-foreground not-first:mt-2">
-              {{ SERIES_KINDS[kind] }}
+              {{ t(`newGame.kinds.${kind}`) }}
             </p>
             <ChoiceCard
               v-for="value in options"
@@ -430,13 +418,13 @@ async function submit(event: Event) {
               :value="value"
               class="min-h-17 items-start pr-7 pl-3 text-left"
             >
-              {{ rules.series[value]?.label }}
+              {{ t(`${rules.series[value]?.texts}.label`) }}
             </ChoiceCard>
           </template>
         </RadioGroup>
         <p class="mt-3.5 flex gap-2.5 rounded-lg bg-background p-3 leading-snug">
           <BookIcon class="mt-px size-5 shrink-0" />
-          {{ rules.series[series]?.description }}
+          {{ t(`${rules.series[series]?.texts}.description`) }}
         </p>
       </template>
 
@@ -451,7 +439,7 @@ async function submit(event: Event) {
           v-if="competition.games.length > 0"
           class="mt-3 text-[0.9375rem]/snug text-muted-foreground"
         >
-          Можно выбрать и занятые {{ places.many.toLowerCase() }}. Игры пройдут по очереди.
+          {{ t(`places.${competition.sport}.busyHint`) }}
         </p>
       </template>
 
@@ -459,7 +447,7 @@ async function submit(event: Event) {
         v-else-if="step === 'participants' && eligible.size > 0"
         v-model="participants"
         :options="[...eligible.keys()]"
-        all-label="Все участники"
+        :all-label="t('newGame.everyone')"
         :disabled="isSubmitting"
         :is-invalid="!!error"
       >
@@ -494,7 +482,7 @@ async function submit(event: Event) {
         :disabled="isSubmitting"
         @edit="editTable"
       />
-      <p v-else class="text-muted-foreground">Принятых участников пока нет.</p>
+      <p v-else class="text-muted-foreground">{{ t('newGame.nobody') }}</p>
     </div>
 
     <p
@@ -502,10 +490,10 @@ async function submit(event: Event) {
       class="mt-2 border-t pt-2 text-center text-sm text-balance text-muted-foreground"
     >
       <b class="text-foreground">{{ GAME_FORMATS[format].label }}</b>
-      · {{ rules.series[series]?.label }} ·
+      · {{ t(`${rules.series[series]?.texts}.label`) }} ·
       {{
         step === 'firstRound'
-          ? `Участники: ${participants.length}`
+          ? t('newGame.participants', { count: participants.length })
           : placesLabel(competition.sport, tables)
       }}
     </p>
@@ -527,7 +515,7 @@ async function submit(event: Event) {
         @click="editedTable === undefined ? goTo(stepIndex - 1) : closeTable()"
       >
         <BackIcon class="size-4.5" />
-        Назад
+        {{ t('common.back') }}
       </Button>
       <Button
         type="submit"
@@ -537,12 +525,12 @@ async function submit(event: Event) {
       >
         <template v-if="isSubmitting">
           <LoadingIcon class="size-4.5 motion-safe:animate-spin" />
-          Создаём
+          {{ t('newGame.creating') }}
         </template>
-        <template v-else-if="editedTable !== undefined">Готово</template>
-        <template v-else-if="isLastStep">Создать</template>
+        <template v-else-if="editedTable !== undefined">{{ t('newGame.done') }}</template>
+        <template v-else-if="isLastStep">{{ t('newGame.create') }}</template>
         <template v-else>
-          Далее
+          {{ t('newGame.next') }}
           <NextIcon class="size-4.5" />
         </template>
       </Button>

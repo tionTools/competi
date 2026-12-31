@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { EllipsisVertical } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
 import { fullParticipantLabel, participantLabel } from '@/components/common/labels'
 import PlayerName from '@/components/common/PlayerName.vue'
@@ -22,6 +23,8 @@ const props = defineProps<{
   canRemove: boolean
 }>()
 
+const { t } = useI18n()
+
 const creatorStore = useCreatorStore()
 const isSummoning = ref(false)
 const isRenaming = ref(false)
@@ -30,25 +33,25 @@ const isMarkingLeft = ref(false)
 
 const actions = computed(() => {
   const available: MenuAction[] = [
-    { label: 'Изменить имя', icon: EditIcon, run: () => (isRenaming.value = true) },
+    { label: t('participants.rename'), icon: EditIcon, run: () => (isRenaming.value = true) },
   ]
   if (!props.participant.isManual && !props.participant.hasLeft) {
     available.unshift({
-      label: 'Отправить сообщение',
+      label: t('participants.message'),
       icon: SendIcon,
       run: () => (isSummoning.value = true),
     })
   }
   if (props.canRemove) {
     available.push({
-      label: 'Удалить',
+      label: t('common.remove'),
       icon: TrashIcon,
       isDestructive: true,
       run: () => (isRemoving.value = true),
     })
   } else {
     available.push({
-      label: 'Больше не участвует',
+      label: t('participants.left'),
       icon: RemovePersonIcon,
       isDestructive: true,
       run: () => (isMarkingLeft.value = true),
@@ -74,23 +77,21 @@ const actions = computed(() => {
     v-model:open="isRenaming"
     :name="participant.name"
     :sport="sport"
-    :description="
-      participant.isManual ? 'Участник добавлен вручную.' : 'Участник сразу увидит новое имя.'
-    "
+    :description="t(participant.isManual ? 'participants.renameManual' : 'participants.renameHint')"
     :save="(name) => creatorStore.rename(participant.number, name)"
   />
   <ConfirmDialog
     v-model:open="isRemoving"
-    title="Удалить участника?"
-    :description="`${participantLabel(participant)} больше не будет участвовать в турнире.`"
-    confirm-label="Удалить"
+    :title="t('participants.removeTitle')"
+    :description="t('participants.removeText', { name: participantLabel(participant) })"
+    :confirm-label="t('common.remove')"
     @confirm="creatorStore.remove(participant.number)"
   />
   <ConfirmDialog
     v-model:open="isMarkingLeft"
-    title="Больше не участвует?"
-    :description="`${fullParticipantLabel(participant)}. Результаты сыгранных матчей сохранятся. В остальных матчах победят соперники. Отменить это нельзя.`"
-    confirm-label="Подтвердить выбытие"
+    :title="t('participants.leftTitle')"
+    :description="t('participants.leftText', { name: fullParticipantLabel(participant) })"
+    :confirm-label="t('participants.leftConfirm')"
     @confirm="creatorStore.markLeft(participant.number)"
   />
 </template>

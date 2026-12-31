@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { scoreLabel } from '@/components/common/labels'
 import BellIcon from '@/components/icons/BellIcon.vue'
@@ -8,21 +9,22 @@ import ClockIcon from '@/components/icons/ClockIcon.vue'
 import ConflictIcon from '@/components/icons/ConflictIcon.vue'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
 import { Button } from '@/components/ui/button'
-import type { Match, Participant } from '@/types/shared/competition'
+import type { Match, Participant, Sport } from '@/types/shared/competition'
 import { matchState, type MatchState } from './matchState'
 
 const props = defineProps<{
   match: Match
   /** The participants of both sides, in the order of the match's sides. */
   members: Participant[][]
-  /** What a table is called in this sport. */
-  placeLabel: string
+  sport: Sport
   /** Before the game starts the match has no state and can't be opened. */
   isStarted: boolean
   /** Where the card stands outside its round. */
   round?: number
 }>()
 defineEmits<{ open: []; prepare: [] }>()
+
+const { t } = useI18n()
 
 const STYLES: Record<
   MatchState,
@@ -60,25 +62,27 @@ const state = computed(() => matchState(props.match))
 const style = computed(() => STYLES[state.value])
 
 const label = computed(() => {
-  if (state.value === 'over') return 'Закончен'
-  if (props.match.table !== null) return `${props.placeLabel} ${props.match.table}`
-  return props.match.isPrepared ? 'Готовятся' : 'Ожидает'
+  if (state.value === 'over') return t('match.over')
+  if (props.match.table !== null) {
+    return t(`places.${props.sport}.numbered`, { table: props.match.table })
+  }
+  return t(props.match.isPrepared ? 'match.preparing' : 'match.waiting')
 })
 
 const action = computed(() => {
-  if (state.value === 'over') return 'Изменить счёт'
-  if (state.value === 'disputed') return 'Счёт не совпал'
+  if (state.value === 'over') return t('match.changeScore')
+  if (state.value === 'disputed') return t('match.disputed')
   const reported = props.match.reports.find((score) => score)
-  return reported ? `Подтвердить ${scoreLabel(reported)}` : 'Ввести счёт'
+  return reported ? t('match.confirm', { score: scoreLabel(reported) }) : t('match.enterScore')
 })
 
 /** What each side has said, once either has. Null when there is nobody to wait for. */
 const reports = computed(() => {
   if (state.value !== 'reported' && state.value !== 'disputed') return []
   return props.match.reports.map((score, index) => {
-    if (score) return { icon: CheckIcon, text: `Указан счёт ${scoreLabel(score)}` }
+    if (score) return { icon: CheckIcon, text: t('match.reported', { score: scoreLabel(score) }) }
     const canReport = props.members[index]?.some(({ isManual, hasLeft }) => !isManual && !hasLeft)
-    return canReport ? { icon: ClockIcon, text: 'Счёт ещё не указан' } : null
+    return canReport ? { icon: ClockIcon, text: t('match.notReported') } : null
   })
 })
 
@@ -103,7 +107,9 @@ const canPrepare = computed(
       <span class="flex min-h-9 items-center gap-2 font-bold whitespace-nowrap">
         <component :is="style.icon" class="size-5 shrink-0" />
         {{ label }}
-        <span v-if="round" class="text-[0.9375rem] font-normal">{{ round }} раунд</span>
+        <span v-if="round" class="text-[0.9375rem] font-normal">{{
+          t('game.round', { round })
+        }}</span>
       </span>
       <Button
         type="button"
@@ -120,7 +126,7 @@ const canPrepare = computed(
       v-if="!isStarted && match.plannedTable !== null"
       class="flex min-h-10 items-center bg-celebration px-3 font-bold text-celebration-foreground"
     >
-      {{ placeLabel }} {{ match.plannedTable }}
+      {{ t(`places.${sport}.numbered`, { table: match.plannedTable }) }}
     </p>
     <div
       v-for="(side, index) in match.sides"
@@ -157,7 +163,7 @@ const canPrepare = computed(
       @click="$emit('prepare')"
     >
       <BellIcon class="size-5" />
-      Подготовка
+      {{ t('match.prepare') }}
     </Button>
   </div>
 </template>

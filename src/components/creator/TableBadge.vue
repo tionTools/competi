@@ -8,21 +8,22 @@ export interface TableMatch {
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { I18nT, useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import type { Participant } from '@/types/shared/competition'
+import type { Participant, Sport } from '@/types/shared/competition'
 import TableNumberForm from './TableNumberForm.vue'
 
 defineProps<{
   table: number
   /** Every table of the competition. */
   tables: number[]
-  /** What a table is called in this sport. */
-  labels: { one: string; many: string }
+  sport: Sport
   /** The one being played at the table. */
   match?: TableMatch
 }>()
 
+const { t } = useI18n()
 const isOpen = ref(false)
 
 // The keyboard of a phone would cover the page if the field got the focus.
@@ -54,11 +55,18 @@ function focusContent(event: Event) {
       @open-auto-focus="focusContent"
     >
       <div class="grid gap-2">
-        <h2 class="heading text-[1.375rem]">{{ labels.one }} {{ table }}</h2>
+        <h2 class="heading text-[1.375rem]">{{ t(`places.${sport}.numbered`, { table }) }}</h2>
         <template v-if="match">
-          <p class="text-[0.9375rem] text-muted-foreground">
-            Игра <strong>{{ match.gameName }}</strong>
-          </p>
+          <I18nT
+            keypath="named.game"
+            tag="p"
+            scope="global"
+            class="text-[0.9375rem] text-muted-foreground"
+          >
+            <template #name>
+              <strong>{{ match.gameName }}</strong>
+            </template>
+          </I18nT>
           <ul class="divide-y border-b">
             <li v-for="(side, index) in match.members" :key="index" class="grid gap-1.5 py-2.5">
               <ParticipantName
@@ -71,14 +79,9 @@ function focusContent(event: Event) {
             </li>
           </ul>
         </template>
-        <p v-else class="text-[0.9375rem] text-muted-foreground">Сейчас никто не играет</p>
+        <p v-else class="text-[0.9375rem] text-muted-foreground">{{ t('places.nobody') }}</p>
       </div>
-      <TableNumberForm
-        :table="table"
-        :tables="tables"
-        :label="labels.many"
-        @saved="isOpen = false"
-      />
+      <TableNumberForm :table="table" :tables="tables" :sport="sport" @saved="isOpen = false" />
     </PopoverContent>
   </Popover>
 </template>

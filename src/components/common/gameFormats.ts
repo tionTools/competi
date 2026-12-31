@@ -1,11 +1,9 @@
+import { i18n } from '@/i18n'
 import type { Game, GameFormat, Participant } from '@/types/shared/competition'
 
-export const GAME_FORMATS: Record<
-  GameFormat,
-  { label: string; description: string; sideSize: number }
-> = {
-  '1x1': { label: '1×1', description: 'Одиночная', sideSize: 1 },
-  '2x2': { label: '2×2', description: 'Парная', sideSize: 2 },
+export const GAME_FORMATS: Record<GameFormat, { label: string; sideSize: number }> = {
+  '1x1': { label: '1×1', sideSize: 1 },
+  '2x2': { label: '2×2', sideSize: 2 },
 }
 
 /** Enough for the smallest format. */
@@ -30,7 +28,7 @@ export function gameNames(games: NamedGame[]) {
 }
 
 export const gameLabels = (games: NamedGame[]) =>
-  new Map([...gameNames(games)].map(([id, name]) => [id, `Игра ${name}`]))
+  new Map([...gameNames(games)].map(([id, name]) => [id, i18n.global.t('named.game', { name })]))
 
 /** The names of the games each participant or table takes part in. */
 export function gameNamesBy<T>(games: Game[], members: (game: Game) => T[]) {

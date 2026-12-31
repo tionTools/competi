@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Participant } from '@/types/shared/competition'
 import { gameProgress } from './gameProgress'
@@ -13,19 +14,22 @@ const props = defineProps<{
   participants: Participant[]
 }>()
 
+const { t } = useI18n()
+
 const rules = useSportRules()
 const scores = computed(() => sideScores(props.game))
 const progress = computed(() => gameProgress(props.game))
 
-const sideName = (side: string[]) =>
-  side
+function sideName(side: string[]) {
+  const [first = '', second] = side
     .flatMap((number) => props.participants.find((p) => p.number === number) ?? [])
     .map((participant) =>
       participant.name
         ? `${participantLabel(participant)} (${participant.number})`
         : participantLabel(participant),
     )
-    .join(' и ')
+  return second ? t('named.both', { first, second }) : first
+}
 
 /** The more columns, the smaller they have to be to fit the page. */
 const fontSize = computed(() => {
@@ -41,15 +45,15 @@ const fontSize = computed(() => {
       <h1 class="text-2xl font-semibold">{{ competitionName }}</h1>
       <p class="mt-1">
         {{ label
-        }}<template v-if="rules">, {{ rules.series[game.series]?.label.toLowerCase() }}</template>
+        }}<template v-if="rules">, {{ t(`${rules.series[game.series]?.texts}.inText`) }}</template>
       </p>
       <p class="mt-3 mb-5">
         <template v-if="progress.isOver">
-          {{ progress.winners.flat().length > 1 ? 'Победители' : 'Победитель' }}:
+          {{ t(progress.winners.flat().length > 1 ? 'game.winners' : 'game.winner') }}:
           <strong>{{ progress.winners.map(sideName).join(', ') }}</strong>
         </template>
         <template v-else>
-          Игра не закончена. Сыграно матчей: {{ progress.played }} из {{ progress.total }}
+          {{ t('game.unfinished', { count: progress.played, total: progress.total }) }}
         </template>
       </p>
       <table
@@ -65,11 +69,13 @@ const fontSize = computed(() => {
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">№</th>
-            <th scope="col">{{ game.format === '2x2' ? 'Пара' : 'Участник' }}</th>
+            <th scope="col">{{ t('results.number') }}</th>
+            <th scope="col">
+              {{ t(game.format === '2x2' ? 'results.pair' : 'named.participant') }}
+            </th>
             <th v-for="column in game.sides.length" :key="column" scope="col">{{ column }}</th>
-            <th scope="col">Очки</th>
-            <th scope="col">Место</th>
+            <th scope="col">{{ t('results.points') }}</th>
+            <th scope="col">{{ t('results.place') }}</th>
           </tr>
         </thead>
         <tbody>

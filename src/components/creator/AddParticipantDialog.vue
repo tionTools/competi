@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import {
   Dialog,
   DialogContent,
@@ -10,6 +11,8 @@ import type { Sport } from '@/types/shared/competition'
 import AddParticipantForm from './AddParticipantForm.vue'
 
 defineProps<{ sport: Sport }>()
+
+const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
 </script>
 
@@ -17,8 +20,8 @@ const open = defineModel<boolean>('open', { required: true })
   <Dialog v-model:open="open">
     <DialogContent class="gap-6">
       <DialogHeader>
-        <DialogTitle>Добавить участника</DialogTitle>
-        <DialogDescription>Для тех, кто не может войти со своего телефона.</DialogDescription>
+        <DialogTitle>{{ t('participants.add') }}</DialogTitle>
+        <DialogDescription>{{ t('participants.addHint') }}</DialogDescription>
       </DialogHeader>
       <AddParticipantForm :sport="sport" @added="open = false" />
     </DialogContent>

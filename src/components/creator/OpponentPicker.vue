@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { participantName } from '@/components/common/labels'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -14,6 +15,8 @@ const props = defineProps<{ sides: string[][]; participants: Map<string, Partici
 
 /** At most two sides. */
 const chosen = defineModel<string[][]>({ required: true })
+
+const { t } = useI18n()
 
 const query = ref('')
 
@@ -48,7 +51,7 @@ function toggle(side: string[], isChosen: boolean) {
       <Input
         v-model="query"
         type="search"
-        placeholder="Имя или номер"
+        :placeholder="t('newGame.search')"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
@@ -77,6 +80,6 @@ function toggle(side: string[], isChosen: boolean) {
         </span>
       </Label>
     </div>
-    <p v-else class="py-3 text-center text-muted-foreground">Никого не нашли</p>
+    <p v-else class="py-3 text-center text-muted-foreground">{{ t('newGame.notFound') }}</p>
   </div>
 </template>

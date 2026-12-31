@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { canPlay, gameNamesBy } from '@/components/common/gameFormats'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,8 @@ import ParticipantGames from './ParticipantGames.vue'
 
 const props = defineProps<{ game: Game; competition: Competition }>()
 const emit = defineEmits<{ added: [] }>()
+
+const { t } = useI18n()
 
 const creatorStore = useCreatorStore()
 const hasFailed = ref(false)
@@ -38,12 +41,10 @@ const { value: sides } = useField<string[][]>('sides')
 const canAdd = computed(() => isEnough.value || isSubmitting.value)
 const description = computed(() => {
   if (!canAdd.value) {
-    return eligible.value.size > 0
-      ? 'Для новой пары нужны двое, а свободен только один участник.'
-      : 'Все принятые участники уже в этой игре.'
+    return eligible.value.size > 0 ? t('game.addNeedsTwo') : t('game.addNobody')
   }
-  if (!props.game.isStarted) return 'Игра ещё не началась, поэтому жеребьёвка пройдёт заново.'
-  return `${isPairs.value ? 'Новые пары' : 'Новые участники'} сыграют со всеми. Сыгранные матчи сохранятся.`
+  if (!props.game.isStarted) return t('game.addRedraw')
+  return t(isPairs.value ? 'game.addPairs' : 'game.addSingles')
 })
 
 const singles = computed({
@@ -69,7 +70,7 @@ const add = handleSubmit(async ({ sides }) => {
 
 <template>
   <DialogHeader>
-    <DialogTitle>Присоединить к игре</DialogTitle>
+    <DialogTitle>{{ t('game.add') }}</DialogTitle>
     <DialogDescription>{{ description }}</DialogDescription>
   </DialogHeader>
   <form v-if="canAdd" class="flex min-h-0 min-w-0 flex-col gap-5" novalidate @submit="add">
@@ -85,7 +86,7 @@ const add = handleSubmit(async ({ sides }) => {
         v-else
         v-model="singles"
         :options="[...eligible.keys()]"
-        all-label="Все участники"
+        :all-label="t('newGame.everyone')"
         :disabled="isSubmitting"
       >
         <template #default="{ option }">
@@ -101,7 +102,7 @@ const add = handleSubmit(async ({ sides }) => {
         Couldn't add to the game. Check your connection and try again.
       </p>
       <Button type="submit" size="lg" :disabled="isSubmitting || sides.length === 0">
-        Присоединить
+        {{ t('game.addSubmit') }}
       </Button>
     </div>
   </form>
