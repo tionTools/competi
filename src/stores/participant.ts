@@ -1,4 +1,4 @@
-import { StorageSerializers, useDocumentVisibility, useLocalStorage } from '@vueuse/core'
+import { StorageSerializers, until, useDocumentVisibility, useLocalStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useSocketStore } from './socket'
@@ -60,9 +60,17 @@ export const useParticipantStore = defineStore('participant', () => {
     participation.value = null
   }
 
-  /** Null when there is no such competition. Rejects when the server doesn't answer in time. */
-  function find(competition: string) {
-    return socketStore.request().emitWithAck('participant:find', competition)
+  /** Null when there is no such competition. Asks again until the server answers; rejects once the connection is closed for good. */
+  async function find(competition: string) {
+    const socket = socketStore.socket
+    while (socketStore.socket === socket) {
+      try {
+        return await socketStore.request().emitWithAck('participant:find', competition)
+      } catch {
+        await until(() => socketStore.isConnected || socketStore.socket !== socket).toBe(true)
+      }
+    }
+    throw new Error('The connection was closed')
   }
 
   /** Resolves to the reason of a refusal. Rejects when the server doesn't answer in time. */

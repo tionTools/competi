@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import { computed, onUnmounted, ref, useTemplateRef } from 'vue'
+import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ParticipantNameField from '@/components/common/ParticipantNameField.vue'
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { focusFirstInvalid } from '@/lib/forms'
 import { toast } from '@/lib/toasts'
 import { useParticipantStore } from '@/stores/participant'
+import { useSocketStore } from '@/stores/socket'
 import CompetitionTitle from './CompetitionTitle.vue'
 import JoinRefusal from './JoinRefusal.vue'
 import type { FoundCompetition } from '@/types/shared/participation'
@@ -20,12 +21,13 @@ const props = defineProps<{ competition: string }>()
 
 const { t } = useI18n()
 const participantStore = useParticipantStore()
+const socketStore = useSocketStore()
 const router = useRouter()
 const form = useTemplateRef('form')
 const failure = ref('')
 const found = ref<FoundCompetition | null>(null)
 type Refusal = 'closed' | 'full'
-const lookup = ref<'pending' | 'found' | Refusal | 'failed'>('pending')
+const lookup = ref<'pending' | 'found' | Refusal>('pending')
 
 const { handleSubmit, isSubmitting } = useForm({
   initialValues: { name: participantStore.savedName },
@@ -34,9 +36,8 @@ const { handleSubmit, isSubmitting } = useForm({
 const refusal = computed(() =>
   lookup.value === 'closed' || lookup.value === 'full' ? t(`joinForm.${lookup.value}`) : null,
 )
-const error = computed(() =>
-  lookup.value === 'failed' ? 'No connection to the server.' : failure.value,
-)
+/** The notice at the top of the page says it already once the connection is lost. */
+const error = computed(() => (socketStore.isLost ? '' : failure.value))
 
 let hasLeft = false
 onUnmounted(() => (hasLeft = true))
@@ -58,9 +59,16 @@ async function load() {
     else if (found.value.isFull) lookup.value = 'full'
     else lookup.value = 'found'
   } catch {
-    lookup.value = 'failed'
+    // The page has been left: there is nobody to answer.
   }
 }
+
+watch(
+  () => socketStore.isConnected,
+  (isConnected) => {
+    if (isConnected) failure.value = ''
+  },
+)
 
 const join = handleSubmit(async ({ name }) => {
   failure.value = ''
@@ -123,8 +131,7 @@ load()
           <WarningIcon class="size-5 shrink-0" />
           {{ error }}
         </p>
-        <Button v-if="lookup === 'failed'" type="button" size="lg" @click="load">Try again</Button>
-        <Button v-else type="submit" size="lg" :disabled="isSubmitting || lookup !== 'found'">
+        <Button type="submit" size="lg" :disabled="isSubmitting || lookup !== 'found'">
           {{ t('joinForm.submit') }}
         </Button>
       </template>

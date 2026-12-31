@@ -27,6 +27,7 @@ component's own z-index stays private.
 | --- | --- | --- |
 | page content | `<main>` in `src/layouts/MainLayout.vue` | `relative isolate` |
 | dialogs, alerts, popovers | reka-ui portals into `<body>` | `z-50` |
+| the notice about a lost connection | `MainLayout.vue`, teleported into `<body>` | `z-55` |
 | toasts | `Toaster` teleported into `<body>` | `z-60` |
 
 - **`#app` is `isolate`** (`index.html`): the whole app is one context, so anything portalled to

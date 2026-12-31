@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { CircleX, LoaderCircle, WifiOff } from '@lucide/vue'
+import { CircleX, LoaderCircle } from '@lucide/vue'
 import { promiseTimeout } from '@vueuse/core'
 import { onUnmounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -32,7 +31,7 @@ const id = useId()
 const number = ref('')
 const titleIndex = ref(Math.floor(Math.random() * TITLE_COUNT))
 
-const search = ref<'idle' | 'pending' | 'not-found' | 'failed'>('idle')
+const search = ref<'idle' | 'pending' | 'not-found'>('idle')
 
 // The home page has no connection of its own, the participant's layout does.
 let hasOpenedSocket = false
@@ -69,9 +68,9 @@ async function lookUp(entered: string) {
     promiseTimeout(MIN_SEARCH_MS),
   ]).then(
     ([found]) => (found ? 'found' : 'not-found'),
-    () => 'failed' as const,
+    () => 'closed' as const,
   )
-  if (number.value !== entered) return
+  if (number.value !== entered || result === 'closed') return
   if (result !== 'found') {
     search.value = result
     return
@@ -135,13 +134,6 @@ function startCorrecting() {
           <template v-else-if="search === 'not-found'">
             <CircleX class="size-5 shrink-0 text-destructive" />
             <span class="font-bold text-destructive">{{ t('numberDialog.notFound') }}</span>
-          </template>
-          <template v-else-if="search === 'failed'">
-            <WifiOff class="size-5 shrink-0" />
-            No connection.
-            <Button type="button" variant="link" class="px-1 text-base" @click="lookUp(number)"
-              >Try again</Button
-            >
           </template>
         </div>
       </div>
