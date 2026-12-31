@@ -117,6 +117,11 @@ const messages: Messages = {
     fullCode: 'Turniercode',
     start: 'Beginn um {time}',
   },
+  notFound: {
+    title: 'Diese Seite ist im Aus',
+    text: 'Unter diesem Link gibt es nichts. Prüfen Sie die Adresse oder beginnen Sie von vorn.',
+    home: 'Zur Startseite',
+  },
 }
 
 export default messages

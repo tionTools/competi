@@ -116,6 +116,11 @@ const messages: Messages = {
     fullCode: 'Код турніру',
     start: 'Початок о {time}',
   },
+  notFound: {
+    title: 'Сторінка поза грою',
+    text: 'За цим посиланням нічого немає. Перевірте адресу або почніть спочатку.',
+    home: 'На головну',
+  },
 }
 
 export default messages

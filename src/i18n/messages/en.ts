@@ -116,6 +116,11 @@ const messages: Messages = {
     fullCode: 'Tournament code',
     start: 'Starts at {time}',
   },
+  notFound: {
+    title: 'This page is out of play',
+    text: 'There’s nothing at this link. Check the address or start again.',
+    home: 'To the home page',
+  },
 }
 
 export default messages

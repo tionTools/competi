@@ -116,6 +116,11 @@ const messages: Messages = {
     fullCode: 'Codul turneului',
     start: 'Începe la {time}',
   },
+  notFound: {
+    title: 'Pagina e în afara jocului',
+    text: 'La acest link nu este nimic. Verificați adresa sau începeți din nou.',
+    home: 'La pagina principală',
+  },
 }
 
 export default messages

@@ -113,6 +113,11 @@ const messages: Messages = {
     fullCode: '比赛代码',
     start: '{time} 开始',
   },
+  notFound: {
+    title: '页面出界了',
+    text: '此链接没有任何内容。请检查网址或重新开始。',
+    home: '返回首页',
+  },
 }
 
 export default messages

@@ -114,6 +114,11 @@ const messages = {
     fullCode: 'Код турнира',
     start: 'Начало в {time}',
   },
+  notFound: {
+    title: 'Страница вне игры',
+    text: 'По этой ссылке ничего нет. Проверьте адрес или начните заново.',
+    home: 'На главную',
+  },
 }
 
 export default messages
