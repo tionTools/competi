@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { BellOff, LogOut, Menu } from '@lucide/vue'
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import LanguageDialog from '@/components/common/LanguageDialog.vue'
 import LanguageLabel from '@/components/common/LanguageLabel.vue'
 import { participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -21,6 +23,8 @@ import { useParticipantStore } from '@/stores/participant'
 import { useRoleStore } from '@/stores/role'
 import type { Participation } from '@/types/shared/participation'
 
+const { t } = useI18n()
+
 const ITEM =
   'flex min-h-14 w-full items-center gap-4 rounded-md px-1.5 text-left text-lg/tight font-bold outline-offset-[-3px] focus-visible:outline-3 focus-visible:outline-ring active:bg-accent'
 
@@ -34,6 +38,7 @@ const { enable, disable } = useNotificationSwitch()
 const isOpen = ref(false)
 const isRenaming = ref(false)
 const isLeaving = ref(false)
+const isChoosingLanguage = ref(false)
 
 const trigger = useTemplateRef('trigger')
 const chosen = shallowRef<(() => void) | null>(null)
@@ -41,16 +46,16 @@ const chosen = shallowRef<(() => void) | null>(null)
 const notificationAction = computed(() => {
   if (notificationStore.isSaving) return null
   if (notificationStore.isEnabled) {
-    return { label: 'Отключить уведомления', icon: BellOff, run: disable }
+    return { label: t('notifications.turnOff'), icon: BellOff, run: disable }
   }
   return notificationStore.isOffered && !notificationStore.isDenied
-    ? { label: 'Включить уведомления', icon: BellIcon, run: enable }
+    ? { label: t('notifications.turnOn'), icon: BellIcon, run: enable }
     : null
 })
 
 const leavingText = computed(() => {
-  const competitionName = props.participation?.competitionName
-  return `Турнир${competitionName ? ` «${competitionName}»` : ''} продолжится без вас.`
+  const name = props.participation?.competitionName
+  return name ? t('participation.leaveText', { name }) : t('participation.leaveTextUnnamed')
 })
 
 function openCreatorPage() {
@@ -92,13 +97,13 @@ function runChosen(event: Event) {
       :aria-describedby="undefined"
       @close-auto-focus="runChosen"
     >
-      <DialogTitle class="sr-only">Меню участника</DialogTitle>
+      <DialogTitle class="sr-only">{{ t('participation.menu') }}</DialogTitle>
       <div v-if="participation" class="flex items-center gap-3 border-b pt-2 pr-9 pb-4">
         <Badge :color="participantColor(participation.number)" class="size-12 text-xl font-bold">
           {{ participation.number }}
         </Badge>
         <p class="min-w-0 leading-tight">
-          <span class="block text-muted-foreground">Ваше имя в игре</span>
+          <span class="block text-muted-foreground">{{ t('joinForm.name') }}</span>
           <span class="mt-1 block text-[1.0625rem]/tight font-bold wrap-anywhere">
             {{ participantLabel(participation) }}
           </span>
@@ -107,7 +112,7 @@ function runChosen(event: Event) {
       <div class="border-b py-1.5">
         <button type="button" :class="ITEM" @click="choose(() => (isRenaming = true))">
           <EditIcon class="size-6 shrink-0" />
-          Изменить имя
+          {{ t('participants.rename') }}
         </button>
         <button
           v-if="notificationAction"
@@ -127,14 +132,14 @@ function runChosen(event: Event) {
           @click="choose(openCreatorPage)"
         >
           <WhistleIcon class="size-6 shrink-0" />
-          Открыть как организатор
+          {{ t('participation.openAsOrganizer') }}
         </button>
-        <p class="flex min-h-14 items-center gap-4 px-1.5 text-lg/tight font-bold">
+        <button type="button" :class="ITEM" @click="choose(() => (isChoosingLanguage = true))">
           <LanguageLabel class="size-6" />
-        </p>
+        </button>
         <button v-if="canInstall()" type="button" :class="ITEM" @click="choose(install)">
           <DownloadIcon class="size-6 shrink-0" />
-          Установить приложение
+          {{ t('home.install') }}
         </button>
       </div>
       <div class="pt-1.5">
@@ -145,25 +150,26 @@ function runChosen(event: Event) {
           @click="choose(() => (isLeaving = true))"
         >
           <LogOut class="size-6 shrink-0" />
-          Выйти из турнира
+          {{ t('participation.leave') }}
         </button>
       </div>
     </DialogContent>
   </Dialog>
+  <LanguageDialog v-model:open="isChoosingLanguage" />
   <ParticipantRenameDialog
     v-if="participation"
     v-model:open="isRenaming"
     :name="participation.name"
     :sport="participation.sport"
-    description="Новое имя сразу увидят все."
+    :description="t('participation.renameHint')"
     :save="participantStore.rename"
   />
   <ConfirmDialog
     v-model:open="isLeaving"
-    title="Выйти из турнира?"
+    :title="t('participation.leaveTitle')"
     :description="leavingText"
-    cancel-label="Остаться в турнире"
-    confirm-label="Выйти из турнира"
+    :cancel-label="t('participation.stay')"
+    :confirm-label="t('participation.leave')"
     @confirm="participantStore.leave()"
   />
 </template>

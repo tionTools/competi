@@ -31,18 +31,18 @@ const people = computed(() => {
   const number = participantStore.participation?.number
   const partners = own.filter((member) => member.number !== number)
   return [
-    ...partners.map((member) => ({ member, role: 'Ваш напарник' })),
+    ...partners.map((member) => ({ member, role: t('ownMatch.partner') })),
     ...opponents.map((member, index) => ({
       member,
-      role: index > 0 ? '' : opponents.length > 1 ? 'Соперники' : 'Ваш соперник',
+      role: index > 0 ? '' : opponents.length > 1 ? t('match.opponents') : t('ownMatch.opponent'),
     })),
   ]
 })
 
 const scoreDescription = computed(() => {
   const { ownReport, opponents } = props.match
-  if (ownReport) return `Сейчас сохранён счёт ${scoreLabel(ownReport)}`
-  return `Сначала ваш счёт, затем — ${opponents.length > 1 ? 'соперников' : 'соперника'}.`
+  if (ownReport) return t('ownMatch.saved', { score: scoreLabel(ownReport) })
+  return t(opponents.length > 1 ? 'ownMatch.orderMany' : 'ownMatch.orderOne')
 })
 
 const report = (score: Score) =>
@@ -79,7 +79,7 @@ const report = (score: Score) =>
         @click="isScoring = true"
       >
         <component :is="isReported ? EditIcon : ScorecardIcon" class="size-6" />
-        {{ isReported ? 'Исправить счёт' : 'Ввести счёт' }}
+        {{ t(isReported ? 'ownMatch.correct' : 'match.enterScore') }}
       </Button>
       <ScoreDialog
         v-model:open="isScoring"

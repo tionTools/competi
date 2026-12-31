@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { gameProgress } from '@/components/common/gameProgress'
 import { scoreLabel } from '@/components/common/labels'
-import { PLACE_ICONS, PLACE_LABELS } from '@/components/common/sports'
+import { PLACE_ICONS, placesLabel } from '@/components/common/sports'
 import BookIcon from '@/components/icons/BookIcon.vue'
 import ChevronIcon from '@/components/icons/ChevronIcon.vue'
 import {
@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { plural } from '@/lib/plural'
 import { useSportRules } from '@/sports/rules'
 import type { Game, Sport } from '@/types/shared/competition'
 
@@ -27,12 +26,12 @@ const SHOWN_TABLES = 3
 const props = defineProps<{ game: Game; sport: Sport }>()
 defineEmits<{ save: [] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const rules = useSportRules()
 const series = computed(() => rules.value?.series[props.game.series])
 const scores = computed(() =>
-  new Intl.ListFormat('ru', { type: 'disjunction' }).format(
+  new Intl.ListFormat(locale.value, { type: 'disjunction' }).format(
     series.value?.scores.filter(([first, second]) => first >= second).map(scoreLabel) ?? [],
   ),
 )
@@ -50,22 +49,28 @@ const hiddenCount = computed(() =>
   areTablesShown.value ? 0 : Math.max(0, props.game.tables.length - SHOWN_TABLES),
 )
 const tables = computed(() => {
-  const { one, many } = PLACE_LABELS[props.sport]
   const { tables } = props.game
   const shown = hiddenCount.value > 0 ? tables.slice(0, SHOWN_TABLES) : tables
-  return `${tables.length > 1 ? many : one} ${shown.join(', ')}`
+  return placesLabel(props.sport, shown)
 })
 
 const progress = computed(() => gameProgress(props.game))
 const status = computed(() => {
   const { total, played, isOver } = progress.value
-  if (isOver) return { now: 'Все матчи сыграны', rest: `${played} из ${total}` }
+  if (isOver)
+    return {
+      now: t('gameView.allPlayed'),
+      rest: t('gameView.playedOf', { count: played, total }),
+    }
   if (props.game.isStarted) {
-    return { now: `Сыграно ${played} из ${total}`, rest: `Осталось ${total - played}` }
+    return {
+      now: t('game.played', { count: played, total }),
+      rest: t('game.left', { count: total - played }),
+    }
   }
   return {
-    now: 'Ещё не начали',
-    rest: `Всего ${plural(total, ['матч', 'матча', 'матчей'])}`,
+    now: t('gameView.notBegun'),
+    rest: t('gameView.matchesTotal', total),
   }
 })
 </script>
@@ -87,12 +92,12 @@ const status = computed(() => {
                   class="relative font-bold whitespace-nowrap text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-2.5"
                   @click="areTablesShown = true"
                 >
-                  ещё {{ hiddenCount }}
+                  {{ t('gameView.moreTables', { count: hiddenCount }) }}
                 </button>
               </span>
             </p>
             <p class="pr-0!">
-              {{ plural(game.sides.flat().length, ['участник', 'участника', 'участников']) }}
+              {{ t('participants.count', game.sides.flat().length) }}
             </p>
           </div>
         </div>
@@ -124,7 +129,7 @@ const status = computed(() => {
           <Skeleton v-if="!rules" class="h-12" />
           <template v-else>
             <p class="text-muted-foreground">{{ t(`${series?.texts}.description`) }}</p>
-            <p>Возможный счёт — {{ scores }}.</p>
+            <p>{{ t('gameView.possibleScores', { scores }) }}</p>
           </template>
         </AccordionContent>
       </AccordionItem>

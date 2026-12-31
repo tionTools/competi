@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { cva } from 'class-variance-authority'
 import call from '@/assets/player/call.svg'
 import cup from '@/assets/player/cup.svg'
@@ -8,6 +9,8 @@ import run from '@/assets/player/run.svg'
 import score from '@/assets/player/score.svg'
 import { scoreLabel } from '@/components/common/labels'
 import type { Pose, Status } from './status'
+
+const { t } = useI18n()
 
 const POSES: Record<Pose, string> = { call, cup, ready, rest, run, score }
 
@@ -99,7 +102,7 @@ defineProps<{ status: Status }>()
         class="mt-3 grid grid-cols-2 divide-x rounded-md bg-card py-3 text-center"
       >
         <div v-for="(report, index) in status.reports" :key="index">
-          <dt>{{ index === 0 ? 'Ваш счёт' : 'У соперника' }}</dt>
+          <dt>{{ t(index === 0 ? 'status.ownScore' : 'status.opponentScore') }}</dt>
           <dd class="text-3xl font-bold tabular-nums">{{ scoreLabel(report) }}</dd>
         </div>
       </dl>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { onBeforeUnmount, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import finishFlag from '@/assets/finish-flag.svg'
 import { useNotice } from '@/composables/useNotice'
@@ -8,6 +9,8 @@ import { useScreenAwake } from '@/composables/useScreenAwake'
 import { playSound, unlockSounds, type Sound } from '@/lib/sounds'
 import { useParticipantStore } from '@/stores/participant'
 import { useRoleStore } from '@/stores/role'
+
+const { t } = useI18n()
 
 const participantStore = useParticipantStore()
 const roleStore = useRoleStore()
@@ -80,15 +83,18 @@ watch(
     const { reason } = ending
     if (reason === 'finished') {
       showNotice({
-        title: 'Турнир завершён',
-        description: 'Вы можете присоединиться к другому турниру или создать свой.',
+        title: t('joinForm.finished'),
+        description: t('participation.finishedText'),
         picture: finishFlag,
-        closeLabel: 'На главную',
+        closeLabel: t('joinForm.home'),
       })
       playSound('finished')
     }
     if (reason === 'removed') {
-      showNotice({ title: 'Вы больше не участвуете', description: 'Вас удалили из турнира.' })
+      showNotice({
+        title: t('participation.removedTitle'),
+        description: t('participation.removedText'),
+      })
     }
     router.replace({ name: 'home' })
   },

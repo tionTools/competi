@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import type { Participant } from '@/types/shared/competition'
 import OwnMark from '@/components/common/OwnMark.vue'
 import PlayerName from '@/components/common/PlayerName.vue'
 import type { Standing } from './standings'
+
+const { t } = useI18n()
 
 defineProps<{
   standings: Standing[]
@@ -22,9 +25,9 @@ const COLUMNS = 'grid w-full grid-cols-[4rem_minmax(0,1fr)_3.25rem_1.75rem] item
       class="min-h-11 bg-muted/40 text-[0.9375rem] font-bold text-muted-foreground"
       :class="COLUMNS"
     >
-      <span class="text-center">Место</span>
-      <span>{{ isPair ? 'Пара' : 'Участник' }}</span>
-      <span class="text-center">Очки</span>
+      <span class="text-center">{{ t('results.place') }}</span>
+      <span>{{ t(isPair ? 'results.pair' : 'named.participant') }}</span>
+      <span class="text-center">{{ t('results.points') }}</span>
     </div>
     <ul>
       <li v-for="{ side, isOwn, points, place } in standings" :key="side">

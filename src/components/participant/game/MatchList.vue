@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PLACE_LABELS } from '@/components/common/sports'
+import { useI18n } from 'vue-i18n'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
 import NextIcon from '@/components/icons/NextIcon.vue'
 import type { Participant, Sport } from '@/types/shared/competition'
 import PlayerName from '@/components/common/PlayerName.vue'
 import { outcomeOf, type SideMatch } from '@/components/common/sideMatches'
 import type { Standing } from './standings'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   matches: SideMatch[]
@@ -19,8 +21,8 @@ const props = defineProps<{
 defineEmits<{ open: [match: SideMatch] }>()
 
 const hint = computed(() => {
-  if (props.standing.isOwn) return 'Сначала ваш счёт'
-  return `Сначала счёт ${props.isPair ? 'выбранной пары' : 'выбранного участника'}`
+  if (props.standing.isOwn) return t('gameView.orderOwn')
+  return t(props.isPair ? 'gameView.orderPair' : 'gameView.orderParticipant')
 })
 
 const rows = computed(() =>
@@ -32,11 +34,11 @@ const rows = computed(() =>
         isPlaying: true,
         isWon: false,
         value: '',
-        label: `${PLACE_LABELS[props.sport].one} ${table}`,
+        label: t(`places.${props.sport}.numbered`, { table }),
       }
     }
     if (score) return { match, isPlaying: false, ...outcomeOf({ score, isForfeit }) }
-    return { match, isPlaying: false, isWon: false, value: '', label: 'Впереди' }
+    return { match, isPlaying: false, isWon: false, value: '', label: t('gameView.ahead') }
   }),
 )
 </script>

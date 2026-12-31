@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { gameLabels } from '@/components/common/gameFormats'
 import { competitionLabel, participantLabel } from '@/components/common/labels'
 import { participantColor } from '@/components/common/participantColor'
@@ -16,6 +17,8 @@ import GameOverview from './game/GameOverview.vue'
 import NotificationAlert from './NotificationAlert.vue'
 import ParticipationMenu from './ParticipationMenu.vue'
 import ParticipationRoadmap from './ParticipationRoadmap.vue'
+
+const { t } = useI18n()
 
 const MAIN_TAB = 'main'
 /** Above the sticky tabs at the top of the screen, in px. */
@@ -90,7 +93,7 @@ watch(
 
     <Tabs ref="tabs" v-model="tab" activation-mode="manual" class="gap-5">
       <TabsBar is-sticky>
-        <TabsTrigger :value="MAIN_TAB">Участие</TabsTrigger>
+        <TabsTrigger :value="MAIN_TAB">{{ t('participation.tab') }}</TabsTrigger>
         <TabsTrigger v-for="game in participation?.games" :key="game.id" :value="game.id">
           {{ labels.get(game.id) }}
         </TabsTrigger>
@@ -100,7 +103,7 @@ watch(
         <section
           class="grid justify-items-center gap-4 rounded-xl border bg-card px-4 py-5 text-center"
         >
-          <h2 class="text-muted-foreground">Ваш номер и имя</h2>
+          <h2 class="text-muted-foreground">{{ t('participation.own') }}</h2>
           <Badge :color="participantColor(own.number)" size="xl">{{ own.number }}</Badge>
           <p class="text-[1.0625rem]/snug font-bold wrap-anywhere">{{ participantLabel(own) }}</p>
         </section>

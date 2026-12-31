@@ -15,8 +15,7 @@ const languageStore = useLanguageStore()
 <template>
   <GlobeIcon class="shrink-0" v-bind="$attrs" />
   {{ t('common.language') }}
-  <span class="ml-auto flex items-center gap-2 text-base font-normal text-muted-foreground">
+  <span class="ml-auto text-base font-normal text-muted-foreground">
     {{ LANGUAGE_NAMES[languageStore.current] }}
-    <span class="rounded-sm bg-muted px-2 py-0.5 text-sm font-bold">{{ t('common.soon') }}</span>
   </span>
 </template>

@@ -15,17 +15,17 @@ export type Step =
 /** The part of the path a step is in: `match` goes round again for every match. */
 type Part = 'entry' | 'match' | 'end'
 
-/** `sound` is the one that announces the step. */
-export const STEPS: { id: Step; part: Part; title: string; sound?: Sound }[] = [
-  { id: 'acceptance', part: 'entry', title: 'Заявка отправлена' },
-  { id: 'game', part: 'entry', title: 'Вас приняли', sound: 'confirmed' },
-  { id: 'start', part: 'entry', title: 'Вы в игре' },
-  { id: 'waiting', part: 'match', title: 'Ожидание матча' },
-  { id: 'preparation', part: 'match', title: 'Подготовка', sound: 'prepare' },
-  { id: 'match', part: 'match', title: 'Матч', sound: 'match' },
-  { id: 'score', part: 'match', title: 'Проверка счёта' },
-  { id: 'played', part: 'end', title: 'Все матчи сыграны' },
-  { id: 'finish', part: 'end', title: 'Турнир завершён', sound: 'finished' },
+/** `sound` is the one that announces the step. Their titles are `roadmap.steps` in the messages. */
+export const STEPS: { id: Step; part: Part; sound?: Sound }[] = [
+  { id: 'acceptance', part: 'entry' },
+  { id: 'game', part: 'entry', sound: 'confirmed' },
+  { id: 'start', part: 'entry' },
+  { id: 'waiting', part: 'match' },
+  { id: 'preparation', part: 'match', sound: 'prepare' },
+  { id: 'match', part: 'match', sound: 'match' },
+  { id: 'score', part: 'match' },
+  { id: 'played', part: 'end' },
+  { id: 'finish', part: 'end', sound: 'finished' },
 ]
 
 /** One at a time: being played goes before about to be. */

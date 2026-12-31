@@ -2,6 +2,7 @@
 import { Table2 } from '@lucide/vue'
 import { useTitle } from '@vueuse/core'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { SITE } from '@/components/common/labels'
 import { Button } from '@/components/ui/button'
 import { useParticipantStore } from '@/stores/participant'
@@ -11,6 +12,8 @@ import { currentMatch, currentStep } from './roadmap'
 import { participantStatus, summonsTitle } from './status'
 import StatusCard from './StatusCard.vue'
 import SummonsDialog from './SummonsDialog.vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{ participation: Participation; gameLabels: Map<string, string> }>()
 const emit = defineEmits<{ openTable: [] }>()
@@ -44,7 +47,7 @@ useTitle(() => `${pageTitle.value} · ${SITE}`, { restoreOnUnmount: () => SITE }
       <div v-if="hasTableButton" class="px-4 pb-4.5">
         <Button type="button" size="lg" variant="outline" class="w-full" @click="emit('openTable')">
           <Table2 class="size-5" />
-          Смотреть таблицу
+          {{ t('participation.openTable') }}
         </Button>
       </div>
     </StatusCard>

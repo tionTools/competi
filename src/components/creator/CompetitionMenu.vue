@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ActionsMenu, { type MenuAction } from '@/components/common/ActionsMenu.vue'
+import LanguageDialog from '@/components/common/LanguageDialog.vue'
 import LanguageLabel from '@/components/common/LanguageLabel.vue'
 import DownloadIcon from '@/components/icons/DownloadIcon.vue'
 import FlagIcon from '@/components/icons/FlagIcon.vue'
@@ -29,6 +30,7 @@ const router = useRouter()
 const isEditing = ref(false)
 const isSharingAccess = ref(false)
 const isSplittingBill = ref(false)
+const isChoosingLanguage = ref(false)
 const isFinishing = ref(false)
 
 function openParticipantPage() {
@@ -62,7 +64,7 @@ const actions = computed<MenuAction[]>(() => [
 
 <template>
   <ActionsMenu :actions="actions" :is-disabled="!competition">
-    <template #more>
+    <template #more="{ choose }">
       <DropdownMenuItem @select="openParticipantPage">
         <UserRound />
         {{
@@ -73,7 +75,7 @@ const actions = computed<MenuAction[]>(() => [
           )
         }}
       </DropdownMenuItem>
-      <DropdownMenuItem disabled class="data-disabled:opacity-100">
+      <DropdownMenuItem @select="choose(() => (isChoosingLanguage = true))">
         <LanguageLabel />
       </DropdownMenuItem>
       <DropdownMenuItem v-if="canInstall()" @select="install">
@@ -82,6 +84,7 @@ const actions = computed<MenuAction[]>(() => [
       </DropdownMenuItem>
     </template>
   </ActionsMenu>
+  <LanguageDialog v-model:open="isChoosingLanguage" />
   <template v-if="competition">
     <SettingsDialog v-model:open="isEditing" :competition="competition" />
     <AccessDialog v-model:open="isSharingAccess" :number="competition.number" />

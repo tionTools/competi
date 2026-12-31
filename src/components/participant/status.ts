@@ -1,8 +1,10 @@
 import { scoreLabel } from '@/components/common/labels'
-import { PLACE_LABELS } from '@/components/common/sports'
+import { i18n } from '@/i18n'
 import type { Score, Sport } from '@/types/shared/competition'
 import type { Participation, ParticipantMatch, Summons } from '@/types/shared/participation'
 import { countMatches, currentMatch, currentStep } from './roadmap'
+
+const { t } = i18n.global
 
 export type Tone = 'calm' | 'ready' | 'active' | 'alert' | 'done'
 
@@ -11,7 +13,7 @@ export type Pose = 'call' | 'cup' | 'ready' | 'rest' | 'run' | 'score'
 
 export interface Status {
   title: string
-  /** The shorter the title, the larger: `xl` is for the table's number, `xs` for words of 13 letters and more. */
+  /** `xl` is for the table's number. Made smaller when a word of the title is too long for it. */
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   text: string
   tone: Tone
@@ -22,6 +24,31 @@ export interface Status {
   reports?: [Score, Score]
 }
 
+/** The longest word each size has room for, in letters. */
+const ROOM: [Status['size'], number][] = [
+  ['xl', 8],
+  ['lg', 7],
+  ['md', 8],
+  ['sm', 12],
+  ['xs', Infinity],
+]
+
+/** In letters of the Latin width: a Chinese character is as wide as two. */
+const widthOf = (text: string) => text.replace(/[\u3000-\u9fff\uff00-\uffef]/g, 'xx').length
+
+/** The table and its number stay on one line. */
+function placeSize(title: string): Status['size'] {
+  const width = widthOf(title)
+  return width > 8 ? 'sm' : width > 7 ? 'lg' : 'xl'
+}
+
+/** The first size, from the wanted one down, that the longest word fits in. */
+function fittingSize({ title, size }: Status) {
+  const longest = Math.max(...title.split(' ').map(widthOf))
+  const wanted = ROOM.findIndex(([name]) => name === size)
+  return ROOM.slice(wanted).find(([, room]) => longest <= room)?.[0] ?? 'xs'
+}
+
 /** Nobody on the other side has a phone to report from. */
 const isReportedByCreator = ({ opponents }: ParticipantMatch) =>
   opponents.every(({ isManual, hasLeft }) => isManual || hasLeft)
@@ -30,18 +57,18 @@ function matchStatus(match: ParticipantMatch, sport: Sport): Status {
   const { table, ownReport, opponentReport } = match
   if (table === null) {
     return {
-      title: 'Приготовьтесь!',
-      size: 'xs',
-      text: 'Скоро ваш матч. Оставайтесь рядом.',
+      title: t('status.prepare'),
+      size: 'lg',
+      text: t('status.prepareText'),
       tone: 'ready',
       pose: 'ready',
     }
   }
   if (ownReport && opponentReport) {
     return {
-      title: 'Счёт не совпал',
+      title: t('status.disputed'),
       size: 'md',
-      text: 'Сверьте результат с соперником.',
+      text: t('status.disputedText'),
       tone: 'alert',
       pose: 'score',
       reports: [ownReport, opponentReport],
@@ -49,22 +76,18 @@ function matchStatus(match: ParticipantMatch, sport: Sport): Status {
   }
   if (ownReport) {
     return {
-      title: `Счёт ${scoreLabel(ownReport)}`,
+      title: t('status.reported', { score: scoreLabel(ownReport) }),
       size: 'lg',
-      text: isReportedByCreator(match)
-        ? 'Счёт подтвердит организатор.'
-        : 'Вы ввели счёт. Теперь очередь соперника.',
+      text: isReportedByCreator(match) ? t('status.reportedToOrganizer') : t('status.reportedText'),
       tone: 'calm',
       pose: 'score',
     }
   }
-  const title = `${PLACE_LABELS[sport].one} ${table}`
+  const title = t(`places.${sport}.numbered`, { table })
   return {
     title,
-    size: title.length > 7 ? 'sm' : 'xl',
-    text: opponentReport
-      ? 'Соперник уже ввёл счёт. Введите свой.'
-      : 'Пора играть! После матча введите счёт.',
+    size: placeSize(title),
+    text: opponentReport ? t('status.opponentReported') : t('status.play'),
     tone: 'active',
     pose: opponentReport ? 'score' : 'run',
   }
@@ -74,49 +97,44 @@ function stepStatus(participation: Participation): Status {
   switch (currentStep(participation)) {
     case 'acceptance':
       return {
-        title: 'Заявка отправлена',
+        title: t('status.requested'),
         size: 'sm',
-        text: 'Организатор проверит заявку. Пока можно размяться.',
+        text: t('status.requestedText'),
         tone: 'calm',
         pose: 'score',
       }
     case 'game':
       return {
-        title: 'Вас приняли!',
+        title: t('status.accepted'),
         size: 'md',
-        text: 'Теперь организатор добавит вас в игру.',
+        text: t('status.acceptedText'),
         tone: 'done',
         pose: 'call',
       }
     case 'start':
       return {
-        title: 'Вы в игре!',
+        title: t('status.inGame'),
         size: 'md',
         text:
           countMatches(participation).total > 0
-            ? 'Вас добавили в новую игру. Ждём старта.'
-            : 'Ждём старта. Разминка ещё никому не мешала.',
+            ? t('status.inNewGameText')
+            : t('status.inGameText'),
         tone: 'calm',
         pose: 'ready',
       }
     case 'played':
       return {
-        title: 'Ваши матчи сыграны!',
+        title: t('status.played'),
         size: 'sm',
-        text:
-          participation.games.length > 1
-            ? 'Спасибо за игру! Результаты каждой игры смотрите на вкладках ниже.'
-            : 'Спасибо за игру! Пока турнир идёт, можно заглянуть в таблицу.',
+        text: participation.games.length > 1 ? t('status.playedManyText') : t('status.playedText'),
         tone: 'done',
         pose: 'cup',
       }
     default:
       return {
-        title: 'Можно отойти',
+        title: t('status.rest'),
         size: 'lg',
-        text: participation.hasNotifications
-          ? 'Сейчас играют другие. Держите телефон под рукой — мы вас позовём.'
-          : 'Сейчас играют другие. Следите за этой страницей, чтобы не пропустить матч.',
+        text: participation.hasNotifications ? t('status.restCallText') : t('status.restText'),
         tone: 'calm',
         pose: 'rest',
       }
@@ -128,17 +146,21 @@ export function participantStatus(participation: Participation): Status {
   const status = match ? matchStatus(match, participation.sport) : stepStatus(participation)
   const { played, total } = countMatches(participation)
   const isPlaying = total > 0 && currentStep(participation) !== 'start'
-  return isPlaying ? { ...status, overline: `Сыграно ${played} из ${total}` } : status
+  return {
+    ...status,
+    size: fittingSize(status),
+    overline: isPlaying ? t('game.played', { count: played, total }) : undefined,
+  }
 }
 
 /** What the creator asks for, as short as the statuses. */
 export function summonsTitle(summons: Summons, sport: Sport) {
   switch (summons.to) {
     case 'referee':
-      return 'К судье!'
+      return t('status.toReferee')
     case 'organizers':
-      return 'К организаторам!'
+      return t('status.toOrganizers')
     case 'table':
-      return `К ${PLACE_LABELS[sport].to} ${summons.table}!`
+      return t(`places.${sport}.callTo`, { table: summons.table })
   }
 }

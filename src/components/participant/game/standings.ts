@@ -1,4 +1,4 @@
-import { plural } from '@/lib/plural'
+import { i18n } from '@/i18n'
 import type { Game } from '@/types/shared/competition'
 
 export interface Standing {
@@ -21,4 +21,4 @@ export const standingsOf = ({ sides, results }: Game, ownNumber: string): Standi
     }))
     .sort((a, b) => b.points - a.points)
 
-export const pointsLabel = (points: number) => plural(points, ['очко', 'очка', 'очков'])
+export const pointsLabel = (points: number) => i18n.global.t('gameView.points', points)

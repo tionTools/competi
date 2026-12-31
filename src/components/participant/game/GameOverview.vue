@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import GameSheet from '@/components/common/GameSheet.vue'
 import { gameProgress } from '@/components/common/gameProgress'
 import { Tabs, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
@@ -16,8 +17,10 @@ import { sideMatchesOf, type SideMatch } from '@/components/common/sideMatches'
 import SideMatchesDialog from './SideMatchesDialog.vue'
 import { standingsOf } from './standings'
 
-const VIEWS = { table: 'Таблица', places: 'Места', mine: 'Мои матчи' }
-type View = keyof typeof VIEWS
+const { t } = useI18n()
+
+const VIEWS = ['table', 'places', 'mine'] as const
+type View = (typeof VIEWS)[number]
 
 const props = defineProps<{
   competitionName: string
@@ -100,18 +103,17 @@ const view = ref<View>('table')
     <Tabs v-model="view" activation-mode="manual" class="gap-3">
       <TabsBar is-sticky>
         <TabsTrigger
-          v-for="(title, value) in VIEWS"
+          v-for="value in VIEWS"
           :key="value"
           :value="value"
           class="flex-1 px-1.5 max-[22.5rem]:text-[0.9375rem]"
         >
-          {{ title }}
+          {{ t(`gameView.tabs.${value}`) }}
         </TabsTrigger>
       </TabsBar>
       <TabsContent value="table" class="grid grid-cols-[minmax(0,1fr)] gap-3">
         <p class="leading-snug text-muted-foreground">
-          Первое число — счёт {{ isPair ? 'пары' : 'игрока' }} слева. Нажмите на ячейку, чтобы
-          увидеть имена.
+          {{ t(isPair ? 'gameView.tableHintPairs' : 'gameView.tableHintSingles') }}
         </p>
         <ResultsTable
           :game="game"
@@ -131,7 +133,7 @@ const view = ref<View>('table')
           @open="openSide"
         />
         <p v-if="own?.place === null" class="text-muted-foreground">
-          Места появятся после первого результата.
+          {{ t('gameView.noPlaces') }}
         </p>
       </TabsContent>
       <TabsContent value="mine">

@@ -28,12 +28,12 @@ defineProps<{
 }>()
 defineSlots<{
   header?(): unknown
-  /** A group of its own, above the destructive actions. */
-  more?(): unknown
+  /** A group of its own, above the destructive actions. An item that opens a dialog must do it through `choose`. */
+  more?(props: { choose: (run: () => void) => void }): unknown
 }>()
 
 const trigger = useTemplateRef('trigger')
-const chosen = shallowRef<MenuAction | null>(null)
+const chosen = shallowRef<(() => void) | null>(null)
 
 // An action may open a dialog, which on closing returns focus to what had it on opening: that must be
 // the button, not a menu item that is about to disappear.
@@ -41,7 +41,7 @@ function runChosen(event: Event) {
   if (!chosen.value) return
   event.preventDefault()
   trigger.value?.$el.focus()
-  chosen.value.run()
+  chosen.value()
   chosen.value = null
 }
 </script>
@@ -75,14 +75,14 @@ function runChosen(event: Event) {
         <template v-if="action.isDestructive">
           <template v-if="$slots.more">
             <DropdownMenuSeparator />
-            <slot name="more" />
+            <slot name="more" :choose="(run) => (chosen = run)" />
           </template>
           <DropdownMenuSeparator />
         </template>
         <DropdownMenuItem
           :disabled="action.isDisabled"
           :variant="action.isDestructive ? 'destructive' : 'default'"
-          @select="chosen = action"
+          @select="chosen = action.run"
         >
           <component :is="action.icon" />
           {{ action.label }}

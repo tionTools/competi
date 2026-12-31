@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import RepeatIcon from '@/components/icons/RepeatIcon.vue'
 import WhistleIcon from '@/components/icons/WhistleIcon.vue'
 import { previewSound, stopSound, type Sound } from '@/lib/sounds'
 import type { Participation } from '@/types/shared/participation'
-import { STEPS, countMatches, currentStep, isUnprepared } from './roadmap'
+import { STEPS, countMatches, currentStep, isUnprepared, type Step } from './roadmap'
 import SoundButton from './SoundButton.vue'
 import { participantStatus } from './status'
+
+const { t } = useI18n()
 
 const props = defineProps<{ participation: Participation }>()
 
@@ -26,7 +29,8 @@ const steps = computed(() =>
       ...step,
       isCurrent,
       isDone,
-      title: isCurrent ? currentTitle(step.title) : step.title,
+      isSkipped,
+      title: isCurrent ? currentTitle(step.id) : t(`roadmap.steps.${step.id}`),
       note: noteOf(isCurrent, isSkipped, step.id === 'preparation' && !isDone),
       isFirst: STEPS[index - 1]?.part !== step.part && step.part !== 'end',
       isLast: step.part === 'entry' ? STEPS[index + 1]?.part === 'match' : !STEPS[index + 1],
@@ -36,22 +40,22 @@ const steps = computed(() =>
 
 const matchHeading = computed(() => {
   const step = STEPS[position.value]
-  if (step?.part === 'entry') return 'Для каждого матча'
-  if (step?.part === 'end') return 'Матчи завершены'
+  if (step?.part === 'entry') return t('roadmap.eachMatch')
+  if (step?.part === 'end') return t('roadmap.matchesOver')
   const { played, total } = countMatches(props.participation)
-  return `Матч ${played + 1} из ${total}`
+  return t('roadmap.match', { number: played + 1, total })
 })
 
 /** The table and a dispute are named here too: the path and the card above must say the same. */
-function currentTitle(title: string) {
+function currentTitle(step: Step) {
   const { tone, title: status } = participantStatus(props.participation)
-  return tone === 'active' || tone === 'alert' ? status : title
+  return tone === 'active' || tone === 'alert' ? status : t(`roadmap.steps.${step}`)
 }
 
 function noteOf(isCurrent: boolean, isSkipped: boolean, isOptional: boolean) {
-  if (isCurrent) return 'Сейчас'
-  if (isSkipped) return 'Без подготовки'
-  return isOptional ? 'Если будет время' : ''
+  if (isCurrent) return t('roadmap.now')
+  if (isSkipped) return t('roadmap.skipped')
+  return isOptional ? t('roadmap.optional') : ''
 }
 
 /** The second tap stops it. */
@@ -76,9 +80,9 @@ onUnmounted(() => {
 
 <template>
   <section class="rounded-xl border bg-card px-3 pt-5 pb-3">
-    <h2 class="heading px-1.5 text-[1.625rem]">Путь по турниру</h2>
+    <h2 class="heading px-1.5 text-[1.625rem]">{{ t('roadmap.title') }}</h2>
     <p class="mt-2 mb-4 px-1.5 leading-snug text-pretty text-muted-foreground">
-      Нажмите на колокольчик, чтобы послушать сигнал.
+      {{ t('roadmap.hint') }}
     </p>
     <ol>
       <li v-for="step in steps" :key="step.id">
@@ -115,7 +119,7 @@ onUnmounted(() => {
             <span
               v-else
               class="size-3.75 rounded-full border-2 border-input bg-card"
-              :class="step.note === 'Без подготовки' && 'border-dashed'"
+              :class="step.isSkipped && 'border-dashed'"
             />
           </span>
           <p
@@ -136,9 +140,9 @@ onUnmounted(() => {
     <div class="mt-2.5 flex items-center gap-3 rounded-md bg-muted/50 py-2.5 pr-1 pl-2">
       <WhistleIcon class="size-6 shrink-0" />
       <p class="min-w-0 flex-1 text-[1.0625rem]/tight font-bold">
-        Личный вызов
+        {{ t('roadmap.summon') }}
         <span class="mt-0.5 block text-base/snug font-normal text-muted-foreground">
-          Возможен в любой момент
+          {{ t('roadmap.summonHint') }}
         </span>
       </p>
       <SoundButton :is-playing="playing === 'summon'" @click="listen('summon')" />

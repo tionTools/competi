@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import picture from '@/assets/player/call.svg'
 import { NoticeDialog } from '@/components/ui/notice-dialog'
 import { useParticipantStore } from '@/stores/participant'
 import type { Sport } from '@/types/shared/competition'
 import { summonsTitle } from './status'
+
+const { t } = useI18n()
 
 const props = defineProps<{ sport: Sport }>()
 
@@ -31,7 +34,7 @@ watch(
   <NoticeDialog
     v-model:open="isOpen"
     :title="title"
-    description="Вас зовут. Подойдите сейчас."
+    :description="t('status.summonText')"
     :picture="picture"
   />
 </template>

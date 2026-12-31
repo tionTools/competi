@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Dialog,
   DialogContent,
@@ -13,6 +14,8 @@ import PlayerName from '@/components/common/PlayerName.vue'
 import type { SideMatch } from '@/components/common/sideMatches'
 import { pointsLabel, type Standing } from './standings'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   standing: Standing
   matches: SideMatch[]
@@ -25,13 +28,15 @@ defineEmits<{ openMatch: [match: SideMatch] }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const title = computed(() => {
-  if (props.standing.isOwn) return 'Мои матчи'
-  return props.isPair ? 'Матчи пары' : 'Матчи участника'
+  if (props.standing.isOwn) return t('gameView.ownMatches')
+  return t(props.isPair ? 'gameView.pairMatches' : 'gameView.participantMatches')
 })
 const summary = computed(() => {
   const { place, points } = props.standing
-  if (!props.isStarted) return 'Игра ещё не началась'
-  return place === null ? 'Пока без результатов' : `${place}-е место · ${pointsLabel(points)}`
+  if (!props.isStarted) return t('gameView.notStarted')
+  return place === null
+    ? t('gameView.noResults')
+    : `${t('gameView.place', { place })} · ${pointsLabel(points)}`
 })
 </script>
 
