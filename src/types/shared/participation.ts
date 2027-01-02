@@ -15,8 +15,7 @@ export type Progress = "not-started" | "playing" | "over";
 /** A match as one of its participants sees it: their own side comes first in every score. */
 export interface ParticipantMatch extends MatchRef {
   series: Series;
-  /** Null while the participants only get ready. */
-  table: number | null;
+  table: number;
   own: Participant[];
   opponents: Participant[];
   ownReport: Score | null;
@@ -37,7 +36,7 @@ export interface Participation {
   /** The last one, until the participant has seen it or is called to a table. */
   summons: SentSummons | null;
   progress: Progress;
-  /** Being played or about to be. */
+  /** Being played. */
   matches: ParticipantMatch[];
   /** The ones the participant is in. */
   games: Game[];

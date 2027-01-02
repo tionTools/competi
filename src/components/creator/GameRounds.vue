@@ -10,7 +10,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { useCreatorStore } from '@/stores/creator'
 import type { Game, Match, Participant, Sport } from '@/types/shared/competition'
 import MatchBadge from './MatchBadge.vue'
 import MatchCard from './MatchCard.vue'
@@ -23,8 +22,6 @@ const props = defineProps<{
 defineEmits<{ open: [match: Match] }>()
 
 const { t } = useI18n()
-
-const creatorStore = useCreatorStore()
 
 const rounds = computed(() =>
   props.game.rounds.map(({ matches }) => {
@@ -68,7 +65,6 @@ watch(
               :sport="sport"
               :is-started="game.isStarted"
               @open="$emit('open', match)"
-              @prepare="creatorStore.prepareMatch({ game: game.id, match: match.id })"
             />
           </li>
         </ul>

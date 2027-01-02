@@ -1,12 +1,15 @@
+import { gameLabels } from '@/components/common/gameFormats'
 import { scoreLabel } from '@/components/common/labels'
+import { outcomeOf, sideMatchesOf } from '@/components/common/sideMatches'
 import { i18n } from '@/i18n'
-import type { Score, Sport } from '@/types/shared/competition'
+import type { Game, Score, Sport } from '@/types/shared/competition'
 import type { Participation, ParticipantMatch, Summons } from '@/types/shared/participation'
+import { gameEndOf, placeText } from './gameEnd'
 import { countMatches, currentMatch, currentStep } from './roadmap'
 
 const { t } = i18n.global
 
-export type Tone = 'calm' | 'ready' | 'active' | 'alert' | 'done'
+export type Tone = 'calm' | 'ready' | 'active' | 'alert' | 'done' | 'finale'
 
 /** What the character is doing: src/assets/player/. */
 export type Pose = 'call' | 'cup' | 'ready' | 'rest' | 'run' | 'score'
@@ -15,10 +18,11 @@ export interface Status {
   title: string
   /** `xl` is for the table's number. Made smaller when a word of the title is too long for it. */
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  text: string
+  /** None when the colour and the button say it all. */
+  text?: string
   tone: Tone
   pose: Pose
-  /** A few words above the title. */
+  /** A few words above the title. With a match, its game is there instead: `CurrentStatus.vue`. */
   overline?: string
   /** The participant's own and the opponent's, when they differ. */
   reports?: [Score, Score]
@@ -44,26 +48,17 @@ function placeSize(title: string): Status['size'] {
 
 /** The first size, from the wanted one down, that the longest word fits in. */
 function fittingSize({ title, size }: Status) {
-  const longest = Math.max(...title.split(' ').map(widthOf))
+  const longest = Math.max(...title.split(/\s/).map(widthOf))
   const wanted = ROOM.findIndex(([name]) => name === size)
   return ROOM.slice(wanted).find(([, room]) => longest <= room)?.[0] ?? 'xs'
 }
 
 /** Nobody on the other side has a phone to report from. */
-const isReportedByCreator = ({ opponents }: ParticipantMatch) =>
+export const isReportedByCreator = ({ opponents }: ParticipantMatch) =>
   opponents.every(({ isManual, hasLeft }) => isManual || hasLeft)
 
 function matchStatus(match: ParticipantMatch, sport: Sport): Status {
   const { table, ownReport, opponentReport } = match
-  if (table === null) {
-    return {
-      title: t('status.prepare'),
-      size: 'lg',
-      text: t('status.prepareText'),
-      tone: 'ready',
-      pose: 'ready',
-    }
-  }
   if (ownReport && opponentReport) {
     return {
       title: t('status.disputed'),
@@ -78,8 +73,16 @@ function matchStatus(match: ParticipantMatch, sport: Sport): Status {
     return {
       title: t('status.reported', { score: scoreLabel(ownReport) }),
       size: 'lg',
-      text: isReportedByCreator(match) ? t('status.reportedToOrganizer') : t('status.reportedText'),
-      tone: 'calm',
+      tone: 'active',
+      pose: 'score',
+    }
+  }
+  // The opponent has finished playing: the table no longer matters.
+  if (opponentReport) {
+    return {
+      title: t('status.enterScore'),
+      size: 'md',
+      tone: 'active',
       pose: 'score',
     }
   }
@@ -87,10 +90,64 @@ function matchStatus(match: ParticipantMatch, sport: Sport): Status {
   return {
     title,
     size: placeSize(title),
-    text: opponentReport ? t('status.opponentReported') : t('status.play'),
     tone: 'active',
-    pose: opponentReport ? 'score' : 'run',
+    pose: 'run',
   }
+}
+
+/** The places in the games that are over for everyone: until then they can still change. */
+function playedText({ games, gameFormats, number }: Participation) {
+  const ends = games.flatMap((game) => gameEndOf(game, number) ?? [])
+  if (ends.length === 0) {
+    return t(games.length > 1 ? 'status.playedManyText' : 'status.playedText')
+  }
+  if (games.length === 1) return ends.map(placeText).join()
+  const labels = gameLabels(gameFormats)
+  return ends
+    .map(({ game, place }) => t('gameEnd.summary', { game: labels.get(game.id), place }))
+    .join('\n')
+}
+
+/** Of a game that has not started yet. */
+export const startStatus = ({ games }: Participation): Status => ({
+  title: t('status.inGame'),
+  size: 'md',
+  text: games.some(({ isStarted }) => isStarted)
+    ? t('status.inNewGameText')
+    : t('status.inGameText'),
+  tone: 'ready',
+  pose: 'ready',
+})
+
+/** Green for the first place; with several games, the blue is for the results of them all. */
+export function gameStatus(game: Game, number: string): Status {
+  const end = gameEndOf(game, number)
+  if (!end) return aheadStatus('game')
+  const side = game.sides.findIndex((members) => members.includes(number))
+  const matches = sideMatchesOf(game, side)
+  const wins = matches.filter(
+    ({ score, isForfeit }) => score && outcomeOf({ score, isForfeit }).isWon,
+  )
+  const status: Status = {
+    title: t(end.isWon ? 'gameEnd.won' : 'gameEnd.over'),
+    size: 'md',
+    text: `${placeText(end)}\n${t('gameEnd.wins', { count: wins.length, total: matches.length })}`,
+    tone: end.isWon ? 'done' : 'calm',
+    pose: end.isWon ? 'cup' : 'rest',
+  }
+  return { ...status, size: fittingSize(status) }
+}
+
+/** Of results that aren't known yet: of one game or of them all. */
+export function aheadStatus(kind: 'game' | 'all'): Status {
+  const status: Status = {
+    title: t(`gameEnd.${kind}Ahead`),
+    size: 'md',
+    text: t(`gameEnd.${kind}AheadText`),
+    tone: 'calm',
+    pose: 'score',
+  }
+  return { ...status, size: fittingSize(status) }
 }
 
 function stepStatus(participation: Participation): Status {
@@ -112,22 +169,13 @@ function stepStatus(participation: Participation): Status {
         pose: 'call',
       }
     case 'start':
-      return {
-        title: t('status.inGame'),
-        size: 'md',
-        text:
-          countMatches(participation).total > 0
-            ? t('status.inNewGameText')
-            : t('status.inGameText'),
-        tone: 'calm',
-        pose: 'ready',
-      }
+      return startStatus(participation)
     case 'played':
       return {
         title: t('status.played'),
         size: 'sm',
-        text: participation.games.length > 1 ? t('status.playedManyText') : t('status.playedText'),
-        tone: 'done',
+        text: playedText(participation),
+        tone: 'finale',
         pose: 'cup',
       }
     default:
@@ -149,7 +197,7 @@ export function participantStatus(participation: Participation): Status {
   return {
     ...status,
     size: fittingSize(status),
-    overline: isPlaying ? t('game.played', { count: played, total }) : undefined,
+    overline: isPlaying && !match ? t('game.played', { count: played, total }) : undefined,
   }
 }
 

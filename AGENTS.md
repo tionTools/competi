@@ -11,6 +11,7 @@ Vue 3 + Pinia + vue-router + Tailwind 4. Pages (`src/router/index.ts`) share one
 | check | `pnpm build` / `pnpm type-check` |
 | lint | `pnpm lint` (rewrites files) |
 | format | `pnpm format` — run after every task |
+| components | `pnpm storybook` → port 6006, needs no server |
 
 There are no tests. **The port is fixed:** the server's CORS allows exactly
 `http://localhost:5175`. If it is busy, free it — don't change it. Never stop or restart a dev

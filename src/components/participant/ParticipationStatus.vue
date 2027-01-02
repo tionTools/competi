@@ -12,8 +12,8 @@ import { useParticipantStore } from '@/stores/participant'
 import type { Participation } from '@/types/shared/participation'
 import { changedGame } from './changedGame'
 import CompetitionTitle from './CompetitionTitle.vue'
-import CurrentStatus from './CurrentStatus.vue'
 import GameOverview from './game/GameOverview.vue'
+import MatchProgress from './MatchProgress.vue'
 import NotificationAlert from './NotificationAlert.vue'
 import ParticipationMenu from './ParticipationMenu.vue'
 import ParticipationRoadmap from './ParticipationRoadmap.vue'
@@ -87,7 +87,12 @@ watch(
 
     <template v-if="participation">
       <NotificationAlert />
-      <CurrentStatus :participation="participation" :game-labels="labels" @open-table="openTable" />
+      <MatchProgress
+        :participation="participation"
+        :game-labels="labels"
+        @open-table="openTable"
+        @show="tab = $event"
+      />
     </template>
     <Skeleton v-else class="h-40 rounded-xl" />
 

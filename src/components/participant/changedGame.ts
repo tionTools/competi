@@ -3,13 +3,11 @@ import type { Participation, ParticipantMatch } from '@/types/shared/participati
 const isSame = (a: ParticipantMatch, b: ParticipantMatch) =>
   a.game === b.game && a.match === b.match
 
-/** The game something has just happened in to the participant: called, warned, played, started or added. */
+/** The game something has just happened in to the participant: called, played, started or added. */
 export function changedGame(previous: Participation, current: Participation): string | undefined {
-  const news = current.matches.filter((match) => {
-    const known = previous.matches.find((other) => isSame(other, match))
-    return !known || (known.table === null && match.table !== null)
-  })
-  const called = news.find(({ table }) => table !== null) ?? news[0]
+  const called = current.matches.find(
+    (match) => !previous.matches.some((other) => isSame(other, match)),
+  )
   if (called) return called.game
 
   const known = new Map(previous.games.map((game) => [game.id, game]))

@@ -2,16 +2,13 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GameSheet from '@/components/common/GameSheet.vue'
-import { gameProgress } from '@/components/common/gameProgress'
 import { Tabs, TabsBar, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import { usePrint } from '@/composables/usePrint'
 import type { Game, Participant, Sport } from '@/types/shared/competition'
 import GameDetails from './GameDetails.vue'
 import GamePlaces from './GamePlaces.vue'
-import GameWinners from './GameWinners.vue'
 import MatchDialog from '@/components/common/MatchDialog.vue'
 import MatchList from './MatchList.vue'
-import OwnResult from './OwnResult.vue'
 import ResultsTable from '@/components/common/ResultsTable.vue'
 import { sideMatchesOf, type SideMatch } from '@/components/common/sideMatches'
 import SideMatchesDialog from './SideMatchesDialog.vue'
@@ -40,18 +37,9 @@ const membersOf = (side: number) =>
   props.game.sides[side]?.flatMap((number) => byNumber.value.get(number) ?? []) ?? []
 
 const standings = computed(() => standingsOf(props.game, props.ownNumber))
-const isOver = computed(() => gameProgress(props.game).isOver)
-const leaders = computed(() => standings.value.filter(({ place }) => place === 1))
 const own = computed(() => standings.value.find(({ isOwn }) => isOwn))
 
 const ownMatches = computed(() => (own.value ? sideMatchesOf(props.game, own.value.side) : []))
-
-const isOwnShown = computed(
-  () => !!own.value && own.value.place !== null && !(isOver.value && own.value.place === 1),
-)
-const isOwnShared = computed(
-  () => standings.value.filter(({ place }) => place === own.value?.place).length > 1,
-)
 
 /** Kept while their dialogs close. */
 const openedSide = ref<number>()
@@ -90,16 +78,6 @@ const view = ref<View>('table')
       :sport="sport"
       @save="print(game.id, `${competitionName} – ${label}`)"
     />
-    <GameWinners v-if="isOver" :winners="leaders" :is-pair="isPair" :members-of="membersOf" />
-    <OwnResult
-      v-if="own && isOwnShown"
-      :own="own"
-      :is-shared="isOwnShared"
-      :is-pair="isPair"
-      :matches-left="ownMatches.filter(({ score }) => !score).length"
-      @open="view = 'mine'"
-    />
-
     <Tabs v-model="view" activation-mode="manual" class="gap-3">
       <TabsBar is-sticky>
         <TabsTrigger

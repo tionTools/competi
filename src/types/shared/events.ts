@@ -8,7 +8,6 @@ import type {
   CreatorCredentials,
   GameAddition,
   GameTables,
-  MatchRef,
   MatchResult,
   NewCompetition,
   NewGame,
@@ -72,8 +71,6 @@ export interface ClientToServerEvents {
   "creator:set-game-tables": (payload: GameTables, ack: () => void) => void;
   "creator:remove-game": (game: string) => void;
   "creator:start-game": (game: string) => void;
-  /** Warns the participants of a waiting match. */
-  "creator:prepare-match": (payload: MatchRef) => void;
   /** Ends the match, or corrects the score of one that is over. */
   "creator:set-score": (payload: MatchResult, ack: () => void) => void;
   "participant:find": (

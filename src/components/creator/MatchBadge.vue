@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
-import BellIcon from '@/components/icons/BellIcon.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import ConflictIcon from '@/components/icons/ConflictIcon.vue'
 import LiveIcon from '@/components/icons/LiveIcon.vue'
@@ -15,7 +14,6 @@ const label = computed(() => props.match.sides.map((side) => side + 1).join('–
 
 const STATES: Record<MatchState, { icon?: Component; class: string }> = {
   waiting: { class: 'bg-card' },
-  preparing: { icon: BellIcon, class: 'border-foreground/30 bg-accent' },
   playing: {
     icon: LiveIcon,
     class: 'border-success/50 bg-celebration text-celebration-foreground',

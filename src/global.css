@@ -113,6 +113,10 @@
   --celebration-glow: #b8ebd5;
   --celebration-border: #97ccba;
   --celebration-foreground: #095c49;
+  --finale: #e2effc;
+  --finale-glow: #c0dcf7;
+  --finale-border: #9dc0e2;
+  --finale-foreground: #1d4a78;
   --alert: #ffebed;
   --alert-glow: #ffd7dd;
   --alert-foreground: #a31f44;
@@ -177,6 +181,10 @@
   --color-celebration-glow: var(--celebration-glow);
   --color-celebration-border: var(--celebration-border);
   --color-celebration-foreground: var(--celebration-foreground);
+  --color-finale: var(--finale);
+  --color-finale-glow: var(--finale-glow);
+  --color-finale-border: var(--finale-border);
+  --color-finale-foreground: var(--finale-foreground);
   --color-alert: var(--alert);
   --color-alert-glow: var(--alert-glow);
   --color-alert-foreground: var(--alert-foreground);
@@ -199,11 +207,25 @@
   --color-badge-8: var(--badge-8);
   --color-badge-8-foreground: var(--badge-8-foreground);
   --animate-ringing: ringing 0.36s ease-in-out infinite;
+  --animate-breathing: breathing 3.6s ease-in-out infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Stays a while at either end, so that what it covers can be read. */
+@keyframes breathing {
+  0%,
+  20%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  70% {
+    opacity: 1;
+  }
 }
 
 @keyframes ringing {

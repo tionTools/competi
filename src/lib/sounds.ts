@@ -1,4 +1,6 @@
-export type Sound = 'confirmed' | 'match' | 'prepare' | 'summon' | 'finished' | 'joined'
+import { playVictoryMelody, VICTORY_MELODIES, type VictoryMelody } from './victoryMusic'
+
+export type Sound = 'confirmed' | 'match' | 'summon' | 'finished' | 'joined'
 
 /** Frequency in hertz, start and length in seconds. */
 type Note = [frequency: number, start: number, length: number]
@@ -17,10 +19,6 @@ const MELODIES: Record<Sound, Note[]> = {
     [523, 1, 0.18],
     [659, 1.18, 0.18],
     [784, 1.36, 0.6],
-  ],
-  prepare: [
-    [587, 0, 0.2],
-    [784, 0.22, 0.4],
   ],
   finished: [
     [784, 0, 0.3],
@@ -104,4 +102,41 @@ export async function previewSound(sound: Sound) {
   context ??= new AudioContext()
   await context.resume()
   await play(context, sound)
+}
+
+/** A tap unlocks the sounds a moment later than it opens the window. */
+const UNLOCK_WAIT = 300
+
+let lastMelody: VictoryMelody | undefined
+
+/** Any but the last one. Silent when the sounds aren't unlocked. Returns what stops this music and no other sound. */
+export function playVictoryMusic() {
+  let isStopped = false
+  let silence: (() => void) | undefined
+
+  function stop() {
+    isStopped = true
+    silence?.()
+    if (stopCurrent === stop) stopCurrent = undefined
+  }
+
+  async function start() {
+    if (context?.state === 'suspended') {
+      await Promise.race([
+        context.resume(),
+        new Promise((resolve) => setTimeout(resolve, UNLOCK_WAIT)),
+      ])
+    }
+    if (isStopped || context?.state !== 'running') return
+    stopSound()
+    const others = (Object.keys(VICTORY_MELODIES) as VictoryMelody[]).filter(
+      (melody) => melody !== lastMelody,
+    )
+    lastMelody = others[Math.floor(Math.random() * others.length)]!
+    silence = playVictoryMelody(context, lastMelody)
+    stopCurrent = stop
+  }
+
+  void start()
+  return stop
 }

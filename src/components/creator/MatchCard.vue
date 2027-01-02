@@ -3,7 +3,6 @@ import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ParticipantName from '@/components/common/ParticipantName.vue'
 import { scoreLabel } from '@/components/common/labels'
-import BellIcon from '@/components/icons/BellIcon.vue'
 import CheckIcon from '@/components/icons/CheckIcon.vue'
 import ClockIcon from '@/components/icons/ClockIcon.vue'
 import ConflictIcon from '@/components/icons/ConflictIcon.vue'
@@ -22,7 +21,7 @@ const props = defineProps<{
   /** Where the card stands outside its round. */
   round?: number
 }>()
-defineEmits<{ open: []; prepare: [] }>()
+defineEmits<{ open: [] }>()
 
 const { t } = useI18n()
 
@@ -31,7 +30,6 @@ const STYLES: Record<
   { icon: Component; card: string; header: string; action: string }
 > = {
   waiting: { icon: ClockIcon, card: 'bg-card', header: 'bg-muted/40', action: '' },
-  preparing: { icon: BellIcon, card: 'bg-card', header: 'bg-accent', action: '' },
   playing: {
     icon: LiveIcon,
     card: 'border-success/50 bg-card',
@@ -66,7 +64,7 @@ const label = computed(() => {
   if (props.match.table !== null) {
     return t(`places.${props.sport}.numbered`, { table: props.match.table })
   }
-  return t(props.match.isPrepared ? 'match.preparing' : 'match.waiting')
+  return t('match.waiting')
 })
 
 const action = computed(() => {
@@ -85,13 +83,6 @@ const reports = computed(() => {
     return canReport ? { icon: ClockIcon, text: t('match.notReported') } : null
   })
 })
-
-/** Someone has to be there to see the warning. */
-const canPrepare = computed(
-  () =>
-    state.value === 'waiting' &&
-    props.members.flat().some(({ isManual, hasLeft }) => !isManual && !hasLeft),
-)
 </script>
 
 <template>
@@ -155,15 +146,5 @@ const canPrepare = computed(
         {{ match.score[index] }}
       </span>
     </div>
-    <Button
-      v-if="isStarted && canPrepare"
-      type="button"
-      variant="ghost"
-      class="relative z-10 w-full rounded-none text-[0.9375rem] -outline-offset-3"
-      @click="$emit('prepare')"
-    >
-      <BellIcon class="size-5" />
-      {{ t('match.prepare') }}
-    </Button>
   </div>
 </template>

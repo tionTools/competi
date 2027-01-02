@@ -9,7 +9,6 @@ import type {
   CreatorCredentials,
   GameAddition,
   GameTables,
-  MatchRef,
   MatchResult,
   NewCompetition,
   NewGame,
@@ -155,10 +154,6 @@ export const useCreatorStore = defineStore('creator', () => {
     return socketStore.request().emitWithAck('creator:summon', { participant, summons })
   }
 
-  function prepareMatch(match: MatchRef) {
-    socketStore.socket?.emit('creator:prepare-match', match)
-  }
-
   /** Rejects when the server refuses or doesn't answer in time. */
   async function setScore(result: MatchResult) {
     await socketStore.request().emitWithAck('creator:set-score', result)
@@ -192,7 +187,6 @@ export const useCreatorStore = defineStore('creator', () => {
     removeGame,
     startGame,
     summon,
-    prepareMatch,
     setScore,
   }
 })

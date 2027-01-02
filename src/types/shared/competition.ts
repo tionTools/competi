@@ -76,8 +76,6 @@ export interface Match {
   table: number | null;
   /** Where the creator has set it to begin; null once the game has started. */
   plannedTable: number | null;
-  /** The creator has warned its participants that they play soon. */
-  isPrepared: boolean;
   /** What each side says the score is, while the match is being played. */
   reports: [Score | null, Score | null];
   /** Set when the match is over. */

@@ -6,7 +6,8 @@ import RepeatIcon from '@/components/icons/RepeatIcon.vue'
 import WhistleIcon from '@/components/icons/WhistleIcon.vue'
 import { previewSound, stopSound, type Sound } from '@/lib/sounds'
 import type { Participation } from '@/types/shared/participation'
-import { STEPS, countMatches, currentStep, isUnprepared, type Step } from './roadmap'
+import { activeIndex, matchSequence } from './matchSequence'
+import { STEPS, currentStep, type Step } from './roadmap'
 import SoundButton from './SoundButton.vue'
 import { participantStatus } from './status'
 
@@ -23,15 +24,11 @@ const position = computed(() =>
 const steps = computed(() =>
   STEPS.map((step, index) => {
     const isCurrent = index === position.value
-    const isSkipped = step.id === 'preparation' && isUnprepared(props.participation)
-    const isDone = index < position.value && !isSkipped
     return {
       ...step,
       isCurrent,
-      isDone,
-      isSkipped,
+      isDone: index < position.value,
       title: isCurrent ? currentTitle(step.id) : t(`roadmap.steps.${step.id}`),
-      note: noteOf(isCurrent, isSkipped, step.id === 'preparation' && !isDone),
       isFirst: STEPS[index - 1]?.part !== step.part && step.part !== 'end',
       isLast: step.part === 'entry' ? STEPS[index + 1]?.part === 'match' : !STEPS[index + 1],
     }
@@ -42,20 +39,14 @@ const matchHeading = computed(() => {
   const step = STEPS[position.value]
   if (step?.part === 'entry') return t('roadmap.eachMatch')
   if (step?.part === 'end') return t('roadmap.matchesOver')
-  const { played, total } = countMatches(props.participation)
-  return t('roadmap.match', { number: played + 1, total })
+  const matches = matchSequence(props.participation)
+  return t('roadmap.match', { number: activeIndex(matches) + 1, total: matches.length })
 })
 
 /** The table and a dispute are named here too: the path and the card above must say the same. */
 function currentTitle(step: Step) {
   const { tone, title: status } = participantStatus(props.participation)
   return tone === 'active' || tone === 'alert' ? status : t(`roadmap.steps.${step}`)
-}
-
-function noteOf(isCurrent: boolean, isSkipped: boolean, isOptional: boolean) {
-  if (isCurrent) return t('roadmap.now')
-  if (isSkipped) return t('roadmap.skipped')
-  return isOptional ? t('roadmap.optional') : ''
 }
 
 /** The second tap stops it. */
@@ -116,18 +107,16 @@ onUnmounted(() => {
               v-else-if="step.isCurrent"
               class="size-6 rounded-full border-[6px] border-foreground bg-primary"
             />
-            <span
-              v-else
-              class="size-3.75 rounded-full border-2 border-input bg-card"
-              :class="step.isSkipped && 'border-dashed'"
-            />
+            <span v-else class="size-3.75 rounded-full border-2 border-input bg-card" />
           </span>
           <p
             class="min-w-0 flex-1 text-[1.0625rem]/tight wrap-anywhere"
             :class="step.isCurrent ? 'font-bold' : 'text-muted-foreground'"
           >
             {{ step.title }}
-            <span v-if="step.note" class="block text-[0.9375rem]/snug">{{ step.note }}</span>
+            <span v-if="step.isCurrent" class="block text-[0.9375rem]/snug">{{
+              t('roadmap.now')
+            }}</span>
           </p>
           <SoundButton
             v-if="step.sound"

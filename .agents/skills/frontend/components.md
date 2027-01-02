@@ -54,6 +54,18 @@ relative imports.
   `ParticipantLayout.vue`, never a dialog over it. For what has no such place there is a notice: `showNotice()` from `composables/useNotice.ts`, an
   alert dialog with one button. A toast is only for what may go unread.
 
+## Storybook
+
+`stories/` (one file per kind of component, not next to the sources) shows the shared components without a server; `.storybook/preview.ts`
+gives them the app's plugins, styles, languages and a phone's width. What the participant's page and bill splitting had before Storybook is left out for now, by the user's decision; the page's new components are
+made in stories first.
+
+- A new or changed shared component gets its story in the same change. A story uses the component itself, never a copy of its markup.
+- A story named «Повтор: …» puts pieces that do the same but look different side by side, until the user picks one (`../TODO.md`, section 3).
+  Once they are merged, it becomes an ordinary story.
+- `name` is a literal in the story itself: Storybook reads it from the source and ignores a computed one.
+- `.storybook/storybook.lock` is written by Storybook only; commit it.
+
 ## Adding a component
 
 - Reuse before you build, and read our implementation first: it may diverge from upstream.

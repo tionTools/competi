@@ -21,6 +21,7 @@ const cardVariants = cva('@container overflow-hidden rounded-xl border-[1.5px]',
       ready: 'border-foreground bg-primary shadow-key',
       active: 'border-foreground bg-foreground',
       alert: 'border-destructive bg-alert shadow-[0_2px_0_var(--destructive)]',
+      finale: 'border-finale-border bg-finale shadow-[0_2px_0_var(--finale-border)]',
       done: 'border-celebration-border bg-celebration shadow-[0_2px_0_var(--celebration-border)]',
     },
   },
@@ -34,18 +35,20 @@ const glowVariants = cva('absolute -top-24 -right-12 -z-1 size-56 -skew-x-18 rou
       ready: 'bg-primary-glow',
       active: 'bg-foreground-glow',
       alert: 'bg-alert-glow',
+      finale: 'bg-finale-glow',
       done: 'bg-celebration-glow',
     },
   },
 })
 
-const titleVariants = cva('heading leading-[1.02] tracking-[-0.035em]', {
+const titleVariants = cva('heading whitespace-pre-line leading-[1.02] tracking-[-0.035em]', {
   variants: {
     tone: {
       calm: '',
       ready: '',
       active: 'text-primary',
       alert: 'text-alert-foreground',
+      finale: 'text-finale-foreground',
       done: 'text-celebration-foreground',
     },
     size: {
@@ -65,6 +68,7 @@ const overlineVariants = cva('mb-1.5 leading-tight font-bold', {
       ready: '',
       active: 'text-white',
       alert: 'text-muted-foreground',
+      finale: 'text-muted-foreground',
       done: 'text-muted-foreground',
     },
   },
@@ -76,13 +80,16 @@ defineProps<{ status: Status }>()
 
 <template>
   <section :class="cardVariants({ tone: status.tone })">
-    <div class="relative isolate px-4.5 pt-4.5 pb-5">
+    <div class="relative isolate px-4.5 pt-4.5 pb-2">
       <div :class="glowVariants({ tone: status.tone })" />
+      <div
+        v-if="$slots.overline || status.overline"
+        :class="overlineVariants({ tone: status.tone })"
+      >
+        <slot name="overline">{{ status.overline }}</slot>
+      </div>
       <div class="flex min-h-23 items-center gap-1">
         <div class="min-w-0 flex-1">
-          <p v-if="status.overline" :class="overlineVariants({ tone: status.tone })">
-            {{ status.overline }}
-          </p>
           <h2 :class="titleVariants({ tone: status.tone, size: status.size })">
             {{ status.title }}
           </h2>
@@ -106,9 +113,14 @@ defineProps<{ status: Status }>()
           <dd class="text-3xl font-bold tabular-nums">{{ scoreLabel(report) }}</dd>
         </div>
       </dl>
-      <p class="mt-3 text-lg/snug text-pretty" :class="status.tone === 'active' && 'text-white'">
+      <p
+        v-if="status.text"
+        class="mt-3 text-lg/snug text-pretty whitespace-pre-line"
+        :class="status.tone === 'active' && 'text-white'"
+      >
         {{ status.text }}
       </p>
+      <slot name="partner" />
     </div>
     <slot />
   </section>

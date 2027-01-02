@@ -52,14 +52,8 @@ watch(
   () => participantStore.participation,
   (current, previous) => {
     if (!current || !previous) return
-    const before = new Map(previous.matches.map((match) => [`${match.game}-${match.match}`, match]))
-    const news = current.matches.filter(({ game, match, table }) => {
-      const known = before.get(`${game}-${match}`)
-      return !known || (known.table === null && table !== null)
-    })
-    if (news.length === 0) return
-
-    call(news.some(({ table }) => table !== null) ? 'match' : 'prepare')
+    const before = new Set(previous.matches.map(({ game, match }) => `${game}-${match}`))
+    if (current.matches.some(({ game, match }) => !before.has(`${game}-${match}`))) call('match')
   },
 )
 

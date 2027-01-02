@@ -4,6 +4,7 @@ import type { Game, Match, Score } from '@/types/shared/competition'
 
 /** A match as one of its sides sees it: their score comes first. */
 export interface SideMatch {
+  id: string
   /** The indexes in the game's `sides`. */
   side: number
   opponent: number
@@ -13,10 +14,11 @@ export interface SideMatch {
   isForfeit: boolean
 }
 
-function fromSide({ sides, table, score, isForfeit }: Match, side: number): SideMatch {
+function fromSide({ id, sides, table, score, isForfeit }: Match, side: number): SideMatch {
   const [first, second] = sides
   const isFirst = first === side
   return {
+    id,
     side,
     opponent: isFirst ? second : first,
     table,
